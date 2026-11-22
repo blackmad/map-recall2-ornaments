@@ -133,7 +133,7 @@ OPEN['E4'] = [dict(g[0], u0=min(o['u0'] for o in g), u1=max(o['u1'] for o in g),
 
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['brick', 'roofmix', 'stonemix', 'greenmix', 'green', 'dark', 'white']); m.fixed_slots = True
+m.set_priority(['brick', 'roofmix', 'stonemix', 'greenmix', 'green', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
 cuts, adds, accents, accent_holes = [], [], [], []
 
 def window(fk, o, kind, mullion=False, transom=True, arch_band=True, door=False):
@@ -377,7 +377,8 @@ lines = [f'{NAME}: Snapmaker Orca filament slots', '']
 for i, (k, h) in enumerate(PALETTE, 1):
     mx = MIXES.get(k)
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
-lines += ['', 'Load brick, green, black, white into slots 1-4 in that order (green itself prints nothing on its own),',
-          'then add the three mixes (Mixed Filaments > Add Mix) in this order: bottle green (filament 5), stone (6),',
-          'roof (7).']
+lines += ['', 'Load brick, green, black, white into slots 1-4 in that order (green itself prints nothing on its own).',
+          'The 3mf carries the three mixes (project_settings.config mixed_filament_definitions), so Snapmaker Orca',
+          'creates filaments 5-7 on open; if they are missing, add them by hand (Color Mixing > +) in this order:',
+          'bottle green (5), stone (6), roof (7).']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

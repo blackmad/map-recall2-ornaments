@@ -196,10 +196,26 @@ def top_height_near(tm, x, y, rad, mode='max'):
 
 def hex2rgb(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
-def write_3mf(path, name, parts, palette, fixed_slots=False):
+def mixed_filament_definitions(palette, mixes):
+    """Snapmaker Orca (FullSpectrum) `mixed_filament_definitions` string: one ';'-joined row per mix, in palette order,
+    which is the order the slicer numbers them (filament 5, 6, ... after the physical spools).
+    Pair row: A,B,enabled,custom,B%,0,g,w,m2,z0,xa0,xb0,d0,o0,u<id>,cm0 with A,B 1-based physical slots."""
+    phys = [k for k, _ in palette if k not in mixes]
+    rows = []
+    for i, k in enumerate([k for k, _ in palette if k in mixes]):
+        a, b, pct = mixes[k]
+        ia, ib = phys.index(a) + 1, phys.index(b) + 1
+        if ia > ib: ia, ib, pct = ib, ia, 100 - pct      # lower slot first; the percentage belongs to the second
+        rows.append(f'{ia},{ib},1,1,{pct},0,g,w,m2,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
+    return ';'.join(rows)
+
+def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None):
     """parts: dict key -> trimesh (mm). One object made of one part per colour; extruder = palette order.
     fixed_slots: extruder = the key's position in the full palette even when earlier keys have no geometry (needed when
-    slots 5+ are Snapmaker Orca mixed filaments, whose ids sit after the physical spools)."""
+    slots 5+ are Snapmaker Orca mixed filaments, whose ids sit after the physical spools).
+    mixes: key -> (physical key a, physical key b, percent of b); written into project_settings.config so Snapmaker
+    Orca creates the mixed filaments on open (requires fixed_slots, with the mixes listed after the physical spools)."""
+    mixes = mixes or {}
     keys = [k for k, _ in palette if k in parts and len(parts[k].faces)]
     hexes = dict(palette)
     objs = []; comp_ids = []
@@ -245,7 +261,15 @@ def write_3mf(path, name, parts, palette, fixed_slots=False):
   </plate>
 </config>'''
     filament_colours = ';'.join('#' + hexes[k].upper() for k in keys)
-    project = json.dumps({"filament_colour": ['#' + hexes[k].upper() for k in keys], "filament_type": ["PLA"] * len(keys)}, indent=1)
+    project = None
+    if mixes:
+        assert fixed_slots, 'mixed filaments need fixed_slots'
+        phys = [k for k, _ in palette if k not in mixes]
+        assert [k for k, _ in palette][:len(phys)] == phys, 'physical spools must come before the mixes in the palette'
+        project = json.dumps({"from": "project", "name": name,
+                              "filament_colour": ['#' + hexes[k].upper() for k in phys],
+                              "filament_type": ["PLA"] * len(phys),
+                              "mixed_filament_definitions": mixed_filament_definitions(palette, mixes)}, indent=4)
     ct = '''<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/><Default Extension="png" ContentType="image/png"/></Types>'''
     rels = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -256,6 +280,7 @@ def write_3mf(path, name, parts, palette, fixed_slots=False):
         z.writestr('3D/3dmodel.model', model)
         z.writestr('Metadata/model_settings.config', cfg)
         z.writestr('Metadata/filament_colours.txt', filament_colours + '\n')
+        if project: z.writestr('Metadata/project_settings.config', project)
     return keys
 
 # ---------------------------------------------------------------- checks
@@ -342,7 +367,7 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
     for k, p in parts.items():
         p.export(os.path.join(out_dir, f'{model.name}__{k}__{hexes[k]}.stl'))
     keys = write_3mf(os.path.join(out_dir, f'{model.name}-4colour.3mf'), model.name, parts, model.palette,
-                     fixed_slots=getattr(model, 'fixed_slots', False))
+                     fixed_slots=getattr(model, 'fixed_slots', False), mixes=getattr(model, 'mixes', None))
     rep, ov = printability_report(parts, union_m=union(list(man_mm.values())))
     if os.environ.get('ORN_THIN') == '1':
         try: rep['_thin'] = thin_report(parts)
