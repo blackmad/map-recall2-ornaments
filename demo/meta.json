@@ -556,5 +556,33 @@
    "brown": "5A3725"
   },
   "overhang": 110
+ },
+ "gulet-noring": {
+  "size": [
+   71.0,
+   21.1,
+   52.9
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F3F1EA",
+   "wood": "9A5B2C",
+   "black": "1C1C1E"
+  },
+  "overhang": 10
+ },
+ "gulet": {
+  "size": [
+   71.0,
+   21.1,
+   52.9
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F3F1EA",
+   "wood": "9A5B2C",
+   "black": "1C1C1E"
+  },
+  "overhang": 18
  }
 }

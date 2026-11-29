@@ -1,0 +1,57 @@
+{
+ "dropped_slivers": {
+  "black": 0,
+  "wood": 0,
+  "white": 68
+ },
+ "name": "gulet-noring",
+ "size_mm": [
+  71.0,
+  21.1,
+  52.9
+ ],
+ "scale": "1:1000",
+ "extruders": {
+  "white": "F3F1EA",
+  "wood": "9A5B2C",
+  "black": "1C1C1E"
+ },
+ "parts": {
+  "black": {
+   "watertight": true,
+   "volume_mm3": 113.5,
+   "bodies": 36,
+   "overhang_mm2": 50.5
+  },
+  "wood": {
+   "watertight": true,
+   "volume_mm3": 7733.8,
+   "bodies": 1,
+   "overhang_mm2": 1167.9
+  },
+  "white": {
+   "watertight": true,
+   "volume_mm3": 6207.4,
+   "bodies": 4,
+   "overhang_mm2": 529.2
+  },
+  "_exterior": {
+   "overhang_mm2": 9.55,
+   "overhang_by_z": {
+    "6": 0.01,
+    "7": 0.0,
+    "9": 0.0,
+    "10": 0.0,
+    "11": 8.53,
+    "13": 1.0
+   },
+   "bodies": 1
+  }
+ },
+ "overlaps_mm3": {
+  "black&wood": 0.0,
+  "black&white": 0.0,
+  "wood&white": 0.0
+ },
+ "base_cap": null
+}

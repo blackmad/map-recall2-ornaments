@@ -21,9 +21,9 @@
  "parts": {
   "red": {
    "watertight": true,
-   "volume_mm3": 4143.6,
-   "bodies": 30,
-   "overhang_mm2": 987.4
+   "volume_mm3": 4115.8,
+   "bodies": 10,
+   "overhang_mm2": 962.0
   },
   "black": {
    "watertight": true,
@@ -39,9 +39,9 @@
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 18981.2,
+   "volume_mm3": 19008.9,
    "bodies": 3,
-   "overhang_mm2": 1709.0
+   "overhang_mm2": 1683.7
   },
   "_exterior": {
    "overhang_mm2": 21.97,
@@ -55,7 +55,6 @@
     "9": 0.01,
     "10": 9.52,
     "12": 3.49,
-    "15": 0.0,
     "36": 0.24,
     "37": 1.83,
     "43": 0.77,

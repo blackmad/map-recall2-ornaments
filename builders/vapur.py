@@ -211,10 +211,6 @@ saloon_in = saloon_fp.offset(-INLAY, orn.JoinType.Round).extrude(CT).translate([
 m.add('white', saloon)
 sw = [rect(x, 12.0, x + 2.3, 15.2) for x in np.arange(13.8, 53.0, 3.4)]
 paint('black', saloon, outside(saloon_in, xz_prism(CrossSection.batch_boolean(sw, orn.OpType.Add), -50, 50)))
-# lifebuoys: a row of red rings with white centres between the windows and the upper deck, in groups as on the toy
-buoys = [CrossSection.circle(0.95, 24).translate([x, 16.65]) - CrossSection.circle(0.4, 16).translate([x, 16.65])
-         for x in list(np.arange(15.5, 27.0, 2.5)) + list(np.arange(38.0, 50.0, 2.5))]
-paint('red', saloon, outside(saloon_in, xz_prism(CrossSection.batch_boolean(buoys, orn.OpType.Add), -50, 50)))
 # upper deck: red like the toy, flush with the saloon walls (no lip, nothing overhangs)
 m.add('red', saloon_fp.extrude(ST - CT).translate([0, 0, CT]))
 
