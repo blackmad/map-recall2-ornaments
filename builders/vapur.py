@@ -209,8 +209,12 @@ saloon_fp = top_fp ^ front_arc ^ rect(XC0, -50, 200, 50)
 saloon = saloon_fp.extrude(CT - 8.0).translate([0, 0, 8.0])
 saloon_in = saloon_fp.offset(-INLAY, orn.JoinType.Round).extrude(CT).translate([0, 0, 7.5])
 m.add('white', saloon)
-sw = [rect(x, 12.0, x + 2.3, 15.6) for x in np.arange(13.8, 53.0, 3.4)]
+sw = [rect(x, 12.0, x + 2.3, 15.2) for x in np.arange(13.8, 53.0, 3.4)]
 paint('black', saloon, outside(saloon_in, xz_prism(CrossSection.batch_boolean(sw, orn.OpType.Add), -50, 50)))
+# lifebuoys: a row of red rings with white centres between the windows and the upper deck, in groups as on the toy
+buoys = [CrossSection.circle(0.95, 24).translate([x, 16.65]) - CrossSection.circle(0.4, 16).translate([x, 16.65])
+         for x in list(np.arange(15.5, 27.0, 2.5)) + list(np.arange(38.0, 50.0, 2.5))]
+paint('red', saloon, outside(saloon_in, xz_prism(CrossSection.batch_boolean(buoys, orn.OpType.Add), -50, 50)))
 # upper deck: red like the toy, flush with the saloon walls (no lip, nothing overhangs)
 m.add('red', saloon_fp.extrude(ST - CT).translate([0, 0, CT]))
 
@@ -231,8 +235,22 @@ m.add('yellow', box(15.0, 22.0, -4.0, 4.0, ST - 0.4, ST + 3.2))
 # foremast on the fore deck (yellow, like the real ferries' masts), tapered
 MX = 61.5
 mz0 = sheer(MX) - 1.0
-mast = Manifold.cylinder(37.0 - mz0, 1.15, 0.8, 24).translate([MX, 0, mz0])
-m.add('yellow', mast)
+def mast_with_truck(x, z0, z1):
+    """Tapered mast with a small cone-and-cap truck on top: a knotted thread stay sits under it and can't slide off
+    (the cone flares at 45 degrees, so it prints without support)."""
+    return union([Manifold.cylinder(z1 - z0, 1.15, 0.8, 24).translate([x, 0, z0]),
+                  Manifold.cylinder(0.6, 0.8, 1.4, 24).translate([x, 0, z1 - 0.2]),
+                  Manifold.cylinder(0.5, 1.4, 1.4, 24).translate([x, 0, z1 + 0.4])])
+m.add('yellow', mast_with_truck(MX, mz0, 37.0))
+# aft mast on the aft deckhouse, as on the toy
+AMX = 18.5
+m.add('yellow', mast_with_truck(AMX, ST + 2.8, 35.0))
+# thread stays (real thread, not printed): bow -> foremast truck, stern -> aft-mast truck. 1 mm holes across the
+# hull just below the deck at the stem and the stern to tie them off (a mast-to-mast stay would run into the stack)
+HOLES = union([Manifold.cylinder(40, 0.5, 0.5, 20).rotate([90, 0, 0]).translate([x, 20, sheer(x) - 1.3])
+               for x in (L - 4.5, 3.2)])
+_resolve_painted = m.resolve
+m.resolve = lambda: {k: v - HOLES for k, v in _resolve_painted().items()}
 
 # deck planking in the open wells; the cutter rises a little into the empty well but stays off the saloon and mast
 deck_cut = (hull_solid(1.0) ^ between(sheer, -INLAY, 0.5)) - saloon_fp.extrude(40) - Manifold.cylinder(40, 1.2, 1.2, 24).translate([MX, 0, 0])

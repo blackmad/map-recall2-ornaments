@@ -21,30 +21,30 @@
  "parts": {
   "red": {
    "watertight": true,
-   "volume_mm3": 4115.8,
-   "bodies": 10,
-   "overhang_mm2": 962.0
+   "volume_mm3": 4143.6,
+   "bodies": 30,
+   "overhang_mm2": 987.4
   },
   "black": {
    "watertight": true,
-   "volume_mm3": 598.2,
+   "volume_mm3": 584.9,
    "bodies": 64,
    "overhang_mm2": 454.6
   },
   "yellow": {
    "watertight": true,
-   "volume_mm3": 1136.5,
+   "volume_mm3": 1181.6,
    "bodies": 8,
    "overhang_mm2": 516.8
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 19010.6,
+   "volume_mm3": 18981.2,
    "bodies": 3,
-   "overhang_mm2": 1672.8
+   "overhang_mm2": 1709.0
   },
   "_exterior": {
-   "overhang_mm2": 8.96,
+   "overhang_mm2": 21.97,
    "overhang_by_z": {
     "2": 0.0,
     "4": 0.0,
@@ -53,6 +53,9 @@
     "7": 0.0,
     "8": 0.01,
     "9": 0.01,
+    "10": 9.52,
+    "12": 3.49,
+    "15": 0.0,
     "36": 0.24,
     "37": 1.83,
     "43": 0.77,
@@ -65,7 +68,7 @@
   "red&black": 0.0,
   "red&yellow": 0.0,
   "red&white": 0.0,
-  "black&yellow": -0.0,
+  "black&yellow": 0.0,
   "black&white": 0.001,
   "yellow&white": 0.011
  },

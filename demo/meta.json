@@ -437,7 +437,7 @@
   "size": [
    71.2,
    22.3,
-   37.0
+   37.9
   ],
   "scale": "toy (not to scale)",
   "colours": {
@@ -447,7 +447,7 @@
    "yellow": "F2B705",
    "green": "1F4D3A"
   },
-  "overhang": 0
+  "overhang": 13
  },
  "vapur-green": {
   "size": [
@@ -463,13 +463,13 @@
    "yellow": "F2B705",
    "green": "1F4D3A"
   },
-  "overhang": 9
+  "overhang": 22
  },
  "vapur-noring": {
   "size": [
    71.2,
    22.3,
-   37.0
+   37.9
   ],
   "scale": "toy (not to scale)",
   "colours": {
@@ -478,7 +478,7 @@
    "black": "1C1C1E",
    "yellow": "F2B705"
   },
-  "overhang": 0
+  "overhang": 13
  },
  "vapur": {
   "size": [
@@ -493,7 +493,7 @@
    "black": "1C1C1E",
    "yellow": "F2B705"
   },
-  "overhang": 9
+  "overhang": 22
  },
  "gonca-brown": {
   "size": [
