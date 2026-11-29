@@ -295,9 +295,21 @@ def printability_report(parts_mm: dict, min_feature=0.6, union_m=None):
         over = (n[:, 2] < -0.71) & (z > 0.3)
         rep[k] = dict(watertight=bool(m.is_watertight), volume_mm3=round(float(m.volume), 1),
                       bodies=len(to_manifold(m).decompose()), overhang_mm2=round(float(a[over].sum()), 1))
-    U = to_trimesh(union_m if union_m is not None else union([to_manifold(m) for m in parts_mm.values()]))
+    U_m = union_m if union_m is not None else union([to_manifold(m) for m in parts_mm.values()])
+    # where colour regions touch, the union can leave zero-volume sheets whose faces would count as overhang
+    U_m = union([c for c in U_m.decompose() if abs(c.volume()) > 0.05])
+    U = to_trimesh(U_m)
     n = U.face_normals; a = U.area_faces; zc = U.triangles_center[:, 2]
     over = (n[:, 2] < -0.72) & (zc > 0.3)
+    # a downward face only overhangs if the point just under it is empty: faces left inside the solid where colour
+    # parts touch (coincident internal walls the union keeps) have material below them
+    idx = np.nonzero(over)[0]
+    if len(idx):
+        probe = U.triangles_center[idx] - np.array([0, 0, 0.05])
+        solid = np.zeros(len(idx), bool)
+        for pm in parts_mm.values():
+            if pm.is_watertight: solid |= pm.contains(probe)
+        over[idx[solid]] = False
     zs = np.round(zc[over]).astype(int)
     rep['_exterior'] = dict(overhang_mm2=round(float(a[over].sum()), 2),
                             overhang_by_z={int(z): round(float(a[over][zs == z].sum()), 2) for z in np.unique(zs)},
@@ -326,6 +338,8 @@ def thin_report(parts_mm: dict, pitch=0.1, min_feature=0.6):
     thin = M & (loc < min_feature)
     return dict(voxels=int(M.sum()), thin_voxels=int(thin.sum()), thin_fraction=round(float(thin.sum()) / max(1, M.sum()), 5))
 
+SIMPLIFY = float(os.environ.get("ORN_SIMPLIFY", "0.01"))
+
 def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_key=None, ring_min_z=None, ring_embed_z=None, ring_od_mm=11.0, ring_tube_mm=2.4, ring_xy=None, ring_plane='xz'):
     os.makedirs(out_dir, exist_ok=True)
     solids = model.resolve()
@@ -341,7 +355,7 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
     for k, s in solids.items():
         if s.is_empty(): continue
         s = s.scale([scale_mm_per_m] * 3)
-        s = s.simplify(0.01)       # merge the heightfield's coplanar facets (<= 0.01 mm deviation)
+        if SIMPLIFY: s = s.simplify(SIMPLIFY)       # merge the heightfield's coplanar facets (<= 0.01 mm deviation)
         comps = s.decompose()
         keep = [c for c in comps if c.volume() >= 0.02]
         dropped[k] = len(comps) - len(keep)

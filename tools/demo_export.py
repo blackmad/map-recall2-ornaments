@@ -2,9 +2,11 @@
 import trimesh, glob, os, json, base64, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'demo'); os.makedirs(f'{D}/models', exist_ok=True)
-meta = {}
+ONLY = sys.argv[1:]          # optional: export just these out/<name> dirs and merge them into the existing meta.json
+meta = json.load(open(f'{D}/meta.json')) if ONLY and os.path.exists(f'{D}/meta.json') else {}
 for d in sorted(glob.glob(f'{ROOT}/out/*/')):
     n = os.path.basename(d.rstrip('/')); parts = []
+    if ONLY and n not in ONLY: continue
     BOAT_Z = 2.0 if '-model' in n else 1.2
     if n.endswith('-boat') or n.endswith('-wheel'): continue   # shown moored inside its houseboat's model
     for f in sorted(glob.glob(f'{d}/*.stl')) + sorted(glob.glob(f'{d}/base/*.stl')) + sorted(glob.glob(f'{d.rstrip("/")}-boat/*.stl')) + sorted(glob.glob(f'{d.rstrip("/")}-wheel/*.stl')):
@@ -28,6 +30,13 @@ for d in sorted(glob.glob(f'{ROOT}/out/*/')):
                               i=base64.b64encode(m.faces.astype('<u4').tobytes()).decode()))
     json.dump(dict(parts=parts), open(f'{D}/models/{n}.json', 'w'))
     rep = json.load(open(f'{d}/{n}-report.json'))
-    meta[n] = dict(size=rep['size_mm'], scale=rep['scale'], colours=rep['extruders'], overhang=round(rep['parts']['_exterior']['overhang_mm2']))
+    scale = 'toy (not to scale)' if rep['scale'] == '1:1000' else rep['scale']   # mm-unit toy builders (vapur, gonca)
+    meta[n] = dict(size=rep['size_mm'], scale=scale, colours=rep['extruders'], overhang=round(rep['parts']['_exterior']['overhang_mm2']))
 json.dump(meta, open(f'{D}/meta.json', 'w'), indent=1)
 print('exported', len(meta))
+# index.html carries its own inline copy of META (the page never fetches meta.json): keep it in step
+import re
+ip = f'{D}/index.html'; html = open(ip).read()
+html, n = re.subn(r'^const META = .*;$', lambda _: 'const META = ' + json.dumps(meta, ensure_ascii=False) + ';', html, count=1, flags=re.M)
+assert n == 1, 'inline META line not found in index.html'
+open(ip, 'w').write(html)

@@ -1,0 +1,86 @@
+{
+ "dropped_slivers": {
+  "red": 0,
+  "black": 0,
+  "green": 9,
+  "yellow": 0,
+  "white": 14
+ },
+ "name": "vapur-green",
+ "size_mm": [
+  71.2,
+  22.3,
+  46.4
+ ],
+ "scale": "1:1000",
+ "extruders": {
+  "white": "F2F0EA",
+  "red": "C8102E",
+  "black": "1C1C1E",
+  "yellow": "F2B705",
+  "green": "1F4D3A"
+ },
+ "parts": {
+  "red": {
+   "watertight": true,
+   "volume_mm3": 4115.8,
+   "bodies": 10,
+   "overhang_mm2": 962.0
+  },
+  "black": {
+   "watertight": true,
+   "volume_mm3": 423.2,
+   "bodies": 61,
+   "overhang_mm2": 164.2
+  },
+  "green": {
+   "watertight": true,
+   "volume_mm3": 291.6,
+   "bodies": 4,
+   "overhang_mm2": 387.0
+  },
+  "yellow": {
+   "watertight": true,
+   "volume_mm3": 1136.5,
+   "bodies": 8,
+   "overhang_mm2": 516.8
+  },
+  "white": {
+   "watertight": true,
+   "volume_mm3": 18894.1,
+   "bodies": 3,
+   "overhang_mm2": 1673.6
+  },
+  "_exterior": {
+   "overhang_mm2": 8.97,
+   "overhang_by_z": {
+    "2": 0.0,
+    "3": 0.01,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.01,
+    "9": 0.01,
+    "36": 0.24,
+    "37": 1.83,
+    "43": 0.77,
+    "44": 6.11
+   },
+   "bodies": 1
+  }
+ },
+ "overlaps_mm3": {
+  "red&black": 0.0,
+  "red&green": -0.0,
+  "red&yellow": 0.0,
+  "red&white": 0.0,
+  "black&green": 0.0,
+  "black&yellow": -0.0,
+  "black&white": 0.001,
+  "green&yellow": 0.0,
+  "green&white": 0.018,
+  "yellow&white": 0.011
+ },
+ "base_cap": null
+}

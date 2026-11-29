@@ -432,5 +432,129 @@
    "charcoal": "2E2E30"
   },
   "overhang": 287
+ },
+ "vapur-green-noring": {
+  "size": [
+   71.2,
+   22.3,
+   37.0
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F2F0EA",
+   "red": "C8102E",
+   "black": "1C1C1E",
+   "yellow": "F2B705",
+   "green": "1F4D3A"
+  },
+  "overhang": 0
+ },
+ "vapur-green": {
+  "size": [
+   71.2,
+   22.3,
+   46.4
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F2F0EA",
+   "red": "C8102E",
+   "black": "1C1C1E",
+   "yellow": "F2B705",
+   "green": "1F4D3A"
+  },
+  "overhang": 9
+ },
+ "vapur-noring": {
+  "size": [
+   71.2,
+   22.3,
+   37.0
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F2F0EA",
+   "red": "C8102E",
+   "black": "1C1C1E",
+   "yellow": "F2B705"
+  },
+  "overhang": 0
+ },
+ "vapur": {
+  "size": [
+   71.2,
+   22.3,
+   46.4
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F2F0EA",
+   "red": "C8102E",
+   "black": "1C1C1E",
+   "yellow": "F2B705"
+  },
+  "overhang": 9
+ },
+ "gonca-brown": {
+  "size": [
+   74.0,
+   20.2,
+   48.2
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "cream": "EFE6CC",
+   "black": "1C1C1E",
+   "red": "B3202A",
+   "gold": "E9A21B",
+   "brown": "5A3725"
+  },
+  "overhang": 124
+ },
+ "gonca-noring": {
+  "size": [
+   74.0,
+   20.2,
+   42.9
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "cream": "EFE6CC",
+   "black": "1C1C1E",
+   "red": "B3202A",
+   "gold": "E9A21B"
+  },
+  "overhang": 110
+ },
+ "gonca": {
+  "size": [
+   74.0,
+   20.2,
+   48.2
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "cream": "EFE6CC",
+   "black": "1C1C1E",
+   "red": "B3202A",
+   "gold": "E9A21B"
+  },
+  "overhang": 124
+ },
+ "gonca-brown-noring": {
+  "size": [
+   74.0,
+   20.2,
+   42.9
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "cream": "EFE6CC",
+   "black": "1C1C1E",
+   "red": "B3202A",
+   "gold": "E9A21B",
+   "brown": "5A3725"
+  },
+  "overhang": 110
  }
 }
