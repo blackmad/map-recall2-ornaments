@@ -160,8 +160,10 @@ class Model:
 
 # ---------------------------------------------------------------- ring
 
-def hanging_ring(body: Manifold, scale, ring_od_mm=11.0, tube_mm=2.4, post_mm=3.0, min_z=None, embed_z=None, xy=None, plane='xz'):
-    """Ring in the facade plane (xz), centred over the centre of mass (or `xy`). Model units in metres."""
+def hanging_ring(body: Manifold, scale, ring_od_mm=11.0, tube_mm=2.4, post_mm=3.0, min_z=None, embed_z=None, xy=None, plane='xz', arch=False):
+    """Ring in the facade plane (xz), centred over the centre of mass (or `xy`). Model units in metres.
+    arch=True: a half-circle loop whose two feet are sunk into the top surface (no post, no neck), much less
+    brittle than a full ring on a post; the opening is (OD - 2*tube) wide and (OD/2 - tube) tall."""
     tm = to_trimesh(body)
     com = tm.center_mass.copy()
     if xy is not None: com[0], com[1] = xy
@@ -171,6 +173,18 @@ def hanging_ring(body: Manifold, scale, ring_od_mm=11.0, tube_mm=2.4, post_mm=3.
     zmax = top_height_near(tm, com[0], com[1], R + r)
     zc = zmax + R + r * 0.2
     if min_z is not None: zc = max(zc, min_z + R + r)   # stand the ring clear of e.g. a roof-terrace railing
+    if arch:                    # centre on the lowest surface point under the loop so both feet are buried
+        ax, ay = (np.array([1.0, 0]), np.array([0, 1.0])) if plane == 'xz' else (np.array([0, 1.0]), np.array([1.0, 0]))
+        zs = []                 # sample only the loop's centreline footprint (a disc of radius R+r would reach off a narrow funnel)
+        for u in np.linspace(-R, R, 9):
+            for v in (-r / 2, 0, r / 2):
+                p = com[:2] + u * ax + v * ay
+                loc, _, _ = tm.ray.intersects_location([[p[0], p[1], 1e3]], [[0, 0, -1]])
+                if len(loc): zs.append(loc[:, 2].max())
+        zc = min(zs) if zs else tm.bounds[1][2]
+        t = torus(R, r).rotate([90, 0, 0] if plane == 'xz' else [90, 0, 90]).translate([com[0], com[1], zc])
+        t = t - box(com[0] - 1e3, com[0] + 1e3, com[1] - 1e3, com[1] + 1e3, -1e3, zc - 1.5 * r)
+        return t, Manifold(), com
     if embed_z is not None:     # 3/4 ring: the bottom quarter is sunk into the deck at embed_z, no post
         zc = embed_z + R * math.cos(math.radians(45))
         t = torus(R, r).rotate([90, 0, 0] if plane == 'xz' else [90, 0, 90]).translate([com[0], com[1], zc])
@@ -340,12 +354,12 @@ def thin_report(parts_mm: dict, pitch=0.1, min_feature=0.6):
 
 SIMPLIFY = float(os.environ.get("ORN_SIMPLIFY", "0.01"))
 
-def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_key=None, ring_min_z=None, ring_embed_z=None, ring_od_mm=11.0, ring_tube_mm=2.4, ring_xy=None, ring_plane='xz'):
+def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_key=None, ring_min_z=None, ring_embed_z=None, ring_od_mm=11.0, ring_tube_mm=2.4, ring_xy=None, ring_plane='xz', ring_arch=False):
     os.makedirs(out_dir, exist_ok=True)
     solids = model.resolve()
     if ring:
         body = union(list(solids.values()))
-        ring_m, boss, com = hanging_ring(body, scale_mm_per_m, ring_od_mm=ring_od_mm, tube_mm=ring_tube_mm, min_z=ring_min_z, embed_z=ring_embed_z, xy=ring_xy, plane=ring_plane)
+        ring_m, boss, com = hanging_ring(body, scale_mm_per_m, ring_od_mm=ring_od_mm, tube_mm=ring_tube_mm, min_z=ring_min_z, embed_z=ring_embed_z, xy=ring_xy, plane=ring_plane, arch=ring_arch)
         rk = ring_key or model.priority[0]
         taken = union([v for k, v in solids.items() if k != rk])
         solids[rk] = union([solids[rk], (union([ring_m, boss]) - taken)])

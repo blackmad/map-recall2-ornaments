@@ -1,9 +1,9 @@
-"""Şehir Hatları vapuru -> toy-style hanging ornament (~72 mm), after the İstanbul Oyuncak Müzesi wooden toy.
+"""Şehir Hatları vapuru -> toy-style hanging ornament (~144 mm: modelled at ~72 mm, printed at 2x), after the İstanbul Oyuncak Müzesi wooden toy.
 
 A chubby, shortened Bosphorus ferry: white hull with a red boot top and a gold rubbing strake, black window rows,
 a red upper deck, yellow mast and deckhouses, and the stack in Şehir Hatları colours (white body with the red
 crossed-anchor + crescent-and-star emblem, yellow band, black cap; tapered and raked like the company logo's stack). The stack sits on the centre of mass so the
-ring can rise straight out of its cap.
+arch can rise straight out of its cap.
 
 Units are millimetres; x along the boat from the stern, y across (0 = centreline), z up from the keel.
 ORN_RING=0 builds the ring-less version; ORN_GREEN=1 adds a 5th colour (dark green decks, like the toy).
@@ -286,7 +286,9 @@ bow_anchor = anchor_cs().scale([3.4, 3.4]).translate([65.0, 6.0])   # clear of t
 paint('red', hull, outside(H_in, xz_prism(bow_anchor, -50, 50)))
 
 out = os.path.join(ROOT, 'out', NAME)
-parts, summary = orn.finish(m, 1.0, out, ring=RING, ring_key='black')
+# printed at 2x the modelled size; a small half-circle arch on the stack cap for a wire hook
+# (8 mm OD, 2 mm tube: a 4 x 2 mm opening, both feet sunk into the cap so there is no brittle post)
+parts, summary = orn.finish(m, 2.0, out, ring=RING, ring_key='black', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
 import json
 print(json.dumps({k: summary[k] for k in ('size_mm', 'extruders', 'dropped_slivers', 'overlaps_mm3')}, indent=1))
 print(json.dumps(summary['parts'], indent=1)[:1500])

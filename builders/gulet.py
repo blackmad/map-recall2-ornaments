@@ -7,7 +7,7 @@ main forward, shorter mizzen aft).
 
 Printability: the bowsprit is a solid knee whose underside rises at 45 degrees; the awning sits on a small aft doghouse
 with 45-degree valances instead of floating on posts. Both masts carry a cap for real thread rigging (bow knee ->
-mainmast -> mizzen -> stern). The ring stands on the deckhouse roof at the centre of mass, between the masts.
+mainmast -> mizzen -> stern). The hanging arch stands on the deckhouse roof at the centre of mass, between the masts.
 Units mm; x from the stern, y across, z up from the keel. ORN_RING=0: no ring.
 """
 import sys, os, math
@@ -167,7 +167,8 @@ body = union([s for v in m.parts.values() for s in v])
 com = orn.to_trimesh(body).center_mass
 print(f'{NAME}: COM x={com[0]:.2f} (deckhouse {XD0}-{XD1}, masts {MIZX}/{MAINX})')
 assert MIZX + 8 < com[0] < MAINX - 8, 'ring would foul a mast'
-parts, summary = orn.finish(m, 1.0, out, ring=RING, ring_key='wood')
+# half-circle arch for a wire hook, white so both feet sink into the white roof (no brittle post)
+parts, summary = orn.finish(m, 1.0, out, ring=RING, ring_key='white', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
 import json
 print(json.dumps({k: summary[k] for k in ('size_mm', 'extruders', 'dropped_slivers', 'overlaps_mm3')}, indent=1))
 print('exterior bodies', summary['parts']['_exterior']['bodies'], 'overhang', summary['parts']['_exterior']['overhang_mm2'],

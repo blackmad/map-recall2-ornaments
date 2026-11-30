@@ -6,7 +6,7 @@ cream deckhouse with arched black windows, a brown wheelhouse forward and a brow
 thin yellow-orange funnel with a flared black top and a black "C", orange vent cowls, two raked masts, gold scrollwork
 on the bow. (The stern ensign is left off: a free-flying flag starts its first layer in mid-air.)
 
-Shortened and chubby like the ferry. The funnel stands on the centre of mass and carries the ring.
+Shortened and chubby like the ferry. The funnel stands on the centre of mass and carries the hanging arch.
 Units mm; x from the stern, y across, z up from the keel. ORN_RING=0: no ring. ORN_BROWN=1: 5th colour (brown wood);
 the 4-colour version paints the wood red.
 """
@@ -201,7 +201,8 @@ for y in (-4.6, 4.6):
     m.add('gold', cowl)
 
 out = os.path.join(ROOT, 'out', NAME)
-parts, summary = orn.finish(m, 1.0, out, ring=RING, ring_key='black')
+# half-circle arch for a wire hook, both feet sunk in (no brittle post)
+parts, summary = orn.finish(m, 1.0, out, ring=RING, ring_key='black', ring_od_mm=7.0, ring_tube_mm=1.8, ring_arch=True)
 import json
 print(json.dumps({k: summary[k] for k in ('size_mm', 'extruders', 'dropped_slivers', 'overlaps_mm3')}, indent=1))
 print('exterior bodies', summary['parts']['_exterior']['bodies'], 'overhang', summary['parts']['_exterior']['overhang_mm2'])
