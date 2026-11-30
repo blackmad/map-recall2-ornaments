@@ -30,7 +30,7 @@ for d in sorted(glob.glob(f'{ROOT}/out/*/')):
                               i=base64.b64encode(m.faces.astype('<u4').tobytes()).decode()))
     json.dump(dict(parts=parts), open(f'{D}/models/{n}.json', 'w'))
     rep = json.load(open(f'{d}/{n}-report.json'))
-    scale = 'toy (not to scale)' if rep['scale'] == '1:1000' else rep['scale']   # mm-unit toy builders (vapur, gonca)
+    scale = 'toy (not to scale)' if rep['scale'] in ('1:1000', '1:500') else rep['scale']   # mm-unit toy builders (gonca at 1x, vapur at 2x)
     meta[n] = dict(size=rep['size_mm'], scale=scale, colours=rep['extruders'], overhang=round(rep['parts']['_exterior']['overhang_mm2']))
 json.dump(meta, open(f'{D}/meta.json', 'w'), indent=1)
 print('exported', len(meta))

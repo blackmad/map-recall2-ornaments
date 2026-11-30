@@ -8,3 +8,7 @@ work/*
 !work/*.glb
 !work/*.py
 work/orca/
+
+# flat-pack kit preview STLs (regenerate with ORN_KIT=1 builders/dacosta.py)
+out/*-kit/exploded/
+out/*-kit/plate/

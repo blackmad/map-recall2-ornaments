@@ -1,0 +1,317 @@
+{
+ "fits_one_plate": true,
+ "pieces": {
+  "roof": {
+   "size_mm": [
+    74.6,
+    59.0,
+    26.9
+   ],
+   "colours": [
+    "brick",
+    "dark",
+    "green",
+    "white"
+   ],
+   "overhang_mm2": 106.9,
+   "overhang_by_z": {
+    "1": 0.0,
+    "2": 9.9,
+    "3": 1.2,
+    "8": 0.6,
+    "9": 2.5,
+    "10": 1.7,
+    "11": 4.3,
+    "12": 6.2,
+    "13": 2.5,
+    "16": 1.1,
+    "17": 10.4,
+    "18": 66.2,
+    "21": 0.2
+   }
+  },
+  "base": {
+   "size_mm": [
+    75.1,
+    58.6,
+    3.5
+   ],
+   "colours": [
+    "white"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "wall-E5": {
+   "size_mm": [
+    71.5,
+    52.8,
+    2.1
+   ],
+   "colours": [
+    "brick",
+    "dark",
+    "white"
+   ],
+   "overhang_mm2": 251.3,
+   "overhang_by_z": {
+    "0": 70.2,
+    "1": 156.3,
+    "2": 24.8
+   }
+  },
+  "wall-E4": {
+   "size_mm": [
+    71.4,
+    51.1,
+    6.9
+   ],
+   "colours": [
+    "brick",
+    "dark",
+    "white"
+   ],
+   "overhang_mm2": 275.1,
+   "overhang_by_z": {
+    "0": 60.7,
+    "1": 143.6,
+    "2": 12.7,
+    "3": 9.3,
+    "4": 14.6,
+    "5": 2.1,
+    "6": 31.9,
+    "7": 0.1
+   }
+  },
+  "wall-E3": {
+   "size_mm": [
+    71.4,
+    43.6,
+    7.3
+   ],
+   "colours": [
+    "brick",
+    "dark",
+    "green",
+    "white"
+   ],
+   "overhang_mm2": 150.4,
+   "overhang_by_z": {
+    "0": 49.7,
+    "1": 44.5,
+    "2": 11.0,
+    "3": 0.1,
+    "4": 13.9,
+    "5": 3.7,
+    "6": 15.8,
+    "7": 11.7
+   }
+  },
+  "wall-E1": {
+   "size_mm": [
+    71.5,
+    33.3,
+    3.9
+   ],
+   "colours": [
+    "brick",
+    "dark",
+    "green",
+    "white"
+   ],
+   "overhang_mm2": 43.6,
+   "overhang_by_z": {
+    "0": 30.0,
+    "1": 6.5,
+    "2": 0.1,
+    "3": 7.0
+   }
+  },
+  "wall-E2": {
+   "size_mm": [
+    71.5,
+    20.9,
+    4.8
+   ],
+   "colours": [
+    "brick",
+    "dark",
+    "green",
+    "white"
+   ],
+   "overhang_mm2": 36.8,
+   "overhang_by_z": {
+    "2": 15.8,
+    "4": 21.1
+   }
+  },
+  "rail-01": {
+   "size_mm": [
+    9.4,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-02": {
+   "size_mm": [
+    9.4,
+    5.1,
+    0.5
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-03": {
+   "size_mm": [
+    9.4,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-04": {
+   "size_mm": [
+    9.4,
+    5.1,
+    0.5
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-05": {
+   "size_mm": [
+    9.4,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-06": {
+   "size_mm": [
+    9.4,
+    5.1,
+    0.5
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-07": {
+   "size_mm": [
+    22.1,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-08": {
+   "size_mm": [
+    8.1,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-09": {
+   "size_mm": [
+    22.1,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-10": {
+   "size_mm": [
+    8.1,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-11": {
+   "size_mm": [
+    52.1,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-12": {
+   "size_mm": [
+    20.0,
+    5.1,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-14": {
+   "size_mm": [
+    14.9,
+    4.6,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  },
+  "rail-13": {
+   "size_mm": [
+    14.9,
+    4.6,
+    0.6
+   ],
+   "colours": [
+    "dark"
+   ],
+   "overhang_mm2": 0.0,
+   "overhang_by_z": {}
+  }
+ }
+}

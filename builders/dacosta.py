@@ -30,6 +30,12 @@ import orn, glbbuild
 from glbbuild import Frame
 
 NAME, LETTERS, LIT = orn.variant_name('da-costakade-13')
+# ORN_KIT=1: flat-pack kit (face-up wall panels, upright roof, flat railings) in whole spools, see tools/kit.py
+KIT = os.environ.get('ORN_KIT') == '1'
+if KIT:
+    assert not LIT, 'the kit is built from the solid model'
+    NAME += '-kit'
+FRONT_RAILS = []      # kit: open-railing fronts, laid flat as separate pieces
 # spools (user's slot order): brick red, Snapmaker SnapSpeed PLA Green #2D9E59 (Christmas bundle), black, white -- no dark-green spool (user 2026-11-21), so both
 # glazed-brick greens are mixes: bottle green = green + black, light grey-green = white + green
 PALETTE = [('brick', '8C4A3A'), ('green', '2D9E59'), ('dark', '23292F'), ('white', 'EEEAE0'),
@@ -177,6 +183,8 @@ def open_rail(fr, u0, u1, s_front, zf, h=1.0, side_ends=(), s_wall=None):
     for i in range(n_post):
         up = u0 + (u1 - u0 - RT) * i / (n_post - 1)
         out.append(fr.box(up, up + RT, zf, zf + h, s_front - RT, s_front))
+    if KIT:   # face-up the front would be a lattice hanging in the air: print it flat, glue it onto the slab edge
+        FRONT_RAILS.append((fr.n, orn.union(out))); out = []
     for ue in side_ends:
         ua = ue if ue < (u0 + u1) / 2 else ue - RT
         out.append(fr.box(ua, ua + RT, zf, zf + KICK, s_wall - 0.02, s_front))
@@ -254,7 +262,6 @@ def slab_and_rail(fr, s_w, ua, ub, zf, depth, ends, brackets=True, face=None):
         for uk in placed:
             adds.append(('white', fr.side_prism([(s_w - TIN, zt), (s_w + depth, zt), (s_w - TIN, zb)], uk, uk + BW)))
 SB0, SB1 = 0.55, 2.15                 # side balcony on E3 (plan: 1.57 m, by the rear corner), photo: one per floor
-PW = 0.2                              # rust post width
 for i, F in enumerate(FLOORS):
     if i < 2:   # floors 1-2: rear balcony on the party-wall half + side balcony
         ua, ub = u4(L4 - 4.37, L4)
@@ -279,14 +286,16 @@ zt = FLOORS[-1] - SLAB
 for a in (2.98 - 0.18, -BD):
     ue = u3(a, a + 0.18)
     adds.append(('white', fr3.side_prism([(s3 - TIN, zt), (s3 + WD, zt), (s3 + WD, zt - 0.15), (s3 - TIN, zt - WD - TIN)], ue[0], ue[1])))
-# two rust posts at the balcony's outer corners, ground to a white-framed glass canopy over the top balcony
+# white-framed glass canopy over the top side balcony. The real one stands on two rust posts from the ground; they
+# printed as brick-red downpipes and were dropped (user 2026-11-22), so the canopy hangs on 45-degree white braces
+# like the balconies (same spots, clear of the French door below)
 ZCAN = FLOORS[-1] + HEAD + 0.25
-for a in (SB0, SB1 - PW):
-    ue = u3(a, a + PW)
-    adds.append(('brick', fr3.box(ue[0], ue[1], 0.0, ZCAN, s3 + WD - PW, s3 + WD)))
 ue = u3(SB0, SB1)
 CT = max(0.12, 0.5 * MM)
 adds.append(('white', fr3.box(ue[0], ue[1], ZCAN, ZCAN + CT, s3 - TIN, s3 + WD)))
+for a in (SB0, SB1 - 0.18):
+    ub_ = u3(a, a + 0.18)
+    adds.append(('white', fr3.side_prism([(s3 - TIN, ZCAN), (s3 + WD, ZCAN), (s3 + WD, ZCAN - 0.15), (s3 - TIN, ZCAN - WD - TIN)], ub_[0], ub_[1])))
 # rear windows: rectangular, Juliet railings where there is no balcony
 for o in OPEN['E4']:
     window('E4', o, 'rect', mullion=(o['u1'] - o['u0'] > 1.0 and o.get('kind') != 'wide'), arch_band=False)
@@ -363,6 +372,21 @@ for i in range(int(Lr / 0.5)):
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
 body = body - cut; roof = roof - cut
+if KIT:
+    import kit
+    # whole spools only: bottle green -> green, stone -> white, slate roof -> black
+    KMAP = dict(greenmix='green', stonemix='white', roofmix='dark')
+    m = orn.Model(NAME, PALETTE[:4]); m.set_priority(['brick', 'green', 'dark', 'white'])
+    m.add('brick', body); m.add('dark', roof)
+    for col, s_ in GABLE: m.add(KMAP.get(col, col), s_)
+    for col, s in adds:
+        if col in ('greenmix', 'stonemix'): s = s - cut
+        m.add(KMAP.get(col, col), s)
+    rep = kit.finish_kit(m, S, os.path.join(ROOT, 'out', NAME), {k: (f['fr'].n, f['s']) for k, f in FAC.items()},
+                         T=2.0 * MM, z_roof=ZEAVE + 0.14, rails=FRONT_RAILS,
+                         ring=dict(key='dark', embed_z=ZFLAT - TDEPTH, ring_od_mm=15.0, tube_mm=3.0))
+    print(json.dumps(rep, indent=1)[:4000])
+    sys.exit(0)
 m.add('brick', body); m.add('roofmix', roof)
 for col, s_ in GABLE: m.add(col, s_)
 for col, s in adds:
