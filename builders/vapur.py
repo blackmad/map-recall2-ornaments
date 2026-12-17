@@ -25,9 +25,11 @@ SCALE = float(os.environ.get('ORN_SCALE', '2.0'))
 # LOOSE_MASTS (default for the mid size): the two thin yellow masts run through ~40 % of the layers and add a tool
 # change to nearly every one of them. Printed instead lying flat beside the hull (yellow only in the first ~3 mm,
 # where the plate is red anyway) and glued into 4 mm sockets. Balanced with the masts in place, so the arch is too.
-LOOSE_MASTS = os.environ.get('ORN_LOOSE_MASTS', '1' if SCALE == 1.5 else '0') == '1'
+# ORN_MASTS=0: no masts at all (and no thread-stay holes); the stack, and so the arch, move to the new centre of mass.
+MASTS_ON = os.environ.get('ORN_MASTS', '1') == '1'
+LOOSE_MASTS = MASTS_ON and os.environ.get('ORN_LOOSE_MASTS', '1' if SCALE == 1.5 else '0') == '1'
 NAME = ('vapur' + ('-mid' if SCALE == 1.5 else '' if SCALE == 2.0 else f'-{SCALE:g}x') + ('-green' if GREEN else '')
-        + ('-onepiece' if SCALE == 1.5 and not LOOSE_MASTS else '') + ('' if RING else '-noring'))
+        + ('-nomasts' if not MASTS_ON else '-onepiece' if SCALE == 1.5 and not LOOSE_MASTS else '') + ('' if RING else '-noring'))
 PALETTE = [('white', 'F2F0EA'), ('red', 'C8102E'), ('black', '1C1C1E'), ('yellow', 'F2B705')] + ([('green', '1F4D3A')] if GREEN else [])
 DECK = 'green' if GREEN else 'black'
 m = orn.Model(NAME, PALETTE)
@@ -248,17 +250,18 @@ def mast_with_truck(x, z0, z1):
 # aft mast on the aft deckhouse, as on the toy
 AMX = 18.5
 MASTS = [(MX, mz0, 37.0, sheer(MX)), (AMX, ST + 2.8, 35.0, ST + 3.2)]   # x, foot, top, surface it stands on
-for x, z0, z1, _ in MASTS:
+for x, z0, z1, _ in (MASTS if MASTS_ON else []):
     m.add('yellow', mast_with_truck(x, z0, z1))
 # thread stays (real thread, not printed): bow -> foremast truck, stern -> aft-mast truck. 1 mm holes across the
 # hull just below the deck at the stem and the stern to tie them off (a mast-to-mast stay would run into the stack)
 HOLES = union([Manifold.cylinder(40, 0.5, 0.5, 20).rotate([90, 0, 0]).translate([x, 20, sheer(x) - 1.3])
                for x in (L - 4.5, 3.2)])
 _resolve_painted = m.resolve
-m.resolve = lambda: {k: v - HOLES for k, v in _resolve_painted().items()}
+if MASTS_ON: m.resolve = lambda: {k: v - HOLES for k, v in _resolve_painted().items()}
 
 # deck planking in the open wells; the cutter rises a little into the empty well but stays off the saloon and mast
-deck_cut = (hull_solid(1.0) ^ between(sheer, -INLAY, 0.5)) - saloon_fp.extrude(40) - Manifold.cylinder(40, 1.2, 1.2, 24).translate([MX, 0, 0])
+deck_cut = (hull_solid(1.0) ^ between(sheer, -INLAY, 0.5)) - saloon_fp.extrude(40)
+if MASTS_ON: deck_cut = deck_cut - Manifold.cylinder(40, 1.2, 1.2, 24).translate([MX, 0, 0])
 paint(DECK, hull, deck_cut)
 
 # ---------------------------------------------------------------- stack on the centre of mass
