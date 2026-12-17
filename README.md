@@ -23,6 +23,10 @@ ORN_LETTERS=0 ORN_LIT=0 ./venv/bin/python builders/pakhuis.py
 python3 -m http.server -d demo 8765                    # viewer
 ```
 
+`ORN_SCALE=1.5 ./venv/bin/python builders/vapur.py` builds the mid-size ferry (`out/vapur-mid/`, 107 mm, masts printed
+loose; `ORN_LOOSE_MASTS=0` for `vapur-mid-onepiece`, `ORN_MASTS=0` for `vapur-mid-nomasts`). Its 3mf carries Orca object settings (0.2 mm layers, 2 walls, 10%
+lightning infill) and a 0.12 mm height-range modifier over the stack emblem (`write_3mf(settings=, layer_ranges=)`).
+
 Each `out/<name>/` holds one STL per colour, `<name>-4colour.3mf` (parts named with their hex colour), and a
 printability report. Rendering previews: `blender -b -P tools/render.py -- out/<name> <prefix> q1,front,back`.
 
