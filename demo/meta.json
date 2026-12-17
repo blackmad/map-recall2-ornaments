@@ -584,5 +584,35 @@
    "black": "1C1C1E"
   },
   "overhang": 13
+ },
+ "vapur-mid-onepiece": {
+  "size": [
+   106.7,
+   33.4,
+   58.6
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F2F0EA",
+   "red": "C8102E",
+   "black": "1C1C1E",
+   "yellow": "F2B705"
+  },
+  "overhang": 33
+ },
+ "vapur-mid": {
+  "size": [
+   106.7,
+   46.6,
+   58.6
+  ],
+  "scale": "toy (not to scale)",
+  "colours": {
+   "white": "F2F0EA",
+   "red": "C8102E",
+   "black": "1C1C1E",
+   "yellow": "F2B705"
+  },
+  "overhang": 33
  }
 }

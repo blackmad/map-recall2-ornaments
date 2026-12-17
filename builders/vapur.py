@@ -7,6 +7,8 @@ arch can rise straight out of its cap.
 
 Units are millimetres; x along the boat from the stern, y across (0 = centreline), z up from the keel.
 ORN_RING=0 builds the ring-less version; ORN_GREEN=1 adds a 5th colour (dark green decks, like the toy).
+ORN_SCALE=1.5 builds the mid-size ornament (~107 mm, `vapur-mid`): halfway between the original 1x (~71 mm, too small)
+and the 2x print (~142 mm, too big). Its 3mf carries print settings for speed (see SPEED below).
 """
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -19,7 +21,13 @@ from orn import box, xz_prism, yz_prism, cs_of, union
 
 RING = os.environ.get('ORN_RING', '1') == '1'
 GREEN = os.environ.get('ORN_GREEN', '0') == '1'
-NAME = 'vapur' + ('-green' if GREEN else '') + ('' if RING else '-noring')
+SCALE = float(os.environ.get('ORN_SCALE', '2.0'))
+# LOOSE_MASTS (default for the mid size): the two thin yellow masts run through ~40 % of the layers and add a tool
+# change to nearly every one of them. Printed instead lying flat beside the hull (yellow only in the first ~3 mm,
+# where the plate is red anyway) and glued into 4 mm sockets. Balanced with the masts in place, so the arch is too.
+LOOSE_MASTS = os.environ.get('ORN_LOOSE_MASTS', '1' if SCALE == 1.5 else '0') == '1'
+NAME = ('vapur' + ('-mid' if SCALE == 1.5 else '' if SCALE == 2.0 else f'-{SCALE:g}x') + ('-green' if GREEN else '')
+        + ('-onepiece' if SCALE == 1.5 and not LOOSE_MASTS else '') + ('' if RING else '-noring'))
 PALETTE = [('white', 'F2F0EA'), ('red', 'C8102E'), ('black', '1C1C1E'), ('yellow', 'F2B705')] + ([('green', '1F4D3A')] if GREEN else [])
 DECK = 'green' if GREEN else 'black'
 m = orn.Model(NAME, PALETTE)
@@ -237,10 +245,11 @@ def mast_with_truck(x, z0, z1):
     return union([Manifold.cylinder(z1 - z0, 1.15, 0.8, 24).translate([x, 0, z0]),
                   Manifold.cylinder(0.6, 0.8, 1.4, 24).translate([x, 0, z1 - 0.2]),
                   Manifold.cylinder(0.5, 1.4, 1.4, 24).translate([x, 0, z1 + 0.4])])
-m.add('yellow', mast_with_truck(MX, mz0, 37.0))
 # aft mast on the aft deckhouse, as on the toy
 AMX = 18.5
-m.add('yellow', mast_with_truck(AMX, ST + 2.8, 35.0))
+MASTS = [(MX, mz0, 37.0, sheer(MX)), (AMX, ST + 2.8, 35.0, ST + 3.2)]   # x, foot, top, surface it stands on
+for x, z0, z1, _ in MASTS:
+    m.add('yellow', mast_with_truck(x, z0, z1))
 # thread stays (real thread, not printed): bow -> foremast truck, stern -> aft-mast truck. 1 mm holes across the
 # hull just below the deck at the stem and the stern to tie them off (a mast-to-mast stay would run into the stack)
 HOLES = union([Manifold.cylinder(40, 0.5, 0.5, 20).rotate([90, 0, 0]).translate([x, 20, sheer(x) - 1.3])
@@ -285,10 +294,40 @@ for y in (-6.6, 6.6):
 bow_anchor = anchor_cs().scale([3.4, 3.4]).translate([65.0, 6.0])   # clear of the green band and the gold strake
 paint('red', hull, outside(H_in, xz_prism(bow_anchor, -50, 50)))
 
+# ---------------------------------------------------------------- loose masts
+
+PEG = 4.0 / SCALE          # 4 mm socket
+CLR = 0.2 / SCALE          # 0.2 mm radial clearance
+FLAT = 0.6                 # lying masts are cut flat this far below their axis (thinnest radius 0.8: <= ~4 deg overhang)
+if LOOSE_MASTS:
+    def _loose(solids):
+        installed = union([mast_with_truck(x, z0, z1) for x, z0, z1, _ in MASTS])
+        sockets = union([Manifold.cylinder(PEG + 0.05 + 2.0, 1.15 + CLR, 1.15 + CLR, 32).translate([x, 0, top - PEG - 0.05])
+                         for x, _, _, top in MASTS])
+        out = {k: v - installed - sockets for k, v in solids.items()}
+        lying = []
+        for i, (x, z0, z1, top) in enumerate(MASTS):
+            mast = union([mast_with_truck(0, top, z1), Manifold.cylinder(top - (top - PEG) + 0.01, 1.15, 1.15, 32).translate([0, 0, top - PEG])])
+            mast = mast.translate([0, 0, -(top - PEG)]).rotate([0, 90, 0])            # foot at x=0, lying along +x
+            mast = mast ^ box(-100, 100, -10, 10, -FLAT, 10)
+            lying.append(mast.translate([6.0, -(B / 2 + 3.5 + 4.0 * i), FLAT]))       # beside the hull, flat on the bed
+        out['yellow'] = union([out['yellow']] + lying)
+        return out
+    m.post_ring = _loose
+
+# ---------------------------------------------------------------- print settings in the 3mf (mid size)
+# 0.2 mm layers everywhere except the stack emblem, which gets 0.12 mm (a height-range modifier): at 1.5x the emblem
+# is 3/4 the size of the 2x one that printed fine at 0.2, and 0.12 gives it more layers than that print had.
+# Sparse lightning infill at 10 % and 2 walls: the ornament is a solid body, so most of its plastic is infill.
+if SCALE == 1.5:
+    m.print_settings = {'layer_height': '0.2', 'wall_loops': '2', 'sparse_infill_density': '10%',
+                        'sparse_infill_pattern': 'lightning'}
+    m.layer_ranges = [(round((EZ - 4.8) * SCALE, 1), round((EZ + 4.8) * SCALE, 1), {'layer_height': '0.12'})]
+
 out = os.path.join(ROOT, 'out', NAME)
 # printed at 2x the modelled size; a small half-circle arch on the stack cap for a wire hook
 # (8 mm OD, 2 mm tube: a 4 x 2 mm opening, both feet sunk into the cap so there is no brittle post)
-parts, summary = orn.finish(m, 2.0, out, ring=RING, ring_key='black', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
+parts, summary = orn.finish(m, SCALE, out, ring=RING, ring_key='black', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
 import json
 print(json.dumps({k: summary[k] for k in ('size_mm', 'extruders', 'dropped_slivers', 'overlaps_mm3')}, indent=1))
 print(json.dumps(summary['parts'], indent=1)[:1500])

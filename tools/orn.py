@@ -223,12 +223,16 @@ def mixed_filament_definitions(palette, mixes):
         rows.append(f'{ia},{ib},1,1,{pct},0,g,w,m2,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
     return ';'.join(rows)
 
-def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None):
+def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, settings=None, layer_ranges=None):
     """parts: dict key -> trimesh (mm). One object made of one part per colour; extruder = palette order.
     fixed_slots: extruder = the key's position in the full palette even when earlier keys have no geometry (needed when
     slots 5+ are Snapmaker Orca mixed filaments, whose ids sit after the physical spools).
     mixes: key -> (physical key a, physical key b, percent of b); written into project_settings.config so Snapmaker
-    Orca creates the mixed filaments on open (requires fixed_slots, with the mixes listed after the physical spools)."""
+    Orca creates the mixed filaments on open (requires fixed_slots, with the mixes listed after the physical spools).
+    settings: Orca/Bambu object-level overrides (e.g. layer_height, sparse_infill_density), shown under the object in
+    the slicer's object list and applied on top of whatever printer/process preset is picked.
+    layer_ranges: [(z0_mm, z1_mm, {opt: value})] height-range modifiers (Metadata/layer_config_ranges.xml), e.g. finer
+    layers over a logo only. The one object in the file is object 1."""
     mixes = mixes or {}
     keys = [k for k, _ in palette if k in parts and len(parts[k].faces)]
     hexes = dict(palette)
@@ -263,12 +267,13 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None):
     parts_cfg = ''.join(
         f'<part id="{i}" subtype="normal_part"><metadata key="name" value="{k} ({hexes[k]})"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="{slot[k]}"/></part>'
         for i, k in comp_ids)
+    obj_cfg = ''.join(f'<metadata key="{k}" value="{v}"/>' for k, v in (settings or {}).items())
     cfg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <config>
   <object id="{parent}">
     <metadata key="name" value="{name}"/>
     <metadata key="extruder" value="1"/>
-    {parts_cfg}
+    {obj_cfg}{parts_cfg}
   </object>
   <plate><metadata key="plater_id" value="1"/><metadata key="locked" value="false"/>
     <model_instance><metadata key="object_id" value="{parent}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="{parent}"/></model_instance>
@@ -295,6 +300,12 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None):
         z.writestr('Metadata/model_settings.config', cfg)
         z.writestr('Metadata/filament_colours.txt', filament_colours + '\n')
         if project: z.writestr('Metadata/project_settings.config', project)
+        if layer_ranges:
+            rng = ''.join(f'\n  <range min_z="{a:.2f}" max_z="{b:.2f}">'
+                          + ''.join(f'\n   <option opt_key="{k}">{v}</option>' for k, v in opts.items()) + '\n  </range>'
+                          for a, b, opts in layer_ranges)
+            z.writestr('Metadata/layer_config_ranges.xml',
+                       f'<?xml version="1.0" encoding="utf-8"?>\n<objects>\n <object id="1">{rng}\n </object>\n</objects>\n')
     return keys
 
 # ---------------------------------------------------------------- checks
@@ -363,6 +374,8 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
         rk = ring_key or model.priority[0]
         taken = union([v for k, v in solids.items() if k != rk])
         solids[rk] = union([solids[rk], (union([ring_m, boss]) - taken)])
+    post = getattr(model, 'post_ring', None)    # e.g. move parts off the body once the ring has been balanced on it
+    if post: solids = post(solids)
     parts = {}
     dropped = {}
     man_mm = {}
@@ -395,7 +408,8 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
     for k, p in parts.items():
         p.export(os.path.join(out_dir, f'{model.name}__{k}__{hexes[k]}.stl'))
     keys = write_3mf(os.path.join(out_dir, f'{model.name}-4colour.3mf'), model.name, parts, model.palette,
-                     fixed_slots=getattr(model, 'fixed_slots', False), mixes=getattr(model, 'mixes', None))
+                     fixed_slots=getattr(model, 'fixed_slots', False), mixes=getattr(model, 'mixes', None),
+                     settings=getattr(model, 'print_settings', None), layer_ranges=getattr(model, 'layer_ranges', None))
     rep, ov = printability_report(parts, union_m=union(list(man_mm.values())))
     if os.environ.get('ORN_THIN') == '1':
         try: rep['_thin'] = thin_report(parts)

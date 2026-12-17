@@ -1,0 +1,75 @@
+{
+ "dropped_slivers": {
+  "red": 0,
+  "black": 10,
+  "yellow": 9,
+  "white": 14
+ },
+ "name": "vapur-mid",
+ "size_mm": [
+  106.7,
+  46.6,
+  58.6
+ ],
+ "scale": "1:667",
+ "extruders": {
+  "white": "F2F0EA",
+  "red": "C8102E",
+  "black": "1C1C1E",
+  "yellow": "F2B705"
+ },
+ "parts": {
+  "red": {
+   "watertight": true,
+   "volume_mm3": 13891.0,
+   "bodies": 10,
+   "overhang_mm2": 2164.5
+  },
+  "black": {
+   "watertight": true,
+   "volume_mm3": 1596.3,
+   "bodies": 64,
+   "overhang_mm2": 1004.8
+  },
+  "yellow": {
+   "watertight": true,
+   "volume_mm3": 3932.9,
+   "bodies": 9,
+   "overhang_mm2": 1153.5
+  },
+  "white": {
+   "watertight": true,
+   "volume_mm3": 64123.2,
+   "bodies": 3,
+   "overhang_mm2": 3788.3
+  },
+  "_exterior": {
+   "overhang_mm2": 33.01,
+   "overhang_by_z": {
+    "3": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0,
+    "11": 0.0,
+    "13": 0.01,
+    "14": 0.0,
+    "15": 21.43,
+    "17": 7.85,
+    "23": 0.0,
+    "56": 1.68,
+    "57": 2.04
+   },
+   "bodies": 3
+  }
+ },
+ "overlaps_mm3": {
+  "red&black": 0.0,
+  "red&yellow": 0.0,
+  "red&white": 0.0,
+  "black&yellow": -0.0,
+  "black&white": 0.001,
+  "yellow&white": 0.0
+ },
+ "base_cap": null
+}
