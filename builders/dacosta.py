@@ -329,8 +329,8 @@ for fk in ('E1', 'E2'):
         strips.append(sbox(f['u0'], z - 0.12 - BAND, f['u1'], z - 0.12))                       # sill course
         sp = max(o['w1'] for o in same) - 0.26
         strips.append(sbox(f['u0'], sp - BAND / 2, f['u1'], sp + BAND / 2))                     # springing course
-    if fk == 'E2':
-        strips += [sbox(f['u0'], 0.55, f['u0'] + 0.2, 14.3), sbox(f['u1'] - 0.2, 0.55, f['u1'], 14.3)]   # quoins
+    # no quoins (user 2026-12-17, print speed): the two full-height green strips put the green/black mix on ~240 extra
+    # layers, ~136 tool changes (~18 min on the toolchanger) for a 1 mm stripe at each gable corner
     accents.append((fk, unary_union(strips).difference(holes), f['s']))
 plinths = [(k, sbox(f['u0'] - 0.02, 0.0, f['u1'] + 0.02, 0.55), f['s']) for k, f in FAC.items()]   # stone plinth
 # the walls are not quite planar (E1's left bay leans ~2.5 cm out over 2.2 m), so a single face-plane inlay sinks into
