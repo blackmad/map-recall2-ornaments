@@ -213,30 +213,60 @@ def emblem_cs_drawn(height):
 XC0, XC1 = 12.0, 56.0       # saloon aft end, front of its arc
 CT = 18.0                   # saloon roof
 ST = CT + 1.6               # upper deck top
+# SOFT (default for the mid size): less boxy upper works, after the real ferries (ref photo). The saloon's aft end is
+# rounded like its front and its walls lean in (tumblehome, ~4.5 deg); the red upper deck has a 45-degree chamfered
+# edge; the wheelhouse has a rounded front and a chamfered roof; the aft deckhouse is rounded and the vents are round
+# mushroom cowls. Everything leans inward or is chamfered at 45 degrees, so nothing new overhangs.
+SOFT = os.environ.get('ORN_SOFT', '1' if SCALE == 1.5 else '0') == '1'
+TUMBLE = 0.8 if SOFT else 0.0
+def loft(fp_lo, z0, fp_hi, z1):
+    """Hull of two convex footprints at z0 and z1 (a tapered prism)."""
+    return Manifold.batch_hull([fp_lo.extrude(0.01).translate([0, 0, z0]), fp_hi.extrude(0.01).translate([0, 0, z1 - 0.01])])
+def rnd(fp, r): return fp.offset(-r, orn.JoinType.Round).offset(r, orn.JoinType.Round)
 top_fp = cs_of([(x, y) for x, y, _ in ring_pts(10.5, 0.25)])   # closed ring (slice_pts lists the two sides separately)
 front_arc = CrossSection.circle(40.0, 96).translate([XC1 - 40.0, 0])
-saloon_fp = top_fp ^ front_arc ^ rect(XC0, -50, 200, 50)
-saloon = saloon_fp.extrude(CT - 8.0).translate([0, 0, 8.0])
-saloon_in = saloon_fp.offset(-INLAY, orn.JoinType.Round).extrude(CT).translate([0, 0, 7.5])
+aft_arc = CrossSection.circle(40.0, 96).translate([XC0 + 40.0, 0]) if SOFT else rect(XC0, -50, 200, 50)
+saloon_fp = top_fp ^ front_arc ^ aft_arc ^ rect(XC0, -50, 200, 50)
+deck_fp = saloon_fp.offset(-TUMBLE, orn.JoinType.Round)            # footprint at the saloon roof
+saloon = loft(saloon_fp, 8.0, deck_fp, CT)
+saloon_in = loft(saloon_fp.offset(-INLAY, orn.JoinType.Round), 7.5, deck_fp.offset(-INLAY, orn.JoinType.Round), CT + 0.5)
 m.add('white', saloon)
 sw = [rect(x, 12.0, x + 2.3, 15.2) for x in np.arange(13.8, 53.0, 3.4)]
 paint('black', saloon, outside(saloon_in, xz_prism(CrossSection.batch_boolean(sw, orn.OpType.Add), -50, 50)))
 # upper deck: red like the toy, flush with the saloon walls (no lip, nothing overhangs)
-m.add('red', saloon_fp.extrude(ST - CT).translate([0, 0, CT]))
+if SOFT:   # 45-degree chamfer round its top edge
+    m.add('red', union([deck_fp.extrude(ST - CT - 0.6).translate([0, 0, CT]),
+                        loft(deck_fp, ST - 0.61, deck_fp.offset(-0.6, orn.JoinType.Round), ST)]))
+else:
+    m.add('red', saloon_fp.extrude(ST - CT).translate([0, 0, CT]))
 
 # wheelhouse: white with black windows, yellow roof
 WX0, WX1, WY = 44.0, 51.5, 7.0
-wh = box(WX0, WX1, -WY, WY, ST - 0.4, ST + 4.6)
-wh_in = box(WX0 + INLAY, WX1 - INLAY, -WY + INLAY, WY - INLAY, ST - 1, ST + 6)
+if SOFT:   # rounded front (arc across the beam), rounded aft corners, walls leaning in 0.4, chamfered roof
+    wh_fp = rnd(rect(WX0, -WY, WX1, WY) ^ CrossSection.circle(16.0, 96).translate([WX1 - 16.0, 0]), 1.2)
+    wh_top = wh_fp.offset(-0.4, orn.JoinType.Round)
+    wh = loft(wh_fp, ST - 0.4, wh_top, ST + 4.6)
+    wh_in = loft(wh_fp.offset(-INLAY, orn.JoinType.Round), ST - 1, wh_top.offset(-INLAY, orn.JoinType.Round), ST + 6)
+    roof = union([wh_top.extrude(0.5).translate([0, 0, ST + 4.6]),
+                  loft(wh_top, ST + 5.09, wh_top.offset(-0.5, orn.JoinType.Round), ST + 5.6)])
+else:
+    wh = box(WX0, WX1, -WY, WY, ST - 0.4, ST + 4.6)
+    wh_in = box(WX0 + INLAY, WX1 - INLAY, -WY + INLAY, WY - INLAY, ST - 1, ST + 6)
+    roof = box(WX0, WX1, -WY, WY, ST + 4.6, ST + 5.6)
 m.add('white', wh)
 front_w = [rect(y, ST + 1.8, y + 2.6, ST + 3.8) for y in (-6.0, -2.9, 0.3, 3.4)]
-paint('black', wh, outside(wh_in, yz_prism(CrossSection.batch_boolean(front_w, orn.OpType.Add), WX1 - 1.0, WX1 + 5.0)))
+paint('black', wh, outside(wh_in, yz_prism(CrossSection.batch_boolean(front_w, orn.OpType.Add), WX1 - 3.0, WX1 + 5.0)))
 side_w = [rect(x, ST + 1.8, x + 2.2, ST + 3.8) for x in (45.2, 48.2)]
 paint('black', wh, outside(wh_in, xz_prism(CrossSection.batch_boolean(side_w, orn.OpType.Add), -50, 50)))
-m.add('yellow', box(WX0, WX1, -WY, WY, ST + 4.6, ST + 5.6))
+m.add('yellow', roof)
 
 # aft deckhouse (yellow, as on the toy)
-m.add('yellow', box(15.0, 22.0, -4.0, 4.0, ST - 0.4, ST + 3.2))
+if SOFT:
+    dh_fp = rnd(rect(15.0, -4.0, 22.0, 4.0), 1.5)
+    m.add('yellow', union([dh_fp.extrude(3.1).translate([0, 0, ST - 0.4]),
+                           loft(dh_fp, ST + 2.69, dh_fp.offset(-0.5, orn.JoinType.Round), ST + 3.2)]))
+else:
+    m.add('yellow', box(15.0, 22.0, -4.0, 4.0, ST - 0.4, ST + 3.2))
 
 # foremast on the fore deck (yellow, like the real ferries' masts), tapered
 MX = 61.5
@@ -291,7 +321,13 @@ emb = emblem_cs(9.0).translate([SX + RAKE / 2 - RAKE * (EZ - SZ0) / (SZ1 - SZ0),
 paint('red', stack, outside(stack_in, xz_prism(emb, -50, 50)))
 # vent cowls behind the stack
 for y in (-6.6, 6.6):
-    m.add('yellow', box(SX - 10.6, SX - 8.0, y - 1.3, y + 1.3, ST - 0.4, ST + 3.6))   # aft of the stack's wide foot
+    if SOFT:   # mushroom cowl: round trunk, 45-degree flare, flat cap
+        vx = SX - 9.3
+        m.add('yellow', union([Manifold.cylinder(3.0, 1.0, 1.0, 32).translate([vx, y, ST - 0.4]),
+                               Manifold.cylinder(0.5, 1.0, 1.5, 32).translate([vx, y, ST + 2.59]),
+                               Manifold.cylinder(0.5, 1.5, 1.5, 32).translate([vx, y, ST + 3.08])]))
+    else:
+        m.add('yellow', box(SX - 10.6, SX - 8.0, y - 1.3, y + 1.3, ST - 0.4, ST + 3.6))   # aft of the stack's wide foot
 
 # anchor on each bow, like the toy
 bow_anchor = anchor_cs().scale([3.4, 3.4]).translate([65.0, 6.0])   # clear of the green band and the gold strake

@@ -1,9 +1,9 @@
 {
  "dropped_slivers": {
   "red": 0,
-  "black": 10,
+  "black": 12,
   "yellow": 0,
-  "white": 14
+  "white": 15
  },
  "name": "vapur-mid-nomasts",
  "size_mm": [
@@ -21,30 +21,30 @@
  "parts": {
   "red": {
    "watertight": true,
-   "volume_mm3": 13891.0,
+   "volume_mm3": 13236.2,
    "bodies": 10,
-   "overhang_mm2": 2164.5
+   "overhang_mm2": 1921.3
   },
   "black": {
    "watertight": true,
-   "volume_mm3": 1606.8,
-   "bodies": 64,
-   "overhang_mm2": 1016.5
+   "volume_mm3": 1627.5,
+   "bodies": 60,
+   "overhang_mm2": 1038.2
   },
   "yellow": {
    "watertight": true,
-   "volume_mm3": 3565.3,
+   "volume_mm3": 3365.7,
    "bodies": 7,
-   "overhang_mm2": 1153.5
+   "overhang_mm2": 1079.4
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 64210.5,
-   "bodies": 3,
-   "overhang_mm2": 3763.8
+   "volume_mm3": 62118.4,
+   "bodies": 4,
+   "overhang_mm2": 3739.6
   },
   "_exterior": {
-   "overhang_mm2": 3.73,
+   "overhang_mm2": 4.15,
    "overhang_by_z": {
     "3": 0.0,
     "7": 0.0,
@@ -54,7 +54,7 @@
     "11": 0.0,
     "13": 0.01,
     "14": 0.0,
-    "23": 0.0,
+    "34": 0.42,
     "56": 1.68,
     "57": 2.04
    },
@@ -66,7 +66,7 @@
   "red&yellow": 0.0,
   "red&white": 0.0,
   "black&yellow": -0.0,
-  "black&white": 0.001,
+  "black&white": 0.002,
   "yellow&white": 0.0
  },
  "base_cap": null
