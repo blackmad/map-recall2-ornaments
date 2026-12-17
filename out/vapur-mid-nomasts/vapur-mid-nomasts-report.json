@@ -1,9 +1,9 @@
 {
  "dropped_slivers": {
   "red": 0,
-  "black": 12,
+  "black": 25,
   "yellow": 0,
-  "white": 15
+  "white": 18
  },
  "name": "vapur-mid-nomasts",
  "size_mm": [
@@ -27,24 +27,24 @@
   },
   "black": {
    "watertight": true,
-   "volume_mm3": 1627.5,
+   "volume_mm3": 1428.7,
    "bodies": 60,
-   "overhang_mm2": 1038.2
+   "overhang_mm2": 859.4
   },
   "yellow": {
    "watertight": true,
-   "volume_mm3": 3365.7,
+   "volume_mm3": 3357.3,
    "bodies": 7,
-   "overhang_mm2": 1079.4
+   "overhang_mm2": 1073.4
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 62118.4,
-   "bodies": 4,
-   "overhang_mm2": 3739.6
+   "volume_mm3": 62514.1,
+   "bodies": 5,
+   "overhang_mm2": 3722.8
   },
   "_exterior": {
-   "overhang_mm2": 4.15,
+   "overhang_mm2": 4.32,
    "overhang_by_z": {
     "3": 0.0,
     "7": 0.0,
@@ -54,6 +54,7 @@
     "11": 0.0,
     "13": 0.01,
     "14": 0.0,
+    "17": 0.17,
     "34": 0.42,
     "56": 1.68,
     "57": 2.04

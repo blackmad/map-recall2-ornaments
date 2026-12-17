@@ -231,7 +231,8 @@ deck_fp = saloon_fp.offset(-TUMBLE, orn.JoinType.Round)            # footprint a
 saloon = loft(saloon_fp, 8.0, deck_fp, CT)
 saloon_in = loft(saloon_fp.offset(-INLAY, orn.JoinType.Round), 7.5, deck_fp.offset(-INLAY, orn.JoinType.Round), CT + 0.5)
 m.add('white', saloon)
-sw = [rect(x, 12.0, x + 2.3, 15.2) for x in np.arange(13.8, 53.0, 3.4)]
+# SOFT: the rounded aft end wraps the first window round the corner, so the row starts one bay further forward
+sw = [rect(x, 12.0, x + 2.3, 15.2) for x in np.arange(13.8 + (3.4 if SOFT else 0), 53.0, 3.4)]
 paint('black', saloon, outside(saloon_in, xz_prism(CrossSection.batch_boolean(sw, orn.OpType.Add), -50, 50)))
 # upper deck: red like the toy, flush with the saloon walls (no lip, nothing overhangs)
 if SOFT:   # 45-degree chamfer round its top edge
@@ -243,7 +244,7 @@ else:
 # wheelhouse: white with black windows, yellow roof
 WX0, WX1, WY = 44.0, 51.5, 7.0
 if SOFT:   # rounded front (arc across the beam), rounded aft corners, walls leaning in 0.4, chamfered roof
-    wh_fp = rnd(rect(WX0, -WY, WX1, WY) ^ CrossSection.circle(16.0, 96).translate([WX1 - 16.0, 0]), 1.2)
+    wh_fp = rnd(rect(WX0, -WY, WX1, WY) ^ CrossSection.circle(16.0, 96).translate([WX1 - 16.0, 0]), 2.6)
     wh_top = wh_fp.offset(-0.4, orn.JoinType.Round)
     wh = loft(wh_fp, ST - 0.4, wh_top, ST + 4.6)
     wh_in = loft(wh_fp.offset(-INLAY, orn.JoinType.Round), ST - 1, wh_top.offset(-INLAY, orn.JoinType.Round), ST + 6)
@@ -289,8 +290,20 @@ HOLES = union([Manifold.cylinder(40, 0.5, 0.5, 20).rotate([90, 0, 0]).translate(
 _resolve_painted = m.resolve
 if MASTS_ON: m.resolve = lambda: {k: v - HOLES for k, v in _resolve_painted().items()}
 
+# SOFT: the open aft deck gets a white bench round the stern inside the bulwark and a capstan on the centreline
+# (white is printing on these layers anyway, so no extra tool changes)
+AFT_FURN = Manifold()
+if SOFT:
+    well_fp = cs_of([(x, y) for x, y, _ in ring_pts(10.5, 1.0)]) ^ rect(-50, -50, XC0 - 0.8, 50)
+    bench = (well_fp - well_fp.offset(-1.6, orn.JoinType.Round)).extrude(6.0).translate([0, 0, 9.0]) - above(sheer, 0.9)
+    capstan = union([Manifold.cylinder(2.0, 1.0, 1.0, 32).translate([5.0, 0, 9.5]),
+                     Manifold.cylinder(0.4, 1.0, 1.35, 32).translate([5.0, 0, sheer(5.0) + 0.6]),
+                     Manifold.cylinder(0.5, 1.35, 1.35, 32).translate([5.0, 0, sheer(5.0) + 0.99])])
+    AFT_FURN = union([bench, capstan])
+    m.add('white', AFT_FURN)
+
 # deck planking in the open wells; the cutter rises a little into the empty well but stays off the saloon and mast
-deck_cut = (hull_solid(1.0) ^ between(sheer, -INLAY, 0.5)) - saloon_fp.extrude(40)
+deck_cut = (hull_solid(1.0) ^ between(sheer, -INLAY, 0.5)) - saloon_fp.extrude(40) - AFT_FURN
 if MASTS_ON: deck_cut = deck_cut - Manifold.cylinder(40, 1.2, 1.2, 24).translate([MX, 0, 0])
 paint(DECK, hull, deck_cut)
 

@@ -1,9 +1,9 @@
 {
  "dropped_slivers": {
   "red": 0,
-  "black": 12,
+  "black": 25,
   "yellow": 9,
-  "white": 15
+  "white": 18
  },
  "name": "vapur-mid",
  "size_mm": [
@@ -27,24 +27,24 @@
   },
   "black": {
    "watertight": true,
-   "volume_mm3": 1617.1,
+   "volume_mm3": 1418.3,
    "bodies": 60,
-   "overhang_mm2": 1026.4
+   "overhang_mm2": 847.7
   },
   "yellow": {
    "watertight": true,
-   "volume_mm3": 3733.3,
+   "volume_mm3": 3724.9,
    "bodies": 9,
-   "overhang_mm2": 1079.4
+   "overhang_mm2": 1073.4
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 62031.0,
-   "bodies": 4,
-   "overhang_mm2": 3764.1
+   "volume_mm3": 62426.8,
+   "bodies": 5,
+   "overhang_mm2": 3747.4
   },
   "_exterior": {
-   "overhang_mm2": 33.43,
+   "overhang_mm2": 33.6,
    "overhang_by_z": {
     "3": 0.0,
     "7": 0.0,
@@ -55,7 +55,7 @@
     "13": 0.01,
     "14": 0.0,
     "15": 21.43,
-    "17": 7.85,
+    "17": 8.02,
     "34": 0.42,
     "56": 1.68,
     "57": 2.04
@@ -67,7 +67,7 @@
   "red&black": 0.0,
   "red&yellow": 0.0,
   "red&white": 0.0,
-  "black&yellow": -0.0,
+  "black&yellow": 0.0,
   "black&white": 0.002,
   "yellow&white": 0.0
  },
