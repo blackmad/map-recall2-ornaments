@@ -223,12 +223,14 @@ def mixed_filament_definitions(palette, mixes):
         rows.append(f'{ia},{ib},1,1,{pct},0,g,w,m2,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
     return ';'.join(rows)
 
-def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None):
+def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, settings=None):
     """parts: dict key -> trimesh (mm). One object made of one part per colour; extruder = palette order.
     fixed_slots: extruder = the key's position in the full palette even when earlier keys have no geometry (needed when
     slots 5+ are Snapmaker Orca mixed filaments, whose ids sit after the physical spools).
     mixes: key -> (physical key a, physical key b, percent of b); written into project_settings.config so Snapmaker
-    Orca creates the mixed filaments on open (requires fixed_slots, with the mixes listed after the physical spools)."""
+    Orca creates the mixed filaments on open (requires fixed_slots, with the mixes listed after the physical spools).
+    settings: Orca process keys -> values written as per-object overrides (shown under the object's settings in the
+    slicer, on top of whatever process preset is selected), e.g. layer_height, sparse_infill_density."""
     mixes = mixes or {}
     keys = [k for k, _ in palette if k in parts and len(parts[k].faces)]
     hexes = dict(palette)
@@ -263,11 +265,12 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None):
     parts_cfg = ''.join(
         f'<part id="{i}" subtype="normal_part"><metadata key="name" value="{k} ({hexes[k]})"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="{slot[k]}"/></part>'
         for i, k in comp_ids)
+    obj_cfg = ''.join(f'\n    <metadata key="{k}" value="{v}"/>' for k, v in (settings or {}).items())
     cfg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <config>
   <object id="{parent}">
     <metadata key="name" value="{name}"/>
-    <metadata key="extruder" value="1"/>
+    <metadata key="extruder" value="1"/>{obj_cfg}
     {parts_cfg}
   </object>
   <plate><metadata key="plater_id" value="1"/><metadata key="locked" value="false"/>
@@ -322,7 +325,8 @@ def printability_report(parts_mm: dict, min_feature=0.6, union_m=None):
         probe = U.triangles_center[idx] - np.array([0, 0, 0.05])
         solid = np.zeros(len(idx), bool)
         for pm in parts_mm.values():
-            if pm.is_watertight: solid |= pm.contains(probe)
+            if pm.is_watertight:    # in batches: trimesh's ray containment test can need GBs for one big query
+                for c0 in range(0, len(probe), 200): solid[c0:c0 + 200] |= pm.contains(probe[c0:c0 + 200])
         over[idx[solid]] = False
     zs = np.round(zc[over]).astype(int)
     rep['_exterior'] = dict(overhang_mm2=round(float(a[over].sum()), 2),
@@ -395,8 +399,10 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
     for k, p in parts.items():
         p.export(os.path.join(out_dir, f'{model.name}__{k}__{hexes[k]}.stl'))
     keys = write_3mf(os.path.join(out_dir, f'{model.name}-4colour.3mf'), model.name, parts, model.palette,
-                     fixed_slots=getattr(model, 'fixed_slots', False), mixes=getattr(model, 'mixes', None))
-    rep, ov = printability_report(parts, union_m=union(list(man_mm.values())))
+                     fixed_slots=getattr(model, 'fixed_slots', False), mixes=getattr(model, 'mixes', None),
+                     settings=getattr(model, 'print_settings', None))
+    # round-trip the union through a mesh: decompose() on the un-evaluated boolean tree can run out of memory (>14 GB)
+    rep, ov = printability_report(parts, union_m=to_manifold(to_trimesh(union(list(man_mm.values())))))
     if os.environ.get('ORN_THIN') == '1':
         try: rep['_thin'] = thin_report(parts)
         except Exception as e: rep['_thin'] = str(e)
