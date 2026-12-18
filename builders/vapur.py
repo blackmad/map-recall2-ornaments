@@ -1,4 +1,6 @@
-"""Şehir Hatları vapuru -> toy-style hanging ornament (~144 mm: modelled at ~72 mm, printed at 2x), after the İstanbul Oyuncak Müzesi wooden toy.
+"""Şehir Hatları vapuru -> toy-style hanging ornament, after the İstanbul Oyuncak Müzesi wooden toy.
+Modelled at ~72 mm (1x); ORN_SCALE sets the print scale (default 2.0 -> ~142 mm in out/vapur*;
+ORN_SCALE=1.5 -> ~107 mm midpoint size in out/vapur-mid*).
 
 A chubby, shortened Bosphorus ferry: white hull with a red boot top and a gold rubbing strake, black window rows,
 a red upper deck, yellow mast and deckhouses, and the stack in Şehir Hatları colours (white body with the red
@@ -19,7 +21,9 @@ from orn import box, xz_prism, yz_prism, cs_of, union
 
 RING = os.environ.get('ORN_RING', '1') == '1'
 GREEN = os.environ.get('ORN_GREEN', '0') == '1'
-NAME = 'vapur' + ('-green' if GREEN else '') + ('' if RING else '-noring')
+SCALE = float(os.environ.get('ORN_SCALE', '2.0'))
+SIZE_TAG = '' if SCALE == 2.0 else '-mid' if SCALE == 1.5 else '-small' if SCALE == 1.0 else f'-{SCALE:g}x'.replace('.', 'p')
+NAME = 'vapur' + SIZE_TAG + ('-green' if GREEN else '') + ('' if RING else '-noring')
 PALETTE = [('white', 'F2F0EA'), ('red', 'C8102E'), ('black', '1C1C1E'), ('yellow', 'F2B705')] + ([('green', '1F4D3A')] if GREEN else [])
 DECK = 'green' if GREEN else 'black'
 m = orn.Model(NAME, PALETTE)
@@ -136,7 +140,7 @@ def anchor_cs():
     """Upright anchor, roughly 1 unit tall, centred on the origin."""
     parts = [rect(-0.06, -0.42, 0.06, 0.36),                           # shank
              rect(-0.24, 0.20, 0.24, 0.30),                            # stock
-             CrossSection.circle(0.10, 24).translate([0, 0.44]) - CrossSection.circle(0.045, 16).translate([0, 0.44])]
+             CrossSection.circle(0.13, 24).translate([0, 0.45]) - CrossSection.circle(0.04, 16).translate([0, 0.45])]
     arc = (CrossSection.circle(0.40, 48) - CrossSection.circle(0.29, 48)).translate([0, -0.05])
     parts.append(arc ^ rect(-1, -1, 1, -0.10))
     for s in (1, -1):
@@ -286,9 +290,9 @@ bow_anchor = anchor_cs().scale([3.4, 3.4]).translate([65.0, 6.0])   # clear of t
 paint('red', hull, outside(H_in, xz_prism(bow_anchor, -50, 50)))
 
 out = os.path.join(ROOT, 'out', NAME)
-# printed at 2x the modelled size; a small half-circle arch on the stack cap for a wire hook
+# printed at SCALE * modelled size; a small half-circle arch on the stack cap for a wire hook
 # (8 mm OD, 2 mm tube: a 4 x 2 mm opening, both feet sunk into the cap so there is no brittle post)
-parts, summary = orn.finish(m, 2.0, out, ring=RING, ring_key='black', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
+parts, summary = orn.finish(m, SCALE, out, ring=RING, ring_key='black', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
 import json
 print(json.dumps({k: summary[k] for k in ('size_mm', 'extruders', 'dropped_slivers', 'overlaps_mm3')}, indent=1))
 print(json.dumps(summary['parts'], indent=1)[:1500])

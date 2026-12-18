@@ -1,0 +1,74 @@
+{
+ "dropped_slivers": {
+  "red": 0,
+  "black": 10,
+  "yellow": 0,
+  "white": 14
+ },
+ "name": "vapur-mid-noring",
+ "size_mm": [
+  106.7,
+  33.4,
+  56.8
+ ],
+ "scale": "1:667",
+ "extruders": {
+  "white": "F2F0EA",
+  "red": "C8102E",
+  "black": "1C1C1E",
+  "yellow": "F2B705"
+ },
+ "parts": {
+  "red": {
+   "watertight": true,
+   "volume_mm3": 13892.5,
+   "bodies": 10,
+   "overhang_mm2": 2165.1
+  },
+  "black": {
+   "watertight": true,
+   "volume_mm3": 1568.7,
+   "bodies": 64,
+   "overhang_mm2": 1002.6
+  },
+  "yellow": {
+   "watertight": true,
+   "volume_mm3": 3987.9,
+   "bodies": 8,
+   "overhang_mm2": 1162.8
+  },
+  "white": {
+   "watertight": true,
+   "volume_mm3": 64153.8,
+   "bodies": 3,
+   "overhang_mm2": 3788.8
+  },
+  "_exterior": {
+   "overhang_mm2": 29.29,
+   "overhang_by_z": {
+    "3": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0,
+    "11": 0.0,
+    "12": 0.0,
+    "13": 0.01,
+    "14": 0.0,
+    "15": 21.43,
+    "17": 7.85,
+    "23": 0.0
+   },
+   "bodies": 1
+  }
+ },
+ "overlaps_mm3": {
+  "red&black": 0.0,
+  "red&yellow": 0.0,
+  "red&white": 0.0,
+  "black&yellow": -0.0,
+  "black&white": 0.001,
+  "yellow&white": 0.0
+ },
+ "base_cap": null
+}
