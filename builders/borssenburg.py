@@ -69,6 +69,8 @@ class Face:
     def box(self, d0, d1, z0, z1, s0, s1):
         u0, u1 = self.u(d0, d1); return self.fr.box(u0, u1, z0, z1, self.sw + s0, self.sw + s1)
 
+GFW = 0.75 * MM                        # chunky white frames: glazed bays, front doors
+
 def window(f, d0, d1, z0, z1, mull=(), trans=(), sill=True, col='dark', depth=RECESS, frame=True, fw=None):
     FW_ = fw or FW
     """dark pane recessed in a white frame; mull/trans: fractions across / up the opening"""
@@ -144,15 +146,17 @@ for z0, z1 in ROWS[1:]:
 window(NF, 2.1, 4.3, 0.8, 2.45, mull=(0.33, 0.67), depth=0.9 * RECESS + 0.3)       # ground-floor loggia glazing
 window(NF, 11.24, 16.16, 0.8, 2.45, mull=(0.2, 0.4, 0.6, 0.8))                    # five-pane ground-floor window
 # entrance: tall dark niche, door with glazing above it, white number plate on the left
-cuts.append(NF.box(8.5, 10.3, 0.0, 5.4, -0.3, 3))
-window(Face(V[17] - 0.3 * nN, V[17] - 0.3 * nN + NF.t), 8.6, 9.6, 0.0, 4.9, trans=(0.45,), sill=False, frame=False)
+# deep porch (1 m) so it reads as the way in; door + glazing above in a chunky white frame at its back
+cuts.append(NF.box(8.5, 10.3, 0.0, 5.4, -1.0, 3))
+NB = Face(V[17] - 1.0 * nN, V[17] - 1.0 * nN + NF.t, out=nN)
+window(NB, 8.6, 9.6, 0.0, 4.9, trans=(0.45,), sill=False, fw=GFW, depth=2 * RECESS)
+proud.append(NF.box(8.5, 10.3, 0.0, 0.15, -1.05, 0.2))                                # white entrance step/threshold
 proud.append(NF.box(7.7, 8.35, 1.55, 1.9, -0.05, 0.15 * MM))
 
 # ------------------------------------------------------------------ side street (Borssenburgstraat side)
 # Every 7 BAG vertices repeat one 8.3 m unit (aerial photo + panoramas): b, b+1, b+2 = a glazed bay folded in a W
 # (two glass faces meeting at the inner vertex b+1), b+2..b+4 a shallow curve back to the entrance face b+4..b+5
 # (two front doors under a concrete canopy, a slot between the brick masses above), b+5..b+7 a rounded brick bay.
-GFW = 0.75 * MM                        # glazed bays: chunky white frames, a white band at every floor
 for b in UNITS:
     for f in (Face(V[b], V[b + 1]), Face(V[b + 1], V[b + 2])):
         zr = ZM - 0.15; d0, d1 = 0.06, f.L - 0.06
@@ -163,8 +167,12 @@ for b in UNITS:
         proud.append(f.box(d0 - 0.05, d1 + 0.05, 5.45, 5.95, -0.05, 0.12))
 for M_, t, n in ENTR:                # entrance bay: two doors, one tall paired window, heavy canopy, deep slot above
     E = Face(M_ - 1.3 * t + 0.9 * n, M_ + 1.3 * t + 0.9 * n, out=n)
-    for d0, d1 in [(0.3, 1.15), (1.45, 2.3)]: window(E, d0, d1, 0.0, 2.3, sill=False, depth=2 * RECESS)
-    for d0, d1 in [(0.3, 1.15), (1.45, 2.3)]: window(E, d0, d1, 2.5, 5.2, trans=(0.33, 0.66))
+    # each front door and the window above it sit in one tall chunky white frame with a white panel between them
+    # (panoramas); the door leaf is plain dark, set back deeper than the glass so it reads as a door
+    for d0, d1 in [(0.2, 1.22), (1.38, 2.4)]:
+        window(E, d0, d1, 0.0, 2.3, sill=False, depth=3 * RECESS, fw=GFW)
+        window(E, d0, d1, 2.3, 5.2, trans=(0.4, 0.7), sill=False, fw=GFW)
+        proud.append(E.box(d0 - 0.1, d1 + 0.1, 0.0, 0.12, -0.05, 0.35))                   # white door step
     u0, u1 = E.u(-0.3, E.L + 0.3)
     inl.append(('white', E.fr.side_prism([(E.sw - 0.6, 5.95), (E.sw + 0.6, 5.95), (E.sw + 0.6, 5.6),
                                           (E.sw + 0.25, 5.25), (E.sw - 0.6, 5.25)], u0, u1)))
