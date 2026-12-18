@@ -1,7 +1,7 @@
 albert-luthulistraat-28b: Snapmaker Orca filament slots
 
   1  brick     #8C4A3A
-  2  green     #2D9E59
+  2  buff      #C2AE84
   3  dark      #23292F
   4  white     #EEEAE0
   5  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark

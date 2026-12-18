@@ -11,15 +11,15 @@ Evidence (ref/0363100012088339/):
     plane and scale are right. The facade is mirror-symmetric about x = 6.3 except the door; the right half is behind
     a tree and was checked against the left where visible.
 Facade, street side: four storeys of brick; floors 1-3 have a pair of wide white-framed casements (centre mullion) at
-each end and a small window either side of the stair; the stair column in the middle is a pale (yellow-ochre) brick
+each end and a small window either side of the stair; the stair column in the middle is a timber-clad (buff)
 panel with three staggered stair windows, topped by a wider striped panel on floor 3; grey concrete blocks
 (vent covers) stud the wall above the window heads; white concrete cornice; a white bar railing round a roof terrace
 on the left half of the cornice ledge. Ground floor: two wide windows each side (wider than the upper ones, out to the party walls), a small one by the stair, door left of the stair axis with white
 house-number plates either side.
 Not modelled: the two black steel arms under the cornice (unsupported cantilevers), downpipes (on the party walls),
 the dark mullion detail of the door. Rear: see the courtyard section.
-Palette: user's spool order brick, green (unused), black (only inside the grey mix), white + roofmix (white + black 60%)
-for the grey roof, loop and concrete blocks; the ochre stair panel prints in plain white. Windows are bare 1 mm recesses
+Palette: user's spool order brick, buff (timber stair column), black (only inside the grey mix), white + roofmix (white + black 60%)
+for the grey roof, loop and concrete blocks; grey blocks left out (user 2026-12-18). Windows are bare 1 mm recesses
 in white frames over dark glass.
 """
 import sys, os, json
@@ -32,7 +32,7 @@ from glbbuild import Frame
 
 NAME, LETTERS, LIT = orn.variant_name('albert-luthulistraat-28b')
 assert not LIT, 'solid version only'
-PALETTE = [('brick', '8C4A3A'), ('green', '2D9E59'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676')]
+PALETTE = [('brick', '8C4A3A'), ('buff', 'C2AE84'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676')]
 MIXES = {'roofmix': ('white', 'dark', 60)}
 # The street front runs downpipe to downpipe (13.52 m; the outer ground-floor windows cross BAG's 12.63 m party-wall
 # lines, so the brick module is wider than the registry outline): BAG x is stretched by KX, facade features measured on
@@ -51,7 +51,7 @@ RT, KICK, TOPR = 0.55 * MM, 0.4 * MM, 0.4 * MM
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.3f} m')
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['brick', 'roofmix', 'dark', 'white'])   # dark: only the courtyard roof-terrace railing; m.fixed_slots = True; m.mixes = MIXES
+m.set_priority(['brick', 'roofmix', 'buff', 'dark', 'white'])   # dark: only the courtyard roof-terrace railing; m.fixed_slots = True; m.mixes = MIXES
 # fast settings as Costakade (user 2026-12-17/18): 0.2 mm, 2 walls, 5% lightning; 0.1 mm only where the grey mix shows
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
@@ -141,8 +141,8 @@ inl.append(('dark', front.box(xg - 0.17, xg + 0.17, 0.95, 2.0, s_d - 1.5 * RECES
 inl.append(('white', front.box(DX0 - FW, DX1 + FW, 0.0, DZ0, s_d - TIN, s_d + 0.25 * MM)))     # step
 # stair column: pale brick panel with three staggered stair windows, wider striped panel above on floor 3
 SX0, SX1 = 5.885, 6.735
-flush('white', SX0, SX1, 4.50, 10.37)
-for b0, b1 in [(11.25, 11.62), (10.81, 11.14), (10.37, 10.70)]: flush('white', 5.365, 7.235, b0, b1)
+flush('buff', SX0, SX1, 4.50, 10.37)      # the stair column is timber-clad (2025 panos), not white: buff spool
+for b0, b1 in [(11.25, 11.62), (10.81, 11.14), (10.37, 10.70)]: flush('buff', 5.365, 7.235, b0, b1)   # timber slats
 fwin(SX0, SX1, 9.00, 10.37, transom=0.5, sill=False); fwin(SX0, SX1, 5.94, 7.37, transom=0.5, sill=False)
 fwin(SX0, SX1 + 0.04, 3.71, 4.50, sill=True)
 # grey concrete blocks above the window heads (vent covers), 0.3 m cubes standing 0.12 m proud
