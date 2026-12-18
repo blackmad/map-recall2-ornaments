@@ -14,7 +14,8 @@ user's photos and the makelaar floorplans (2026-11-17):
     wire ornament hook rises straight out of the terrace floor (no hatch: user 2026-12-18).
   * grey stone plinth all round.
 Palette (user 2026-11-21, more than 4 colours via Snapmaker Orca mixed filaments): spools brick, green, dark (glass +
-iron), white; mixes greenmix = green + dark 50% (the one bottle-green glazed brick: string courses, quoins, arch bands --
+iron), white; the glazed-brick string courses, quoins and arch bands print in plain spool green (user 2026-12-18; was a
+green + dark mix, which banded at 0.2 mm --
 user's street-view photo 2026-11-21 shows a single dark green, not the earlier sage + dark-green pair), stone = white + dark 35%
 (plinth, gable balconette slabs), roof = white + dark 60% (mansard is mid slate grey: #96959A in sun, #4D5252 overcast).
 The previous GLB-trim version is builders/dacosta_glb_v1.py.
@@ -38,11 +39,11 @@ if KIT:
     NAME += '-kit'
 FRONT_RAILS = []      # kit: open-railing fronts, laid flat as separate pieces
 # spools (user's slot order): brick red, Snapmaker SnapSpeed PLA Green #2D9E59 (Christmas bundle), black, white -- no dark-green spool (user 2026-11-21), so both
-# glazed-brick greens are mixes: bottle green = green + black, light grey-green = white + green
+# the glazed-brick string courses, quoins and arch bands are plain spool green (user 2026-12-18: the green/black mix
+# banded badly at 0.2 mm), so only stone and roof are mixes
 PALETTE = [('brick', '8C4A3A'), ('green', '2D9E59'), ('dark', '23292F'), ('white', 'EEEAE0'),
-           ('greenmix', '286344'), ('stonemix', 'A7A6A2'), ('roofmix', '747676')]
-MIXES = {'greenmix': ('green', 'dark', 50),   # the SnapSpeed green is bright: half black for the glazed bottle green
-         'stonemix': ('white', 'dark', 35), 'roofmix': ('white', 'dark', 60)}
+           ('stonemix', 'A7A6A2'), ('roofmix', '747676')]
+MIXES = {'stonemix': ('white', 'dark', 35), 'roofmix': ('white', 'dark', 60)}
 ROLES = dict(brick='mass', slate='roof', glass='opening', red='opening', white='drop', stone='drop', concrete='drop',
              dark='drop', bronze='drop', green='drop')
 COLOUR = dict(brick='brick', slate='roofmix', glass='dark', red='dark')
@@ -140,9 +141,10 @@ OPEN['E4'] = [dict(g[0], u0=min(o['u0'] for o in g), u1=max(o['u1'] for o in g),
 
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['brick', 'roofmix', 'stonemix', 'greenmix', 'green', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
-# per-object slicer overrides baked into the 3mf (user 2026-12-17: print faster). 0.2 mm layers still give the
-# 0.75 mm string courses 4 layers (the green/black mix alternates per layer); the solid brick block is ~170 cm3, so
+m.set_priority(['brick', 'roofmix', 'stonemix', 'green', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
+# per-object slicer overrides baked into the 3mf (user 2026-12-17: print faster). 0.2 mm layers, except 0.1 mm (the
+# Snapmaker colour-mixing preset's height) where the mixes show: the stone plinth and the grey roof (m.layer_ranges,
+# set below once the roof is built; user 2026-12-18: banding at 0.2 looked bad). The solid brick block is ~170 cm3, so
 # sparse lightning infill (5%: user 2026-12-18 'minimize infill'; lightning only props the top skins) and 2 walls save most of the time; the colour inlays are 0.8 mm deep, inside the 2 walls
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
@@ -348,7 +350,7 @@ def wall_s(fk, ua, ub):
     fr = FAC[fk]['fr']; s = _bd @ fr.n[:2]; u = _bd @ fr.u[:2]
     sel = (u > ua - 0.05) & (u < ub + 0.05) & (np.abs(s - FAC[fk]['s']) < 0.3)
     return float(s[sel].max()) if sel.any() else FAC[fk]['s']
-for key, lst in (('stonemix', plinths), ('greenmix', accents)):
+for key, lst in (('stonemix', plinths), ('green', accents)):
     for fk, g, s_w in lst:
         if g.is_empty: continue
         ua, _, ub, _ = g.bounds
@@ -397,13 +399,13 @@ for fr, s_w, zt, depth, u0, u1, end in BRACES:
 print('braces', len(BRACES), 'dropped', dropped_braces)
 if KIT:
     import kit
-    # whole spools only: bottle green -> green, stone -> white, slate roof -> black
-    KMAP = dict(greenmix='green', stonemix='white', roofmix='dark')
+    # whole spools only: stone -> white, slate roof -> black
+    KMAP = dict(stonemix='white', roofmix='dark')
     m = orn.Model(NAME, PALETTE[:4]); m.set_priority(['brick', 'green', 'dark', 'white'])
     m.add('brick', body); m.add('dark', roof)
     for col, s_ in GABLE: m.add(KMAP.get(col, col), s_)
     for col, s in adds:
-        if col in ('greenmix', 'stonemix'): s = s - cut
+        if col in ('green', 'stonemix'): s = s - cut
         m.add(KMAP.get(col, col), s)
     rep = kit.finish_kit(m, S, os.path.join(ROOT, 'out', NAME), {k: (f['fr'].n, f['s']) for k, f in FAC.items()},
                          T=2.0 * MM, z_roof=ZEAVE + 0.14, rails=FRONT_RAILS,
@@ -411,9 +413,12 @@ if KIT:
     print(json.dumps(rep, indent=1)[:4000])
     sys.exit(0)
 m.add('brick', body); m.add('roofmix', roof)
+# 0.1 mm layers where the mixes show: the stone plinth (0.55 m) and the grey roof up to the top (loop included)
+_zr = roof.bounding_box()[2] * S
+m.layer_ranges = [(0, round(0.55 * S + 0.6, 1), {'layer_height': '0.1'}), (round(_zr - 0.4, 1), 200, {'layer_height': '0.1'})]
 for col, s_ in GABLE: m.add(col, s_)
 for col, s in adds:
-    if col in ('greenmix', 'stonemix'): s = s - cut
+    if col in ('green', 'stonemix'): s = s - cut
     m.add(col, s)
 parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=HXY, ring_arch=True,
                             ring_od_mm=ARCH_OD, ring_tube_mm=ARCH_TUBE)
@@ -426,7 +431,8 @@ for i, (k, h) in enumerate(PALETTE, 1):
     mx = MIXES.get(k)
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
 lines += ['', 'Open the 3mf in Snapmaker Orca (File > Open Project, or double-click). It carries a complete Snapmaker U1',
-          '(0.4 nozzle) project: the four spool colours, the three mixes and the fast settings (0.2 mm layers, 2 walls,',
-          '5% lightning infill, 4 top / 3 bottom layers), with the printer G-code intact.',
-          'Load brick, green, black, white into toolheads 1-4 (green itself prints nothing on its own).']
+          '(0.4 nozzle) project: the four spool colours, the two mixes and the fast settings (0.2 mm layers, with 0.1 mm',
+          'height-range modifiers on the stone plinth and the grey roof where the mixes show; 2 walls, 5% lightning',
+          'infill, 4 top / 3 bottom layers), with the printer G-code intact.',
+          'Load brick, green, black, white into toolheads 1-4.']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

@@ -224,7 +224,7 @@ def mixed_filament_definitions(palette, mixes):
         rows.append(f'{ia},{ib},1,1,{pct},0,g,w,m2,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
     return ';'.join(rows)
 
-def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, settings=None):
+def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, settings=None, layer_ranges=None):
     """parts: dict key -> trimesh (mm). One object made of one part per colour; extruder = palette order.
     fixed_slots: extruder = the key's position in the full palette even when earlier keys have no geometry (needed when
     slots 5+ are Snapmaker Orca mixed filaments, whose ids sit after the physical spools).
@@ -234,7 +234,9 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
     colours, the mixes and `settings` in it, so the 3mf opens as a project with everything set. (A partial config made
     Orca fill the missing keys with defaults, wiping the printer G-code: "G92 E0 in layer_gcode", user 2026-12-18.)
     settings: Orca process keys -> values, set both in the project's process and as per-object overrides, e.g.
-    layer_height, sparse_infill_density."""
+    layer_height, sparse_infill_density.
+    layer_ranges: [(z0_mm, z1_mm, {key: value})] height-range modifiers (Metadata/layer_config_ranges.xml), e.g. finer
+    layers only where mixed filaments show."""
     mixes = mixes or {}
     keys = [k for k, _ in palette if k in parts and len(parts[k].faces)]
     hexes = dict(palette)
@@ -301,6 +303,12 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
         z.writestr('Metadata/model_settings.config', cfg)
         z.writestr('Metadata/filament_colours.txt', filament_colours + '\n')
         z.writestr('Metadata/project_settings.config', project)
+        if layer_ranges:   # object ids here count the build's objects from 1
+            rs = ''.join(f'  <range min_z="{a:g}" max_z="{b:g}">\n   <option opt_key="extruder">0</option>\n'
+                         + ''.join(f'   <option opt_key="{k}">{v}</option>\n' for k, v in opts.items()) + '  </range>\n'
+                         for a, b, opts in layer_ranges)
+            z.writestr('Metadata/layer_config_ranges.xml',
+                       f'<?xml version="1.0" encoding="utf-8"?>\n<objects>\n <object id="1">\n{rs} </object>\n</objects>\n')
     return keys
 
 # ---------------------------------------------------------------- checks
@@ -403,7 +411,7 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
         p.export(os.path.join(out_dir, f'{model.name}__{k}__{hexes[k]}.stl'))
     keys = write_3mf(os.path.join(out_dir, f'{model.name}-4colour.3mf'), model.name, parts, model.palette,
                      fixed_slots=getattr(model, 'fixed_slots', False), mixes=getattr(model, 'mixes', None),
-                     settings=getattr(model, 'print_settings', None))
+                     settings=getattr(model, 'print_settings', None), layer_ranges=getattr(model, 'layer_ranges', None))
     # round-trip the union through a mesh: decompose() on the un-evaluated boolean tree can run out of memory (>14 GB)
     rep, ov = printability_report(parts, union_m=to_manifold(to_trimesh(union(list(man_mm.values())))))
     if os.environ.get('ORN_THIN') == '1':
