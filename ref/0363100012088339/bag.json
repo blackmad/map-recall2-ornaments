@@ -1,0 +1,67 @@
+{
+  "_links":{
+  "schema":"https://schemas.data.amsterdam.nl/datasets/bag/panden/v1",
+  "self":{
+  "href":"https://api.data.amsterdam.nl/v1/bag/panden/0363100012088339?_format=json&volgnummer=3",
+  "title":"0363100012088339",
+  "identificatie":"0363100012088339",
+  "volgnummer":3
+},
+  "bevatVerblijfsobjecten":[
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928620?_format=json&volgnummer=2","title":"0363010000928620","identificatie":"0363010000928620","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928621?_format=json&volgnummer=3","title":"0363010000928621","identificatie":"0363010000928621","volgnummer":3},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928622?_format=json&volgnummer=2","title":"0363010000928622","identificatie":"0363010000928622","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928623?_format=json&volgnummer=1","title":"0363010000928623","identificatie":"0363010000928623","volgnummer":1},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928623?_format=json&volgnummer=2","title":"0363010000928623","identificatie":"0363010000928623","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928628?_format=json&volgnummer=2","title":"0363010000928628","identificatie":"0363010000928628","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928629?_format=json&volgnummer=2","title":"0363010000928629","identificatie":"0363010000928629","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928630?_format=json&volgnummer=2","title":"0363010000928630","identificatie":"0363010000928630","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000928631?_format=json&volgnummer=5","title":"0363010000928631","identificatie":"0363010000928631","volgnummer":5}
+],
+  "ligtInBouwblok":{
+  "href":"https://api.data.amsterdam.nl/v1/gebieden/bouwblokken/03630012095703?_format=json&volgnummer=1",
+  "title":"AO23",
+  "identificatie":"03630012095703",
+  "volgnummer":1
+},
+  "ligtInBuurt":{
+  "href":"https://api.data.amsterdam.nl/v1/gebieden/buurten/03630980000339?_format=json&volgnummer=1",
+  "title":"Transvaalbuurt-West",
+  "identificatie":"03630980000339",
+  "volgnummer":1
+},
+  "heeftDossier":null,
+  "heeftOnderzoeken":[]
+},
+  "identificatie":"0363100012088339",
+  "volgnummer":3,
+  "plusvolgnummer":9,
+  "registratiedatum":"2023-07-22T08:41:03.633000",
+  "geconstateerd":false,
+  "geometrie":{
+  "type":"Polygon",
+  "coordinates":[
+  [[123115.268,485091.686],[123109.974,485098.987],[123108.186,485097.689],[123107.6,485098.497],[123104.24,485096.061],[123100.953,485093.677],[123101.542,485092.865],[123099.752,485091.566],[123105.041,485084.271],[123108.896,485087.067],[123108.961,485086.977],[123111.406,485088.75],[123111.341,485088.839],[123115.268,485091.686]]
+]
+},
+  "oorspronkelijkBouwjaar":1930,
+  "statusCode":null,
+  "statusOmschrijving":"Pand in gebruik",
+  "beginGeldigheid":"2023-07-22T00:00:00",
+  "eindGeldigheid":null,
+  "documentdatum":"2023-07-22",
+  "documentnummer":"GV00007088_AC00AC",
+  "naam":null,
+  "liggingCode":null,
+  "liggingOmschrijving":"Tussengebouw",
+  "typeWoonobject":"Meerdere woningen",
+  "ligtInBouwblokId":"03630012095703",
+  "ligtInBuurtId":"03630980000339",
+  "aantalBouwlagen":null,
+  "hoogsteBouwlaag":null,
+  "laagsteBouwlaag":null,
+  "heeftDossierId":null,
+  "bagprocesCode":null,
+  "bagprocesOmschrijving":"Correctie",
+  "datumActueelTot":null
+}
