@@ -27,26 +27,28 @@
   },
   "dark": {
    "watertight": true,
-   "volume_mm3": 2223.6,
-   "bodies": 251,
-   "overhang_mm2": 857.1
+   "volume_mm3": 2252.6,
+   "bodies": 253,
+   "overhang_mm2": 874.3
   },
   "brick": {
    "watertight": true,
-   "volume_mm3": 3714.8,
-   "bodies": 61,
+   "volume_mm3": 3701.6,
+   "bodies": 62,
    "overhang_mm2": 329.5
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 155313.9,
+   "volume_mm3": 155295.8,
    "bodies": 1,
-   "overhang_mm2": 1280.3
+   "overhang_mm2": 1289.1
   },
   "_exterior": {
-   "overhang_mm2": 331.7,
+   "overhang_mm2": 345.0,
    "overhang_by_z": {
-    "5": 38.25,
+    "2": 3.78,
+    "4": 4.46,
+    "5": 43.3,
     "9": 9.53,
     "10": 30.54,
     "12": 0.02,
