@@ -20,7 +20,7 @@ Not modelled: the two black steel arms under the cornice (unsupported cantilever
 the dark mullion detail of the door. Rear: see the courtyard section.
 Palette: user's spool order brick, green (unused), black (only inside the grey mix), white + roofmix (white + black 60%)
 for the grey roof, loop and concrete blocks; the ochre stair panel prints in plain white. Windows are bare 1 mm recesses
-in white frames (no dark glass, user 2026-12-18) to save tool changes.
+in white frames over dark glass.
 """
 import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -66,8 +66,9 @@ def mir(a, b): return (2 * AXIS - b, 2 * AXIS - a)
 
 def window(fr, s_w, u0, u1, z0, z1, mullion=False, transom=None, sill=True, reach=3):
     poly = [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
-    # windows are plain recesses in the brick, no dark glass inlay (user 2026-12-18: fewer tool changes)
+    # dark glass at the back of the recess, white frame ring over it (user 2026-12-18: windows must read as windows)
     cuts.append(fr.prism(poly, s_w - RECESS, s_w + reach)); pcuts.append(fr.prism(poly, s_w - 3, s_w + 3))
+    inl.append(('dark', fr.prism(poly, s_w - RECESS - TIN, s_w - RECESS + 0.02 * MM)))
     ring = SP(poly).difference(SP(poly).buffer(-FW, join_style=2))
     inl.append(('white', fr.prism(orn.cs_shapely(ring), s_w - RECESS - 0.3 * MM, s_w - 0.05 * MM)))
     bars = []
@@ -132,9 +133,12 @@ DX0, DX1, DZ0, DZ1 = 5.615 + DX, 6.615 + DX, 0.2, 2.25
 s_d = fs(6.0)
 cuts.append(front.box(DX0, DX1, DZ0, DZ1, s_d - 1.5 * RECESS, s_d + 3))
 dr = SP([(DX0 - FW, DZ0), (DX1 + FW, DZ0), (DX1 + FW, DZ1 + FW), (DX0 - FW, DZ1 + FW)]).buffer(0.06, join_style=2).difference(sbox(DX0, 0, DX1, DZ1))
-inl.append(('white', front.prism(orn.cs_shapely(dr), s_d - 1.5 * RECESS - 0.3 * MM, s_d - 0.05 * MM)))
+# frame stands proud so the door reads at ornament scale; the leaf is the (dark red) brick at the back of the recess
+# with a narrow dark glass panel, so it is not mistaken for a window (user 2026-12-18: door hard to see)
+inl.append(('white', front.prism(orn.cs_shapely(dr), s_d - 1.5 * RECESS - 0.3 * MM, s_d + 0.3 * MM)))
+xg = (DX0 + DX1) / 2
+inl.append(('dark', front.box(xg - 0.17, xg + 0.17, 0.95, 2.0, s_d - 1.5 * RECESS - TIN, s_d - 1.5 * RECESS + 0.02 * MM)))
 inl.append(('white', front.box(DX0 - FW, DX1 + FW, 0.0, DZ0, s_d - TIN, s_d + 0.25 * MM)))     # step
-for xs in [(5.235, 5.485), (7.235, 7.485)]: flush('white', *xs, 2.06, 2.50, 0.15 * MM)        # house-number plates
 # stair column: pale brick panel with three staggered stair windows, wider striped panel above on floor 3
 SX0, SX1 = 5.885, 6.735
 flush('white', SX0, SX1, 4.50, 10.37)
@@ -142,11 +146,8 @@ for b0, b1 in [(11.25, 11.62), (10.81, 11.14), (10.37, 10.70)]: flush('white', 5
 fwin(SX0, SX1, 9.00, 10.37, transom=0.5, sill=False); fwin(SX0, SX1, 5.94, 7.37, transom=0.5, sill=False)
 fwin(SX0, SX1 + 0.04, 3.71, 4.50, sill=True)
 # grey concrete blocks above the window heads (vent covers), 0.3 m cubes standing 0.12 m proud
-BLOCKS = [(11.75, 12.12), (8.69, 9.0), (5.66, 6.0), (2.54, 2.87)]     # grey concrete: printed in the grey mix
-for z0, z1 in BLOCKS[:3]:
-    for xs in [(3.265, 3.575), (4.205, 4.525)]:
-        for a, b in (xs, mir(*xs)): flush('roofmix', a, b, z0, z1, 0.12)
-for a, b in ((1.425, 1.765), (10.735, 11.055)): flush('roofmix', a, b, *BLOCKS[3], 0.12)
+# the small grey vent blocks above the window heads are left out: at 1:183 they read as stray specks (user 2026-12-18)
+BLOCKS = []
 
 # ------------------------------------------------------------------ rear (courtyard)
 # No street panorama reaches the closed courtyard. The 2021 PDOK ortho (2021_orthoHR, rear-rect-2021-ortho.jpg) leans
@@ -161,8 +162,11 @@ FLOORS_R = [3.0, 6.05, 9.1]
 for x0, x1, xend in WINGS:
     for f in FLOORS_R:
         inl.append(('white', orn.box(x0, x1, YW - 0.02, YB, f - 0.15, f)))                                  # slab
-        cor_r = orn.yz_prism([(YW - 0.02, f - 0.15), (YB - 0.02, f - 0.15), (YW - 0.02, f - 0.15 - (YB - YW))], x0, x1)
-        body = body + cor_r                                                                                  # 45-degree brick corbel
+        D = YB - YW - 0.05                                                                                   # 45-degree brick brackets:
+        br = [(YW - 0.02, f - 0.15), (YW + D, f - 0.15), (YW - 0.02, f - 0.15 - D - 0.02)]                   # both ends + middle
+        xm = (x0 + x1) / 2
+        for b0, b1 in [(x0, x0 + 0.18), (xm - 0.09, xm + 0.09), (x1 - 0.18, x1)]:
+            body = body + orn.yz_prism(br, b0, b1)
         rl = [orn.box(x0, x1, YB - RT, YB, f, f + KICK), orn.box(x0, x1, YB - RT, YB, f + 1.0 - TOPR, f + 1.0)]
         n_p = max(2, int(round((x1 - x0) / 0.4)) + 1)
         for i in range(n_p):
@@ -187,12 +191,14 @@ for z0, z1 in [(1.30, 2.62), (3.91, 5.50), (6.96, 8.54), (10.04, 11.59)]:
 # middle bay's roof, with French doors and windows; the roof edge above runs straight
 BX0, BX1 = 2.212 * KX, 10.422 * KX
 inl.append(('roofmix', orn.box(BX0, BX1, YW - 0.02, YB, ZC - 0.9 * MM, ZC)))
-fence = [orn.box(BX0, BX1, YB - RT, YB, ZC - 0.02, ZC + KICK), orn.box(BX0, BX1, YB - RT, YB, ZC + 1.0 - TOPR, ZC + 1.0)]
-n_p = int(round((BX1 - BX0) / 0.3)) + 1
+# kept low (0.8 m) with posts every 0.5 m so it reads in front of the doors rather than across them (user 2026-12-18)
+FH = 0.8
+fence = [orn.box(BX0, BX1, YB - RT, YB, ZC - 0.02, ZC + KICK), orn.box(BX0, BX1, YB - RT, YB, ZC + FH - TOPR, ZC + FH)]
+n_p = int(round((BX1 - BX0) / 0.5)) + 1
 for i in range(n_p):
-    xp = BX0 + (BX1 - BX0 - RT) * i / (n_p - 1); fence.append(orn.box(xp, xp + RT, YB - RT, YB, ZC - 0.02, ZC + 1.0))
+    xp = BX0 + (BX1 - BX0 - RT) * i / (n_p - 1); fence.append(orn.box(xp, xp + RT, YB - RT, YB, ZC - 0.02, ZC + FH))
 for xe in (BX0, BX1 - RT):
-    fence += [orn.box(xe, xe + RT, YW - 0.02, YB, ZC - 0.02, ZC + KICK), orn.box(xe, xe + RT, YW - 0.02, YB, ZC + 1.0 - TOPR, ZC + 1.0)]
+    fence += [orn.box(xe, xe + RT, YW - 0.02, YB, ZC - 0.02, ZC + KICK), orn.box(xe, xe + RT, YW - 0.02, YB, ZC + FH - TOPR, ZC + FH)]
 for r_ in fence: inl.append(('dark', r_))
 for f, hw, z0 in [(0.3, 0.6, 13.0), (0.7, 0.6, 13.0), (0.5, 0.5, 13.5), (0.09, 0.45, 13.5), (0.91, 0.45, 13.5)]:
     window(back, YW, -(W * f + hw), -(W * f - hw), z0, 14.3, mullion=True, sill=z0 > 13.2, reach=0.05)
