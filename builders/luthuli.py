@@ -89,14 +89,12 @@ body = body + orn.to_manifold(trimesh.creation.extrude_polygon(top, ZTOP - ZC)).
 # grey roof skins: top-storey roof and the cornice ledge
 inl.append(('roofmix', orn.to_manifold(trimesh.creation.extrude_polygon(top, 0.9 * MM)).translate([0, 0, ZTOP - 0.9 * MM])))
 inl.append(('roofmix', orn.box(0, W, 0.15, SET + 0.01, ZC - 0.9 * MM, ZC)))
-# top-storey roof edge (the grey band seen over the cornice) and its glazed front, white posts every ~2.1 m
-inl.append(('white', front.box(0, W, 14.3, ZTOP - 0.9 * MM, -SET - TIN, -SET + 0.06)))   # cream eave band seen over the cornice
-cuts.append(front.box(0.15, W - 0.15, ZC + 0.12, 14.18, -SET - RECESS, -SET + 1))
-n_bay = 6
-for i in range(n_bay + 1):
-    xp = 0.15 + (W - 0.3 - FW) * i / n_bay
-    inl.append(('white', front.box(xp, xp + FW, ZC + 0.12, 14.18, -SET - RECESS - 0.3 * MM, -SET - 0.05 * MM)))
-inl.append(('white', front.box(0.15, W - 0.15, ZC + 0.12, ZC + 0.12 + FW, -SET - RECESS - 0.3 * MM, -SET - 0.05 * MM)))
+# top storey (set back 0.95 m): brick, with a row of low wide white-framed windows and a cream roof-edge cornice, as
+# seen from across the street in the 15A listing photo (same 1930 design)
+inl.append(('white', front.box(0, W, 14.1, ZTOP - 0.9 * MM, -SET - TIN, -SET + 0.08)))
+for i in range(6):
+    xc = W * (i + 0.5) / 6
+    window(front, -SET, xc - 0.55, xc + 0.55, 13.4, 13.95, sill=False)
 
 # white cornice: straight front 0.33 m proud of the wall, 45-degree underside, top runs back 0.15 m onto the ledge
 cor = [(0.15, ZC), (-0.33, ZC), (-0.33, 12.72), (-0.06, 12.45), (0.15, 12.45)]
@@ -152,7 +150,8 @@ for a, b in ((1.425, 1.765), (10.735, 11.055)): flush('roofmix', a, b, *BLOCKS[3
 # the rear wall into view: the two wings recessed 1 m behind the middle bay carry stacked balconies (long horizontal
 # railing bands on at least four levels), the middle bay a grid of four window columns, and the roof edge runs
 # straight across the wings (so the top storey fills the wing recesses; balconies on floors 1-3). Positions within the bay and the balcony
-# doors are not resolvable at that resolution (~4 px per metre of height) and stay schematic.
+# doors are not resolvable there; the 30A listing photos (this building's garden) show a glazed balcony door with a
+# side window in each wing, white railings, and white double casements.
 YW, YB = 9.012, 10.015
 WINGS = [(0.0, 2.212 * KX, 0.0), (10.422 * KX, W, W)]          # (x0, x1, open party-wall end)
 FLOORS_R = [3.0, 6.05, 9.1]
@@ -175,11 +174,15 @@ for x0, x1, xend in WINGS:
     for f in [0.2] + FLOORS_R:
         window(back, YW, -xb, -xa, f + 0.02, f + 2.2, sill=False, reach=0.05)
         window(back, YW, -xd, -xc, f + 0.95, f + 2.2, reach=0.05)
-# middle bay: four window columns at ~2.1 m (2021 ortho); top storey windows run across the wing infill too
+# middle bay: per floor a narrow, a wide double casement and a narrow window, grouped in the middle (listing photos of
+# the rear of 30A, this building, and 15A, same design); top storey windows run across the wing infill too
 BC = (2.212 + 10.422) / 2 * KX
-for z0, z1 in [(1.30, 2.62), (3.91, 5.50), (6.96, 8.54), (10.04, 11.59), (13.20, 14.20)]:
-    for c in (-3.15, -1.05, 1.05, 3.15):
-        window(back, YB, -(BC + c + 0.65), -(BC + c - 0.65), z0, z1, mullion=True)
+# ground floor (30A photo): a two-light casement half a window-width in from each wing corner
+for xc in (2.212 * KX + 1.3, 10.422 * KX - 1.3): window(back, YB, -(xc + 0.65), -(xc - 0.65), 1.30, 2.62, mullion=True)
+for z0, z1 in [(3.91, 5.50), (6.96, 8.54), (10.04, 11.59), (13.20, 14.20)]:
+    window(back, YB, -(BC + 0.65), -(BC - 0.65), z0, z1, mullion=True)
+    for c in (-1.6, 1.6):
+        window(back, YB, -(BC + c + 0.28), -(BC + c - 0.28), z0, z1, transom=0.7)
 for x0, x1, xend in WINGS: window(back, YB, -(x1 - 0.5), -(x0 + 0.5), 13.20, 14.20, mullion=True)
 
 # ------------------------------------------------------------------ assemble
@@ -190,7 +193,7 @@ pcut = orn.union(pcuts)
 for col, s in panels: m.add(col, s - pcut)
 # 0.1 mm only where the grey mix shows: the ledge skin, and from the top-storey roof edge up (roof + loop)
 m.layer_ranges = [(round((ZC - 0.9 * MM) * S - 0.2, 1), round(ZC * S + 0.2, 1), {'layer_height': '0.1'}),
-                  (round(14.3 * S - 0.2, 1), 200, {'layer_height': '0.1'})] + \
+                  (round(14.1 * S - 0.2, 1), 200, {'layer_height': '0.1'})] + \
                  [(round(z0 * S - 0.2, 1), round(z1 * S + 0.2, 1), {'layer_height': '0.1'}) for z0, z1 in sorted(BLOCKS)]
 m.layer_ranges.sort()
 HXY = ((W / 2), (SET + 9.5) / 2)
