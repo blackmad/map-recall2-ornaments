@@ -584,5 +584,50 @@
    "black": "1C1C1E"
   },
   "overhang": 13
+ },
+ "albert-luthulistraat-28b": {
+  "size": [
+   73.8,
+   56.7,
+   86.0
+  ],
+  "scale": "1:183",
+  "colours": {
+   "brick": "8C4A3A",
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "roofmix": "747676"
+  },
+  "overhang": 642
+ },
+ "borssenburgplein-127": {
+  "size": [
+   76.2,
+   97.4,
+   50.6
+  ],
+  "scale": "1:333",
+  "colours": {
+   "buff": "C2AE84",
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "roofmix": "747676"
+  },
+  "overhang": 1551
+ },
+ "warehouse-9n9th": {
+  "size": [
+   85.0,
+   67.9,
+   46.7
+  ],
+  "scale": "1:761",
+  "colours": {
+   "brick": "8C4A3A",
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "roofmix": "747676"
+  },
+  "overhang": 296
  }
 }
