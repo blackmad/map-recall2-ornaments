@@ -15,6 +15,8 @@ with a row of six sawtooth skylights and two bulkheads; a light-well opens in th
 floor 6; a full-storey penthouse stands at the cream block's north-east corner; the cream north face is blank panels
 east of two window bays; the warehouse's east faces are brick with punched windows and one string course, cream
 render on the lower floors at the south-east corner. Blind review (Fable) passed on round 2.
+Windows (user 2026-12-18): the warehouse has its own floor grid so no window runs into its lower roof; the cream north
+face is glazed in every bay (the aerial looked blank in shadow); west front wide, wide, narrow by the step.
 Spools brick, green (unused), dark (glass), white (cream precast); the hanging loop is the grey white+dark mix, the
 only mixed region, so it alone prints at 0.1 mm.
 """
@@ -34,7 +36,8 @@ SIZE_MM = float(os.environ.get('ORN_SIZE_MM', 85))    # longest side of the foot
 # footprint (metres, x east, y north, origin 39.95255 N 75.1541 W), OSM ways 335512393 + 335512394 merged
 FOOT = [(-28.8, -18.8), (21.2, -27.1), (24.7, -6.8), (30.5, -7.8), (35.9, 23.5), (29.4, 24.6), (27.9, 16.2),
         (-19.3, 24.0), (-22.6, 3.8), (-25.0, 4.2)]
-ZTOP, GF, FL = 31.0, 4.5, 3.65
+ZTOP, GF, FL = 31.0, 4.5, 3.75    # cream block: parapet band ~2/3 of a window height over the top row (Street View)
+WFL = 3.6                          # warehouse floor pitch: its top-floor windows end 0.7 m under its lower roof
 ZB = 29.4                          # old warehouse roof: half a storey under the cream block (aerials)
 BANDS = ((15.6, 16.1),)            # white string course on the warehouse brick, floor 4 (aerial from the east)
 PL = 1.5                           # brick plinth under the ground-floor windows (Street View: about half their height)
@@ -48,8 +51,11 @@ def floors():                      # (z0, z1) of the window on every floor above
     out = []
     for i in range(7):
         z = GF + i * FL
-        out.append((z + 0.9, z + 3.1) if i < 3 else (z + 1.1, z + 2.85))
+        out.append((z + 0.9, z + 3.1) if i < 3 else (z + 1.0, z + 2.8))
     return out
+
+def wfloors():                     # the old warehouse's punched windows, floors 1-7 under its roof at ZB
+    return [(GF + i * WFL + 0.7, GF + i * WFL + 2.6) for i in range(7)]
 
 def prism(a, b, u0, u1, z0, z1, d0, d1):
     """Slab on edge a->b: u along the edge (m), d along the outward normal (m, + is outside)."""
@@ -88,15 +94,16 @@ def window(e, u0, u1, z0, z1):
 def cream_face(e, bays, ground=True, blank=(), widths=None):
     """bays across the edge, pilasters 1.1 m, red squares on the pilasters at every floor."""
     a, b = e; L = float(np.linalg.norm(np.subtract(b, a)))
-    pil = 1.1; bw = (L - pil * (bays + 1)) / bays
+    pil = 1.1; widths = widths or [1.0] * bays
+    unit = (L - pil * (bays + 1)) / sum(widths); edges_u = np.cumsum([0] + [w * unit + pil for w in widths])
     for j in range(bays):
-        u0 = pil + j * (bw + pil); u1 = u0 + bw
+        u0 = pil + edges_u[j]; u1 = u0 + widths[j] * unit
         for i, (z0, z1) in enumerate(floors()):
             if (j, i) in blank: continue
             window(e, u0, u1, z0, z1)
-        if ground: window(e, u0 + 0.3, u1 - 0.3, PL + 0.2, 3.9)
+        if ground and (j, 0) not in blank: window(e, u0 + 0.3, u1 - 0.3, PL + 0.2, 3.9)
     for j in range(bays + 1):
-        uc = pil / 2 + j * (bw + pil)
+        uc = pil / 2 + edges_u[j]
         if uc < 0.6 or uc > L - 0.6: continue
         for z0, z1 in floors():
             q = 0.6
@@ -116,8 +123,8 @@ def brick_face(e, cols, u0=0.0, u1=None, ground=True, z0b=0.0):
     step = (u1 - u0) / max(cols, 1)
     for j in range(cols):
         uc = u0 + (j + 0.5) * step
-        for z0, z1 in floors():
-            if z0 >= z0b: window(e, uc - 0.6, uc + 0.6, z0 + 0.2, z0 + 1.9)
+        for z0, z1 in wfloors():
+            if z0 >= z0b: window(e, uc - 0.6, uc + 0.6, z0, z1)
         if ground: window(e, uc - 0.8, uc + 0.8, PL + 0.2, 3.6)
 
 
@@ -129,19 +136,19 @@ def edge(p, q):
 
 # west front: southern half (first bay from the step blank up to floor 5), the step, northern half
 cream_face(edge((-28.8, -18.8), (-25.0, 4.2)), 3, blank={(0, i) for i in range(5)})
-cream_face(edge((-22.6, 3.8), (-19.3, 24.0)), 3)
+cream_face(edge((-22.6, 3.8), (-19.3, 24.0)), 3, widths=[1.0, 1.0, 0.55])   # wide, wide, narrow by the step (v_w3)
 # north side (aerial from the north): cream block ribbon windows on the ground floor all along but on the upper
-# floors only in the two western bays, blank panels east of them; then the warehouse in brick, 4 window columns
+# floors in every bay (Street View from the north-west; the aerial's blank-looking east half was shadowed texture);
+# then the warehouse in brick, 4 window columns
 north = edge((-19.3, 24.0), (27.9, 16.2)); a, b = north; Ln = float(np.linalg.norm(np.subtract(b, a)))
 assert a[0] > b[0]                                      # counter-clockwise ring: the north edge runs east -> west
 u_w = float(np.dot(np.subtract((10.2, 19.2), a), np.subtract(b, a)) / Ln)     # warehouse 0..u_w | cream u_w..Ln
-pil = 1.1; nb = 4; bw = (Ln - u_w - pil * (nb + 1)) / nb      # half blank panels, half windows
+pil = 1.1; nb = 5; bw = (Ln - u_w - pil * (nb + 1)) / nb
 brick.append(prism(a, b, u_w, Ln, 0, PL, -INLAY, PROUD))
 for j in range(nb):
     u0 = u_w + pil + j * (bw + pil)
     window(north, u0 + 0.3, u0 + bw - 0.3, PL + 0.2, 3.9)
-    if j >= nb - 2:                                     # the two western bays
-        for z0, z1 in floors(): window(north, u0, u0 + bw, z0, z1)
+    for z0, z1 in floors(): window(north, u0, u0 + bw, z0, z1)
 brick_face(north, 4, 0, u_w)
 # south side on Filbert St: cream west block, brick warehouse east of the old party wall at x = 2.7
 south = edge((-28.8, -18.8), (21.2, -27.1))
@@ -164,10 +171,13 @@ brick_skin(south, u_party, u_party + U_BAY, 8.8)
 brick_skin(south, u_party + U_STRIP, Ls, 0)
 for j in range(3):
     uc = u_party + (j + 0.5) * U_BAY / 3
-    for z0, z1 in floors(): window(south, uc - 0.65, uc + 0.65, z0, z1)
-    window(south, uc - 0.9, uc + 0.9, PL + 0.2, 3.9)
+    for z0, z1 in wfloors():
+        if z0 >= 8.8: window(south, uc - 0.65, uc + 0.65, z0, z1)
+# the cream base under the brick bay: wide ribbon windows on the ground floor and floor 1 (v_s)
+for z0, z1 in [(PL + 0.2, 3.9)] + [w for w in wfloors() if w[0] < 8.8]:
+    window(south, u_party + 0.6, u_party + U_BAY - 0.6, z0, z1)
 uc = u_party + (U_BAY + U_STRIP) / 2
-for z0, z1 in floors(): window(south, uc - 1.5, uc + 1.5, z0, z1)
+for z0, z1 in wfloors(): window(south, uc - 1.5, uc + 1.5, z0, z1)
 window(south, uc - 1.5, uc + 1.5, PL + 0.2, 3.9)
 # east side (aerial from the east, over the parking garage): brick with punched windows on every floor, 3 columns on
 # the southern face (over cream render up to floor 3), 3 on the long northern one; the narrow brick stair tower at the north-east end
