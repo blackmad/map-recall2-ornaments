@@ -2,8 +2,8 @@
  "dropped_slivers": {
   "roofmix": 0,
   "white": 1,
-  "dark": 75,
-  "buff": 19
+  "dark": 76,
+  "buff": 20
  },
  "name": "borssenburgplein-127",
  "size_mm": [
@@ -27,15 +27,15 @@
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 4818.4,
-   "bodies": 71,
-   "overhang_mm2": 2648.8
+   "volume_mm3": 4985.1,
+   "bodies": 62,
+   "overhang_mm2": 2631.0
   },
   "dark": {
    "watertight": true,
-   "volume_mm3": 63920.6,
+   "volume_mm3": 63550.0,
    "bodies": 183,
-   "overhang_mm2": 856.8
+   "overhang_mm2": 861.6
   },
   "buff": {
    "watertight": true,
@@ -44,22 +44,23 @@
    "overhang_mm2": 4848.1
   },
   "_exterior": {
-   "overhang_mm2": 1463.93,
+   "overhang_mm2": 1480.51,
    "overhang_by_z": {
     "2": 13.32,
     "3": 1.44,
     "4": 3.78,
     "5": 0.34,
-    "6": 7.27,
-    "7": 40.35,
+    "6": 10.91,
+    "7": 34.05,
     "8": 1.68,
     "9": 241.52,
     "10": 19.67,
     "11": 3.69,
     "12": 4.74,
-    "13": 6.21,
-    "15": 4.82,
-    "16": 73.61,
+    "13": 6.22,
+    "14": 1.12,
+    "15": 3.79,
+    "16": 92.75,
     "17": 19.72,
     "18": 241.52,
     "19": 20.5,
@@ -92,11 +93,11 @@
  },
  "overlaps_mm3": {
   "roofmix&white": 0.004,
-  "roofmix&dark": 0.001,
+  "roofmix&dark": 0.0,
   "roofmix&buff": 0.002,
-  "white&dark": 6.716,
+  "white&dark": 11.952,
   "white&buff": 0.001,
-  "dark&buff": 42.198
+  "dark&buff": 41.532
  },
  "base_cap": null
 }
