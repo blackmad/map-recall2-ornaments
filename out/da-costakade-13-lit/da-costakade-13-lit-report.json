@@ -5,7 +5,7 @@
   "greenmix": 0,
   "stonemix": 2,
   "roofmix": 0,
-  "brick": 139
+  "brick": 147
  },
  "name": "da-costakade-13-lit",
  "size_mm": [
@@ -25,9 +25,9 @@
  "parts": {
   "white": {
    "watertight": true,
-   "volume_mm3": 3526.1,
+   "volume_mm3": 3492.1,
    "bodies": 34,
-   "overhang_mm2": 1327.7
+   "overhang_mm2": 1329.9
   },
   "dark": {
    "watertight": true,
@@ -38,37 +38,37 @@
   "greenmix": {
    "watertight": true,
    "volume_mm3": 396.1,
-   "bodies": 52,
-   "overhang_mm2": 402.9
+   "bodies": 47,
+   "overhang_mm2": 403.0
   },
   "stonemix": {
    "watertight": true,
    "volume_mm3": 500.2,
-   "bodies": 31,
+   "bodies": 34,
    "overhang_mm2": 198.0
   },
   "roofmix": {
    "watertight": true,
-   "volume_mm3": 2006.5,
+   "volume_mm3": 2064.6,
    "bodies": 1,
-   "overhang_mm2": 1727.6
+   "overhang_mm2": 1735.2
   },
   "brick": {
    "watertight": true,
-   "volume_mm3": 34476.2,
-   "bodies": 9,
-   "overhang_mm2": 1578.7
+   "volume_mm3": 34276.3,
+   "bodies": 7,
+   "overhang_mm2": 1512.6
   },
   "_exterior": {
-   "overhang_mm2": 1663.98,
+   "overhang_mm2": 1651.87,
    "overhang_by_z": {
-    "2": 2.51,
-    "3": 59.32,
+    "2": 2.49,
+    "3": 36.88,
     "4": 2.1,
     "11": 6.49,
     "14": 18.58,
-    "15": 31.06,
-    "16": 9.85,
+    "15": 31.07,
+    "16": 9.84,
     "17": 14.11,
     "18": 11.57,
     "19": 186.21,
@@ -80,28 +80,28 @@
     "25": 30.31,
     "30": 15.11,
     "31": 10.16,
-    "32": 9.74,
-    "33": 33.74,
-    "34": 30.75,
+    "32": 9.87,
+    "33": 33.84,
+    "34": 30.51,
     "35": 6.76,
     "36": 159.74,
     "37": 24.79,
     "38": 2.64,
     "39": 3.1,
     "40": 1.6,
-    "41": 0.01,
+    "41": 0.87,
     "42": 36.67,
     "47": 14.89,
-    "48": 7.95,
-    "49": 13.03,
-    "50": 37.92,
-    "51": 39.41,
+    "48": 8.05,
+    "49": 9.6,
+    "50": 37.88,
+    "51": 36.68,
     "52": 6.76,
-    "53": 1.29,
-    "54": 326.23,
-    "56": 3.89,
+    "53": 1.12,
+    "54": 336.55,
+    "56": 5.02,
     "57": 2.21,
-    "58": 1.6,
+    "58": 1.83,
     "59": 44.2,
     "61": 38.2,
     "62": 21.38,
@@ -110,7 +110,7 @@
     "65": 21.64,
     "66": 15.67,
     "67": 31.59,
-    "68": 66.2,
+    "68": 66.25,
     "69": 35.74,
     "70": 7.95,
     "71": 3.41,
@@ -123,10 +123,8 @@
     "78": 23.21,
     "79": 75.15,
     "80": 15.78,
-    "81": 20.81,
-    "82": 11.72,
-    "84": 0.33,
-    "85": 3.39,
+    "81": 22.87,
+    "82": 17.41,
     "91": 0.22
    },
    "bodies": 1
@@ -137,31 +135,31 @@
   "white&greenmix": 0.264,
   "white&stonemix": 0.0,
   "white&roofmix": 0.037,
-  "white&brick": 0.025,
+  "white&brick": 0.02,
   "dark&greenmix": 0.0,
-  "dark&stonemix": 0.0,
+  "dark&stonemix": -0.0,
   "dark&roofmix": 0.0,
-  "dark&brick": 0.003,
+  "dark&brick": 0.002,
   "greenmix&stonemix": 0.376,
   "greenmix&roofmix": 0.0,
-  "greenmix&brick": 0.031,
+  "greenmix&brick": 0.054,
   "stonemix&roofmix": 0.0,
-  "stonemix&brick": 3.763,
-  "roofmix&brick": 1.64
+  "stonemix&brick": 4.008,
+  "roofmix&brick": 1.905
  },
  "base_cap": {
-  "cavity_mm2": 1937.9,
+  "cavity_mm2": 1177.2,
   "plug_bbox": [
    -35.8,
    -31.3,
-   26.6,
-   23.0
+   23.4,
+   11.4
   ],
   "inner_free_bbox": [
    -33.0,
    -29.0,
-   25.0,
-   21.0
+   21.0,
+   9.7
   ],
   "cable_hole": false,
   "plate_mm": 1.6,
