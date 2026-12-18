@@ -11,6 +11,7 @@ and open data), each with a hanging ring. Every building comes in a solid versio
 | Eerste Helmersstraat 148 | `builders/helmers.py` |
 | Da Costakade 13 | `builders/dacosta.py` |
 | Albert Luthulistraat 28B (solid only) | `builders/luthuli.py` |
+| Borssenburgplein 127 (north end of the block) | `builders/borssenburg.py` |
 
 ## Build
 
