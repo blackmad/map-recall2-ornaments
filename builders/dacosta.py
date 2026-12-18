@@ -403,12 +403,8 @@ lines = [f'{NAME}: Snapmaker Orca filament slots', '']
 for i, (k, h) in enumerate(PALETTE, 1):
     mx = MIXES.get(k)
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
-lines += ['', 'The 3mf sets up the four spool colours and the three mixes itself. In Snapmaker Orca:',
-          '  1. File > New Project, with your U1 printer and process selected.',
-          '  2. File > Import > Import 3MF/STL/... and pick the 3mf (or drag it in and choose "Import geometry only").',
-          '     Do NOT open it as a project: that replaces the printer G-code and slicing fails with the',
-          '     "G92 E0 in layer_gcode" error.',
-          '  3. Load brick, green, black, white into toolheads 1-4 (green itself prints nothing on its own).',
-          'Importing keeps your own printer/process settings, so set the fast ones in the process tab yourself:',
-          '0.2 mm layers, 2 walls, 8% lightning infill, 4 top / 3 bottom layers.']
+lines += ['', 'Open the 3mf in Snapmaker Orca (File > Open Project, or double-click). It carries a complete Snapmaker U1',
+          '(0.4 nozzle) project: the four spool colours, the three mixes and the fast settings (0.2 mm layers, 2 walls,',
+          '8% lightning infill, 4 top / 3 bottom layers), with the printer G-code intact.',
+          'Load brick, green, black, white into toolheads 1-4 (green itself prints nothing on its own).']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

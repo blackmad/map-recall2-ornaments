@@ -8,11 +8,7 @@ da-costakade-13: Snapmaker Orca filament slots
   6  stonemix  #A7A6A2   MIXED: filament 4 (white) + filament 3 (dark), 35% dark
   7  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
 
-The 3mf sets up the four spool colours and the three mixes itself. In Snapmaker Orca:
-  1. File > New Project, with your U1 printer and process selected.
-  2. File > Import > Import 3MF/STL/... and pick the 3mf (or drag it in and choose "Import geometry only").
-     Do NOT open it as a project: that replaces the printer G-code and slicing fails with the
-     "G92 E0 in layer_gcode" error.
-  3. Load brick, green, black, white into toolheads 1-4 (green itself prints nothing on its own).
-Importing keeps your own printer/process settings, so set the fast ones in the process tab yourself:
-0.2 mm layers, 2 walls, 8% lightning infill, 4 top / 3 bottom layers.
+Open the 3mf in Snapmaker Orca (File > Open Project, or double-click). It carries a complete Snapmaker U1
+(0.4 nozzle) project: the four spool colours, the three mixes and the fast settings (0.2 mm layers, 2 walls,
+8% lightning infill, 4 top / 3 bottom layers), with the printer G-code intact.
+Load brick, green, black, white into toolheads 1-4 (green itself prints nothing on its own).
