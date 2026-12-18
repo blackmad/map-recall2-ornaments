@@ -404,7 +404,8 @@ for i, (k, h) in enumerate(PALETTE, 1):
     mx = MIXES.get(k)
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
 lines += ['', 'Load brick, green, black, white into slots 1-4 in that order (green itself prints nothing on its own).',
-          'The 3mf carries the three mixes (project_settings.config mixed_filament_definitions), so Snapmaker Orca',
-          'creates filaments 5-7 on open; if they are missing, add them by hand (Color Mixing > +) in this order:',
-          'bottle green (5), stone (6), roof (7).']
+          'The 3mf carries no printer or filament presets (they used to replace the printer G-code), so set up the',
+          'mixes in Snapmaker Orca first: with your U1 printer and the four spools selected, add three mixes',
+          '(Color Mixing > +) in this order: bottle green (5), stone (6), roof (7). Then File > Import > Import 3MF',
+          'and the parts land on filaments 1-7. Save that as a project to reuse the setup.']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

@@ -227,8 +227,10 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
     """parts: dict key -> trimesh (mm). One object made of one part per colour; extruder = palette order.
     fixed_slots: extruder = the key's position in the full palette even when earlier keys have no geometry (needed when
     slots 5+ are Snapmaker Orca mixed filaments, whose ids sit after the physical spools).
-    mixes: key -> (physical key a, physical key b, percent of b); written into project_settings.config so Snapmaker
-    Orca creates the mixed filaments on open (requires fixed_slots, with the mixes listed after the physical spools).
+    mixes: key -> (physical key a, physical key b, percent of b); only checked here (physical spools first, then the
+    mixes). No Metadata/project_settings.config is written: Orca treats it as a whole project preset and fills every
+    key it lacks with defaults, which replaces the printer's own G-code (user 2026-12-18: "Relative extruder addressing
+    requires ... G92 E0 in layer_gcode"). Add the mixes in the slicer before importing; see the builder's MIXES.txt.
     settings: Orca process keys -> values written as per-object overrides (shown under the object's settings in the
     slicer, on top of whatever process preset is selected), e.g. layer_height, sparse_infill_density."""
     mixes = mixes or {}
@@ -278,15 +280,10 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
   </plate>
 </config>'''
     filament_colours = ';'.join('#' + hexes[k].upper() for k in keys)
-    project = None
     if mixes:
         assert fixed_slots, 'mixed filaments need fixed_slots'
         phys = [k for k, _ in palette if k not in mixes]
         assert [k for k, _ in palette][:len(phys)] == phys, 'physical spools must come before the mixes in the palette'
-        project = json.dumps({"from": "project", "name": name,
-                              "filament_colour": ['#' + hexes[k].upper() for k in phys],
-                              "filament_type": ["PLA"] * len(phys),
-                              "mixed_filament_definitions": mixed_filament_definitions(palette, mixes)}, indent=4)
     ct = '''<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/><Default Extension="png" ContentType="image/png"/></Types>'''
     rels = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -297,7 +294,6 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
         z.writestr('3D/3dmodel.model', model)
         z.writestr('Metadata/model_settings.config', cfg)
         z.writestr('Metadata/filament_colours.txt', filament_colours + '\n')
-        if project: z.writestr('Metadata/project_settings.config', project)
     return keys
 
 # ---------------------------------------------------------------- checks
