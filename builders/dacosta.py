@@ -97,7 +97,7 @@ body = (body ^ orn.to_manifold(trimesh.creation.extrude_polygon(B.foot, 40)).tra
 roof = orn.roof_skin(H, T, x0, y0, res, 0.9 * MM, body)
 GABLE = []   # filled below, once the facade frames exist
 if LIT:
-    cav = orn.cavity_from_heightfield(H, x0, y0, res, WALL)
+    cav = orn.cavity_from_heightfield(H, x0, y0, res, WALL, hip_from_walls=True)   # no brick islands in the hollow (user 2026-12-18)
     body = body - cav; roof = roof - cav
 
 

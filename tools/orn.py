@@ -436,11 +436,15 @@ def facade_outline(tm, grow=0.0):
     if not contours: return None
     return CrossSection(contours, FillRule.EvenOdd)
 
-def cavity_from_heightfield(H, x0, y0, res, wall, flat_slope=0.35):
+def cavity_from_heightfield(H, x0, y0, res, wall, flat_slope=0.35, hip_from_walls=False):
     """Hollow interior for a lit ornament (open bottom).
     Ceiling follows the roof `wall` below it (footprint eroded by `wall`). Pitched ceilings print
     unsupported; every flat plateau of the ceiling is replaced by a 45-degree hipped pyramid so
-    nothing needs bridging."""
+    nothing needs bridging.
+    hip_from_walls: instead, one 45-degree hipped ceiling rising from the walls, min(ceiling, Zw + distance to the
+    wall), Zw as high as keeps it under the roof on 95% of the footprint (the rest follows the roof). The per-plateau pyramids leave a low ring wherever a
+    flat region borders higher ceiling (e.g. round a sunken roof terrace), and that ring starts as a brick island in
+    mid-air (Orca 'floating regions', user 2026-12-18); the single hip has no low point away from the walls."""
     from scipy import ndimage
     r = max(1, int(np.ceil(wall / res)))
     yy, xx = np.mgrid[-r:r + 1, -r:r + 1]; se = (xx * xx + yy * yy) <= r * r
@@ -460,6 +464,12 @@ def cavity_from_heightfield(H, x0, y0, res, wall, flat_slope=0.35):
         f[reg] = np.minimum(f0[reg], R - (d.max() - d[reg]))
     f[~inside] = -10.0
     f[f <= 0] = -10.0
+    if hip_from_walls:
+        m = inside & (f0 > 0)
+        dw = ndimage.distance_transform_edt(inside) * res
+        Zw = np.percentile((f0 - dw)[m], 5)   # the lowest 5% of cells keep the roof-following ceiling
+        f = np.where(m, np.minimum(f0, Zw + dw), -10.0)
+        f[f <= 0] = -10.0
     return heightfield_solid(f, x0, y0, res, floor=-wall)
 
 def variant_name(base):
