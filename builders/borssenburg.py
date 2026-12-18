@@ -175,7 +175,8 @@ CY = Face(V[10], V[11])
 for z0, z1 in ROWS:
     for d0, d1 in [(1.0, 3.1), (4.0, 6.1), (7.0, 9.1)]: window(CY, d0, d1, z0, z1, mull=(0.5,), trans=(0.25,))
 CW = Face(QCUT, V[10])
-for z0, z1 in ROWS:
+for k in range(5): window(CW, 0.9 + 3.1 * k, 3.1 + 3.1 * k, 0.05, 2.5, mull=(0.5,), sill=False)   # garden sliding doors
+for z0, z1 in ROWS[1:]:
     for k in range(5): window(CW, 1.0 + 3.1 * k, 3.0 + 3.1 * k, z0, z1, mull=(0.5,), trans=(0.25,))
 # Courtyard side of the street arm: the PDOK aerial shows a continuous gallery along the whole wall, its outer edge
 # ~2.8 m out: a shaded gap by the wall with cross-pieces, then a sunlit 1.5 m walkway railed on both edges, posts and
@@ -205,9 +206,17 @@ gall.append(CY.box(d0, d1, 12.15, 13.05, 1.8 - 0.5 * MM, 1.8))
 gall.append(CY.box(d0, d0 + 0.5 * MM + 0.1, 12.15, 13.05, -0.05, 1.8))
 
 # ------------------------------------------------------------------ assemble
+# Courtyard walls (David's photos from the garden of no. 117): pale render above two storeys of yellow brick, sliding doors to the gardens, not the
+# street side's dark plinth. Skins 0.8 mm deep on both courtyard faces; windows cut through them.
+skins = []
+for f in (CW, CY):
+    skins.append(('buff', f.box(0.0, f.L, 0.0, 5.6, -TIN, 0.02)))          # yellow brick, two storeys
+    skins.append(('white', f.box(0.0, f.L, 5.6, ZM - 0.01, -TIN, 0.02)))
 cut = orn.union(cuts)
-m.add('dark', dark - cut)
-m.add('buff', (full - dark) - cut)
+skin_all = orn.union([v for _, v in skins]) ^ full
+m.add('dark', dark - cut - skin_all)
+m.add('buff', (full - dark) - cut - skin_all)
+for col, v in skins: m.add(col, (v ^ full) - cut)
 # nothing may stand above the roof it belongs to (window rows, slots): clip to the massing grown 0.4 m sideways
 env = orn.union([ext(g.buffer(0.4, join_style=2), z) for g, z in regions_all])
 for col, s_ in inl: m.add(col, s_ ^ env)
