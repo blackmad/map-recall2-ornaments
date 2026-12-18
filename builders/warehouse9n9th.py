@@ -137,6 +137,23 @@ def edge(p, q):
 # west front: southern half (first bay from the step blank up to floor 5), the step, northern half
 cream_face(edge((-28.8, -18.8), (-25.0, 4.2)), 3, blank={(0, i) for i in range(5)})
 cream_face(edge((-22.6, 3.8), (-19.3, 24.0)), 3, widths=[1.0, 1.0, 0.55])   # wide, wide, narrow by the step (v_w3)
+# main entrance (Street View 2026-09 from the 9th St car park): a recessed glazed lobby under the middle bay of the
+# northern half of the west front, double glass doors in the middle, a flat canopy over it. The door frame stands
+# proud in white round one wide dark opening, under a dark fascia canopy, so it reads as the front door at ornament
+# scale (user 2026-12-18: where's the door?)
+frames = []
+ent = edge((-22.6, 3.8), (-19.3, 24.0)); a, b = ent; Le = float(np.linalg.norm(np.subtract(b, a)))
+unit = (Le - 1.1 * 4) / 2.55; LU0 = 1.1 + unit + 1.1; LU1 = LU0 + unit; DC = (LU0 + LU1) / 2
+LD = -3 * RECESS                                    # lobby glazing set back three times the window recess
+cuts.append(prism(a, b, LU0, LU1, 0.0, 3.6, LD, 1.0))
+dark.append(prism(a, b, LU0, LU1, 0.0, 3.6, LD - INLAY, LD))
+FB = 0.45                                           # frame bar, 0.6 mm
+for u0, u1, z0, z1 in [(DC - 1.1 - FB, DC - 1.1, 0.0, 2.9), (DC + 1.1, DC + 1.1 + FB, 0.0, 2.9),   # jambs
+                       (DC - 1.1 - FB, DC + 1.1 + FB, 2.9, 2.9 + FB),                               # head
+                       (LU0, LU1, 2.9 + FB, 3.6)]:                                                  # transom band
+    frames.append(prism(a, b, u0, u1, z0, z1, LD - INLAY, 0.25 * MM))
+canopy = prism(a, b, LU0 - 0.5, LU1 + 0.5, 3.5, 4.2, -INLAY, 0.75)        # dark bronze fascia canopy, 1 mm deep
+lobby_void = prism(a, b, LU0, LU1, 0.0, 3.6, LD - INLAY - 0.05, 1.0)     # clears the brick plinth out of the lobby
 # north side (aerial from the north): cream block ribbon windows on the ground floor all along but on the upper
 # floors in every bay (Street View from the north-west; the aerial's blank-looking east half was shadowed texture);
 # then the warehouse in brick, 4 window columns
@@ -193,9 +210,9 @@ m = orn.Model(NAME, PALETTE)
 m.set_priority(['white', 'brick', 'dark', 'roofmix', 'green']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
-m.add('white', orn.union([body] + roofadds) - orn.union(cuts))
-m.add('brick', orn.union(brick + squares) - orn.union(cuts))
-m.add('dark', orn.union(dark))
+m.add('white', orn.union([orn.union([body] + roofadds) - orn.union(cuts)] + frames))
+m.add('brick', orn.union(brick + squares) - orn.union(cuts + [lobby_void]))
+m.add('dark', orn.union(dark + [canopy]) - orn.union(frames))
 ARCH_OD, ARCH_TUBE = 12.0, 2.2
 HXY = np.array(orn.to_trimesh(Manifold.extrude(orn.cs_of(WEST), 1)).center_mass[:2])   # on the cream roof
 m.layer_ranges = [(round(ZTOP * S - 0.4, 1), 200, {'layer_height': '0.1'})]     # the grey loop only
