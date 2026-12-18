@@ -51,7 +51,7 @@ RT, KICK, TOPR = 0.55 * MM, 0.4 * MM, 0.4 * MM
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.3f} m')
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['brick', 'roofmix', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
+m.set_priority(['brick', 'roofmix', 'dark', 'white'])   # dark: only the courtyard roof-terrace railing; m.fixed_slots = True; m.mixes = MIXES
 # fast settings as Costakade (user 2026-12-17/18): 0.2 mm, 2 walls, 5% lightning; 0.1 mm only where the grey mix shows
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
@@ -84,7 +84,7 @@ def flush(col, x0, x1, z0, z1, proud=0.0):
 body = orn.to_manifold(trimesh.creation.extrude_polygon(SP(FOOT), ZC))
 # the rear roof edge is straight (2021/2024/2025 orthos): from the cornice up the wings are filled out to the bay plane,
 # carried on a 45-degree brick corbel over the floor-3 balconies
-top = SP(FOOT).union(sbox(0, 9.0, W, 10.015)).intersection(sbox(-1, SET, W + 1, 20))
+top = SP(FOOT).intersection(sbox(-1, SET, W + 1, 9.012))   # rear: top storey on the wing plane, terrace over the bay
 body = body + orn.to_manifold(trimesh.creation.extrude_polygon(top, ZTOP - ZC)).translate([0, 0, ZC - 0.01])
 # grey roof skins: top-storey roof and the cornice ledge
 inl.append(('roofmix', orn.to_manifold(trimesh.creation.extrude_polygon(top, 0.9 * MM)).translate([0, 0, ZTOP - 0.9 * MM])))
@@ -92,9 +92,12 @@ inl.append(('roofmix', orn.box(0, W, 0.15, SET + 0.01, ZC - 0.9 * MM, ZC)))
 # top storey (set back 0.95 m): brick, with a row of low wide white-framed windows and a cream roof-edge cornice, as
 # seen from across the street in the 15A listing photo (same 1930 design)
 inl.append(('white', front.box(0, W, 14.1, ZTOP - 0.9 * MM, -SET - TIN, -SET + 0.08)))
-for i in range(6):
-    xc = W * (i + 0.5) / 6
-    window(front, -SET, xc - 0.55, xc + 0.55, 13.4, 13.95, sill=False)
+# behind the terrace railing one white-framed glazed band ~3 m wide (Bing 3D street view); further right small
+# low windows, faint in the Bing mesh
+window(front, -SET, 1.0, 4.0, ZC + 0.1, 14.05, sill=False)
+for xb in (1.75, 2.5, 3.25): inl.append(('white', front.box(xb - FW / 2, xb + FW / 2, ZC + 0.1, 14.05, -SET - RECESS - 0.3 * MM, -SET - 0.4 * MM)))
+for xc in (6.9, 9.9, 12.9):
+    window(front, -SET, xc - 0.5, xc + 0.5, 13.4, 13.95, sill=False)
 
 # white cornice: straight front 0.33 m proud of the wall, 45-degree underside, top runs back 0.15 m onto the ledge
 cor = [(0.15, ZC), (-0.33, ZC), (-0.33, 12.72), (-0.06, 12.45), (0.15, 12.45)]
@@ -122,7 +125,7 @@ for z0, z1 in SMALL:
 # ground floor
 # two wide mullioned windows each side (measured per side: the left outer one is behind a bush in most views,
 # seen in recording 04481), then a small window beside the stair
-for xs in [(-0.135, 1.31), (1.915, 3.355), (9.135, 10.555), (11.265, 12.655)]: fwin(*xs, 1.25, 2.62, mullion=True)
+for xs in [(-0.135, 1.31), (1.915, 3.355), (9.135, 10.555), (11.265, 12.655)]: fwin(*xs, 1.0, 2.6, mullion=True)
 for xs in [(4.135, 5.015), mir(4.135, 5.015)]: fwin(*xs, 1.50, 2.60, transom=0.5)
 # door (left of the stair axis): dark leaf in a white frame
 DX0, DX1, DZ0, DZ1 = 5.615 + DX, 6.615 + DX, 0.2, 2.25
@@ -156,7 +159,6 @@ YW, YB = 9.012, 10.015
 WINGS = [(0.0, 2.212 * KX, 0.0), (10.422 * KX, W, W)]          # (x0, x1, open party-wall end)
 FLOORS_R = [3.0, 6.05, 9.1]
 for x0, x1, xend in WINGS:
-    body = body + orn.yz_prism([(YW - 0.02, ZC - (YB - YW)), (YW - 0.02, ZC + 0.01), (YB, ZC + 0.01)], x0, x1)   # corbel under the infill
     for f in FLOORS_R:
         inl.append(('white', orn.box(x0, x1, YW - 0.02, YB, f - 0.15, f)))                                  # slab
         cor_r = orn.yz_prism([(YW - 0.02, f - 0.15), (YB - 0.02, f - 0.15), (YW - 0.02, f - 0.15 - (YB - YW))], x0, x1)
@@ -181,6 +183,20 @@ for z0, z1 in [(1.30, 2.62), (3.91, 5.50), (6.96, 8.54), (10.04, 11.59)]:
     for f in (0.28, 0.43, 0.57, 0.72):
         window(back, YB, -(W * f + 0.65), -(W * f - 0.65), z0, z1, mullion=True)
 
+# top storey on the courtyard side (Bing 3D close-up David sent): set back to the wing plane behind a dark railing on the
+# middle bay's roof, with French doors and windows; the roof edge above runs straight
+BX0, BX1 = 2.212 * KX, 10.422 * KX
+inl.append(('roofmix', orn.box(BX0, BX1, YW - 0.02, YB, ZC - 0.9 * MM, ZC)))
+fence = [orn.box(BX0, BX1, YB - RT, YB, ZC - 0.02, ZC + KICK), orn.box(BX0, BX1, YB - RT, YB, ZC + 1.0 - TOPR, ZC + 1.0)]
+n_p = int(round((BX1 - BX0) / 0.3)) + 1
+for i in range(n_p):
+    xp = BX0 + (BX1 - BX0 - RT) * i / (n_p - 1); fence.append(orn.box(xp, xp + RT, YB - RT, YB, ZC - 0.02, ZC + 1.0))
+for xe in (BX0, BX1 - RT):
+    fence += [orn.box(xe, xe + RT, YW - 0.02, YB, ZC - 0.02, ZC + KICK), orn.box(xe, xe + RT, YW - 0.02, YB, ZC + 1.0 - TOPR, ZC + 1.0)]
+for r_ in fence: inl.append(('dark', r_))
+for f, hw, z0 in [(0.3, 0.6, 13.0), (0.7, 0.6, 13.0), (0.5, 0.5, 13.5), (0.09, 0.45, 13.5), (0.91, 0.45, 13.5)]:
+    window(back, YW, -(W * f + hw), -(W * f - hw), z0, 14.3, mullion=True, sill=z0 > 13.2, reach=0.05)
+
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
 m.add('brick', body - cut)
@@ -203,5 +219,5 @@ for i, (k, h) in enumerate(PALETTE, 1):
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
 lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
           'mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (cornice ledge; roof edge, roof, loop),',
-          '2 walls, 5% lightning infill. Green (slot 2) is unused: same spool order as Da Costakade, no reloading.']
+          '2 walls, 5% lightning infill. Green (slot 2) is unused; black prints only the courtyard roof-terrace railing and goes into the grey mix: same spool order as Da Costakade, no reloading.']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')
