@@ -17,7 +17,7 @@ panel with three staggered stair windows, topped by a wider striped panel on flo
 on the left half of the cornice ledge. Ground floor: two wide windows each side (wider than the upper ones, out to the party walls), a small one by the stair, door left of the stair axis with white
 house-number plates either side.
 Not modelled: the two black steel arms under the cornice (unsupported cantilevers), downpipes (on the party walls),
-the dark mullion detail of the door. Rear (courtyard, no photos): windows invented on the floor rows.
+the dark mullion detail of the door. Rear: see the courtyard section.
 Palette: user's spool order brick, green (unused), black (only inside the grey mix), white + roofmix (white + black 60%)
 for the grey roof, loop and concrete blocks; the ochre stair panel prints in plain white. Windows are bare 1 mm recesses
 in white frames (no dark glass, user 2026-12-18) to save tool changes.
@@ -64,10 +64,10 @@ def fs(x):
 
 def mir(a, b): return (2 * AXIS - b, 2 * AXIS - a)
 
-def window(fr, s_w, u0, u1, z0, z1, mullion=False, transom=None, sill=True):
+def window(fr, s_w, u0, u1, z0, z1, mullion=False, transom=None, sill=True, reach=3):
     poly = [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
     # windows are plain recesses in the brick, no dark glass inlay (user 2026-12-18: fewer tool changes)
-    cuts.append(fr.prism(poly, s_w - RECESS, s_w + 3)); pcuts.append(fr.prism(poly, s_w - 3, s_w + 3))
+    cuts.append(fr.prism(poly, s_w - RECESS, s_w + reach)); pcuts.append(fr.prism(poly, s_w - 3, s_w + 3))
     ring = SP(poly).difference(SP(poly).buffer(-FW, join_style=2))
     inl.append(('white', fr.prism(orn.cs_shapely(ring), s_w - RECESS - 0.3 * MM, s_w - 0.05 * MM)))
     bars = []
@@ -145,11 +145,35 @@ for z0, z1 in BLOCKS[:3]:
         for a, b in (xs, mir(*xs)): flush('roofmix', a, b, z0, z1, 0.12)
 for a, b in ((1.425, 1.765), (10.735, 11.055)): flush('roofmix', a, b, *BLOCKS[3], 0.12)
 
-# ------------------------------------------------------------------ rear (courtyard: no photos, windows invented)
-REAR = [(1.30, 2.62), (3.91, 5.50), (6.96, 8.54), (10.04, 11.59), (13.20, 14.20)]
-for z0, z1 in REAR:
-    for x0, x1, y in [(0.55, 1.65, 9.012), (10.98, 12.08, 9.018), (2.9, 4.3, 10.015), (5.6, 7.0, 10.015), (8.3, 9.7, 10.015)]:
-        window(back, y, -x1 * KX, -x0 * KX, z0, z1, mullion=x1 - x0 > 1.2)
+# ------------------------------------------------------------------ rear (courtyard)
+# No street panorama reaches the closed courtyard. The 2021 PDOK ortho (2021_orthoHR, rear-rect-2021-ortho.jpg) leans
+# the rear wall into view: the two wings recessed 1 m behind the middle bay carry stacked balconies (long horizontal
+# railing bands, about five per wing), the middle bay a grid of windows. Positions within the bay and the balcony
+# doors are not resolvable at that resolution (~4 px per metre of height) and stay schematic.
+YW, YB = 9.012, 10.015
+WINGS = [(0.0, 2.212 * KX, 0.0), (10.422 * KX, W, W)]          # (x0, x1, open party-wall end)
+FLOORS_R = [3.0, 6.05, 9.1, 12.15]
+for x0, x1, xend in WINGS:
+    for f in FLOORS_R:
+        inl.append(('white', orn.box(x0, x1, YW - 0.02, YB, f - 0.15, f)))                                  # slab
+        cor_r = orn.yz_prism([(YW - 0.02, f - 0.15), (YB - 0.02, f - 0.15), (YW - 0.02, f - 0.15 - (YB - YW))], x0, x1)
+        body = body + cor_r                                                                                  # 45-degree brick corbel
+        rl = [orn.box(x0, x1, YB - RT, YB, f, f + KICK), orn.box(x0, x1, YB - RT, YB, f + 1.0 - TOPR, f + 1.0)]
+        n_p = max(2, int(round((x1 - x0) / 0.4)) + 1)
+        for i in range(n_p):
+            xp = x0 + (x1 - x0 - RT) * i / (n_p - 1); rl.append(orn.box(xp, xp + RT, YB - RT, YB, f, f + 1.0))
+        xe = xend if xend == 0.0 else xend - RT                                                              # side rail at the party wall
+        rl += [orn.box(xe, xe + RT, YW - 0.02, YB, f, f + KICK), orn.box(xe, xe + RT, YW - 0.02, YB, f + 1.0 - TOPR, f + 1.0),
+               orn.box(xe, xe + RT, (YW + YB) / 2, (YW + YB) / 2 + RT, f, f + 1.0)]
+        for r_ in rl: inl.append(('white', r_))
+    xa, xb = (x0 + 0.25, x0 + 1.05) if xend == 0.0 else (x1 - 1.05, x1 - 0.25)                            # balcony door
+    xc, xd = (x0 + 1.3, x1 - 0.2) if xend == 0.0 else (x0 + 0.2, x1 - 1.3)                                # window
+    for f in [0.2] + FLOORS_R:
+        window(back, YW, -xb, -xa, f + 0.02, f + 2.2, sill=False, reach=0.05)
+        window(back, YW, -xd, -xc, f + 0.95, f + 2.2, reach=0.05)
+for z0, z1 in [(1.30, 2.62), (3.91, 5.50), (6.96, 8.54), (10.04, 11.59), (13.20, 14.20)]:
+    for x0, x1 in [(2.9, 4.3), (5.6, 7.0), (8.3, 9.7)]:
+        window(back, YB, -x1 * KX, -x0 * KX, z0, z1, mullion=True)
 
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
