@@ -2,7 +2,7 @@
  "dropped_slivers": {
   "white": 0,
   "dark": 0,
-  "greenmix": 0,
+  "green": 0,
   "stonemix": 2,
   "roofmix": 0,
   "brick": 147
@@ -16,9 +16,9 @@
  "scale": "1:198",
  "extruders": {
   "brick": "8C4A3A",
+  "green": "2D9E59",
   "dark": "23292F",
   "white": "EEEAE0",
-  "greenmix": "286344",
   "stonemix": "A7A6A2",
   "roofmix": "747676"
  },
@@ -35,7 +35,7 @@
    "bodies": 14,
    "overhang_mm2": 290.2
   },
-  "greenmix": {
+  "green": {
    "watertight": true,
    "volume_mm3": 396.1,
    "bodies": 47,
@@ -60,7 +60,7 @@
    "overhang_mm2": 1720.1
   },
   "_exterior": {
-   "overhang_mm2": 1916.52,
+   "overhang_mm2": 1916.02,
    "overhang_by_z": {
     "2": 2.48,
     "3": 36.89,
@@ -72,7 +72,7 @@
     "17": 14.11,
     "18": 11.57,
     "19": 186.21,
-    "20": 1.6,
+    "20": 0.92,
     "21": 2.64,
     "22": 3.1,
     "23": 1.6,
@@ -81,8 +81,8 @@
     "30": 15.11,
     "31": 10.13,
     "32": 10.01,
-    "33": 33.77,
-    "34": 31.29,
+    "33": 33.89,
+    "34": 31.22,
     "35": 6.76,
     "36": 159.74,
     "37": 24.79,
@@ -95,7 +95,7 @@
     "48": 8.18,
     "49": 9.97,
     "50": 37.99,
-    "51": 37.92,
+    "51": 37.84,
     "52": 6.76,
     "53": 1.12,
     "54": 336.55,
@@ -110,7 +110,7 @@
     "64": 19.5,
     "65": 39.36,
     "66": 64.93,
-    "67": 43.77,
+    "67": 43.97,
     "68": 217.32,
     "69": 36.56,
     "70": 3.93,
@@ -133,17 +133,17 @@
  },
  "overlaps_mm3": {
   "white&dark": 0.0,
-  "white&greenmix": 0.264,
+  "white&green": 0.264,
   "white&stonemix": 0.0,
   "white&roofmix": 0.037,
   "white&brick": 0.035,
-  "dark&greenmix": 0.0,
+  "dark&green": 0.0,
   "dark&stonemix": -0.0,
   "dark&roofmix": 0.0,
   "dark&brick": 0.002,
-  "greenmix&stonemix": 0.376,
-  "greenmix&roofmix": 0.0,
-  "greenmix&brick": 0.054,
+  "green&stonemix": 0.376,
+  "green&roofmix": 0.0,
+  "green&brick": 0.054,
   "stonemix&roofmix": 0.0,
   "stonemix&brick": 3.932,
   "roofmix&brick": 0.744
