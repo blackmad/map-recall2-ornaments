@@ -174,16 +174,12 @@ for x0, x1, xend in WINGS:
     for f in [0.2] + FLOORS_R:
         window(back, YW, -xb, -xa, f + 0.02, f + 2.2, sill=False, reach=0.05)
         window(back, YW, -xd, -xc, f + 0.95, f + 2.2, reach=0.05)
-# middle bay: per floor a narrow, a wide double casement and a narrow window, grouped in the middle (listing photos of
-# the rear of 30A, this building, and 15A, same design); top storey windows run across the wing infill too
-BC = (2.212 + 10.422) / 2 * KX
-# ground floor (30A photo): a two-light casement half a window-width in from each wing corner
-for xc in (2.212 * KX + 1.3, 10.422 * KX - 1.3): window(back, YB, -(xc + 0.65), -(xc - 0.65), 1.30, 2.62, mullion=True)
-for z0, z1 in [(3.91, 5.50), (6.96, 8.54), (10.04, 11.59), (13.20, 14.20)]:
-    window(back, YB, -(BC + 0.65), -(BC - 0.65), z0, z1, mullion=True)
-    for c in (-1.6, 1.6):
-        window(back, YB, -(BC + c + 0.28), -(BC + c - 0.28), z0, z1, transom=0.7)
-for x0, x1, xend in WINGS: window(back, YB, -(x1 - 0.5), -(x0 + 0.5), 13.20, 14.20, mullion=True)
+# middle bay: four equal two-pane windows per floor, two each side of a drainpipe on the centre line, ground floor to
+# floor 3; blank brick on the top storey (Bing 3D courtyard view, 2021 ortho: four columns; 30A garden photo: two-pane
+# casements). The narrow/wide/narrow triplet of the 15A listing is not what this building has.
+for z0, z1 in [(1.30, 2.62), (3.91, 5.50), (6.96, 8.54), (10.04, 11.59)]:
+    for f in (0.28, 0.43, 0.57, 0.72):
+        window(back, YB, -(W * f + 0.65), -(W * f - 0.65), z0, z1, mullion=True)
 
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
