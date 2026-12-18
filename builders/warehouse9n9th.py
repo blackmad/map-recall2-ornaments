@@ -10,6 +10,11 @@ roof line. Facades from Google Street View (2024-10 Filbert St, 2026-09 the 9th 
     full-height cream strip and a brick corner pier down to the ground; the east side behind the parking garage and
     the narrow stair tower at the north-east end are plain brick with a few small windows; cream cornice band.
   * a brick plinth (1.5 m) under the ground-floor windows all round.
+Roof and rear from 3D aerial views (user, 2026-12-18): the warehouse roof sits half a storey under the cream block,
+with a row of six sawtooth skylights and two bulkheads; a light-well opens in the cream block's east side down to
+floor 6; a full-storey penthouse stands at the cream block's north-east corner; the cream north face is blank panels
+east of two window bays; the warehouse's east faces are brick with punched windows and one string course, cream
+render on the lower floors at the south-east corner. Blind review (Fable) passed on round 2.
 Spools brick, green (unused), dark (glass), white (cream precast); the hanging loop is the grey white+dark mix, the
 only mixed region, so it alone prints at 0.1 mm.
 """
@@ -30,10 +35,13 @@ SIZE_MM = float(os.environ.get('ORN_SIZE_MM', 85))    # longest side of the foot
 FOOT = [(-28.8, -18.8), (21.2, -27.1), (24.7, -6.8), (30.5, -7.8), (35.9, 23.5), (29.4, 24.6), (27.9, 16.2),
         (-19.3, 24.0), (-22.6, 3.8), (-25.0, 4.2)]
 ZTOP, GF, FL = 31.0, 4.5, 3.65
+ZB = 29.4                          # old warehouse roof: half a storey under the cream block (aerials)
+BANDS = ((15.6, 16.1),)            # white string course on the warehouse brick, floor 4 (aerial from the east)
 PL = 1.5                           # brick plinth under the ground-floor windows (Street View: about half their height)
 S = SIZE_MM / 64.7                 # mm per metre
 MM = 1 / S                         # metres per mm
 INLAY, RECESS = 0.8 * MM, 0.3 * MM
+PROUD = 0.01                       # brick skins stand 0.013 mm proud so the white face under them subtracts cleanly
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.2f} m')
 
 def floors():                      # (z0, z1) of the window on every floor above the ground floor
@@ -52,7 +60,24 @@ def prism(a, b, u0, u1, z0, z1, d0, d1):
 
 poly = Polygon(FOOT)
 if not poly.exterior.is_ccw: FOOT = FOOT[::-1]
-body = Manifold.extrude(orn.cs_of(FOOT), ZTOP)
+# cream block = way 335512393 at 31 m, old warehouse = way 335512394 at ZB; the warehouse tongue that OSM pushes into
+# the cream block's east side (x -0.2..5, y -9..9) is really a light-well open down to floor 6 (aerials)
+WEST = [(-28.8, -18.8), (2.7, -23.9), (5.2, -9.5), (-0.2, -8.6), (2.7, 9.6), (8.4, 8.7), (10.2, 19.2), (-19.3, 24.0),
+        (-22.6, 3.8), (-25.0, 4.2)]
+WEST = list(Polygon(WEST).intersection(Polygon(FOOT)).exterior.coords)[:-1]     # no sliver past the merged outline
+body = Manifold.extrude(orn.cs_of(FOOT), ZB) + Manifold.extrude(orn.cs_of(WEST), ZTOP)
+WELL = (-0.2, 5.0, -8.6, 9.4, 22.8)
+body = body - orn.box(WELL[0], WELL[1], WELL[2], WELL[3], WELL[4], 99)
+# full-storey stair/lift penthouse flush with the north face at the cream block's NE corner (tallest thing on the roof)
+PENT = Manifold.extrude(orn.cs_of(list(Polygon(WEST).intersection(Polygon([(1.5, 13.0), (9.2, 13.0), (9.2, 30), (1.5, 30)])).exterior.coords)[:-1]), 3.4).translate([0, 0, ZTOP - 0.1])
+roofadds = [PENT,
+            orn.box(24.0, 29.0, -6.5, -1.5, ZB - 0.1, ZB + 2.4),            # bulkheads by the warehouse's rear jog
+            orn.box(19.5, 23.5, -8.0, -4.0, ZB - 0.1, ZB + 1.8)]
+# six sawtooth skylights in a row mid-way across the warehouse roof, a flat strip between them and the light-well: vertical glazed face to the north
+for k in range(6):
+    y0 = -22.0 + k * 3.6
+    tri = orn.cs_of([(y0, 0), (y0 + 3.3, 0), (y0 + 3.3, 1.8)])
+    roofadds.append(Manifold.extrude(tri, 6.0).rotate([90, 0, 90]).translate([11.0, 0, ZB - 0.1]))
 
 cuts, dark, brick, squares = [], [], [], []
 def window(e, u0, u1, z0, z1):
@@ -75,16 +100,25 @@ def cream_face(e, bays, ground=True, blank=(), widths=None):
         if uc < 0.6 or uc > L - 0.6: continue
         for z0, z1 in floors():
             q = 0.6
-            squares.append(prism(a, b, uc - q / 2, uc + q / 2, z1 + 0.1, z1 + 0.1 + q, -INLAY, 0.0))
-    brick.append(prism(a, b, 0, L, 0, PL, -INLAY, 0.0))           # brick plinth
+            squares.append(prism(a, b, uc - q / 2, uc + q / 2, z1 + 0.1, z1 + 0.1 + q, -INLAY, PROUD))
+    brick.append(prism(a, b, 0, L, 0, PL, -INLAY, PROUD))           # brick plinth
 
-def brick_face(e, wins=(), z_from=12.0):
-    """old warehouse side/back: brick from the ground up to the cornice; a few small windows (u centres)."""
-    a, b = e; L = float(np.linalg.norm(np.subtract(b, a)))
-    brick.append(prism(a, b, 0, L, 0, ZTOP - 0.9, -INLAY, 0.0))
-    for uc in wins:
+def brick_skin(e, u0, u1, z0, z1=None):
+    """warehouse brick from z0 to the roof, broken by the white string courses"""
+    a, b = e; z1 = ZB if z1 is None else z1; cuts_z = [z0] + [z for bd in BANDS for z in bd if z0 < bd[0] < z1] + [z1]
+    for lo, hi in zip(cuts_z[::2], cuts_z[1::2]): brick.append(prism(a, b, u0, u1, lo, hi, -INLAY, PROUD))
+
+def brick_face(e, cols, u0=0.0, u1=None, ground=True, z0b=0.0):
+    """old warehouse side/back (aerial from the east): brick to the ground, punched windows in even columns on
+    every floor, two white string courses"""
+    a, b = e; L = float(np.linalg.norm(np.subtract(b, a))); u1 = L if u1 is None else u1
+    brick_skin(e, u0, u1, z0b)
+    step = (u1 - u0) / max(cols, 1)
+    for j in range(cols):
+        uc = u0 + (j + 0.5) * step
         for z0, z1 in floors():
-            if z0 >= z_from: window(e, uc - 0.6, uc + 0.6, z0 + 0.3, z0 + 1.7)
+            if z0 >= z0b: window(e, uc - 0.6, uc + 0.6, z0 + 0.2, z0 + 1.9)
+        if ground: window(e, uc - 0.8, uc + 0.8, PL + 0.2, 3.6)
 
 
 E = list(zip(FOOT, FOOT[1:] + FOOT[:1]))
@@ -96,12 +130,23 @@ def edge(p, q):
 # west front: southern half (first bay from the step blank up to floor 5), the step, northern half
 cream_face(edge((-28.8, -18.8), (-25.0, 4.2)), 3, blank={(0, i) for i in range(5)})
 cream_face(edge((-22.6, 3.8), (-19.3, 24.0)), 3)
-# north side to Cuthbert St: cream, 7 bays (the warehouse's brick stair tower is further down)
-cream_face(edge((-19.3, 24.0), (27.9, 16.2)), 7)
+# north side (aerial from the north): cream block ribbon windows on the ground floor all along but on the upper
+# floors only in the two western bays, blank panels east of them; then the warehouse in brick, 4 window columns
+north = edge((-19.3, 24.0), (27.9, 16.2)); a, b = north; Ln = float(np.linalg.norm(np.subtract(b, a)))
+assert a[0] > b[0]                                      # counter-clockwise ring: the north edge runs east -> west
+u_w = float(np.dot(np.subtract((10.2, 19.2), a), np.subtract(b, a)) / Ln)     # warehouse 0..u_w | cream u_w..Ln
+pil = 1.1; nb = 4; bw = (Ln - u_w - pil * (nb + 1)) / nb      # half blank panels, half windows
+brick.append(prism(a, b, u_w, Ln, 0, PL, -INLAY, PROUD))
+for j in range(nb):
+    u0 = u_w + pil + j * (bw + pil)
+    window(north, u0 + 0.3, u0 + bw - 0.3, PL + 0.2, 3.9)
+    if j >= nb - 2:                                     # the two western bays
+        for z0, z1 in floors(): window(north, u0, u0 + bw, z0, z1)
+brick_face(north, 4, 0, u_w)
 # south side on Filbert St: cream west block, brick warehouse east of the old party wall at x = 2.7
 south = edge((-28.8, -18.8), (21.2, -27.1))
 a, b = south; Ls = float(np.linalg.norm(np.subtract(b, a)))
-brick.append(prism(a, b, 0, Ls, 0, PL, -INLAY, 0.0))           # brick plinth
+brick.append(prism(a, b, 0, Ls, 0, PL, -INLAY, PROUD))           # brick plinth
 u_party = float(np.dot(np.subtract((2.7, -23.9), a), np.subtract(b, a)) / Ls)
 pil = 1.1; bw = (u_party - pil * 6) / 5
 for j in range(5):
@@ -110,13 +155,13 @@ for j in range(5):
     window(south, u0 + 0.3, u0 + bw - 0.3, PL + 0.2, 3.9)
     for z0, z1 in floors():
         uc = u0 + bw + pil / 2
-        if j < 4: squares.append(prism(a, b, uc - 0.3, uc + 0.3, z1 + 0.1, z1 + 0.7, -INLAY, 0.0))
+        if j < 4: squares.append(prism(a, b, uc - 0.3, uc + 0.3, z1 + 0.1, z1 + 0.7, -INLAY, PROUD))
 # old warehouse on Filbert St (Street View 2024-10, from 8th St and 9th St): from the party wall eastwards a brick
 # bay with three narrow window columns, a full-height cream strip with one wide window column, and a blank brick
 # corner pier that runs to the ground; a two-storey cream base under the brick bay and the strip, on the brick plinth
 U_BAY, U_STRIP = 8.6, 14.6                      # offsets past the party wall
-brick.append(prism(a, b, u_party, u_party + U_BAY, 8.5, ZTOP - 0.9, -INLAY, 0.0))
-brick.append(prism(a, b, u_party + U_STRIP, Ls, 0, ZTOP - 0.9, -INLAY, 0.0))
+brick_skin(south, u_party, u_party + U_BAY, 8.8)
+brick_skin(south, u_party + U_STRIP, Ls, 0)
 for j in range(3):
     uc = u_party + (j + 0.5) * U_BAY / 3
     for z0, z1 in floors(): window(south, uc - 0.65, uc + 0.65, z0, z1)
@@ -124,23 +169,25 @@ for j in range(3):
 uc = u_party + (U_BAY + U_STRIP) / 2
 for z0, z1 in floors(): window(south, uc - 1.5, uc + 1.5, z0, z1)
 window(south, uc - 1.5, uc + 1.5, PL + 0.2, 3.9)
-# east side behind the parking garage: blank brick to the ground, one column of small windows by the notch, and
-# the narrow brick stair tower at the north-east end (Street View 2026-10 from the alley off Cuthbert St)
-brick_face(edge((21.2, -27.1), (24.7, -6.8)), wins=(18.5,))
-brick_face(edge((24.7, -6.8), (30.5, -7.8)), wins=(2.9,))
-brick_face(edge((30.5, -7.8), (35.9, 23.5)), wins=(6.0, 14.0, 22.0, 30.0))
-brick_face(edge((35.9, 23.5), (29.4, 24.6)), wins=(2.0, 4.6), z_from=4.0)
-brick_face(edge((29.4, 24.6), (27.9, 16.2)), wins=(4.2,), z_from=4.0)
+# east side (aerial from the east, over the parking garage): brick with punched windows on every floor, 3 columns on
+# the southern face (over cream render up to floor 3), 3 on the long northern one; the narrow brick stair tower at the north-east end
+brick_face(edge((21.2, -27.1), (24.7, -6.8)), 3, ground=False, z0b=12.0)   # cream render on the lower floors (v_s3)
+brick_face(edge((24.7, -6.8), (30.5, -7.8)), 1)
+brick_face(edge((30.5, -7.8), (35.9, 23.5)), 3)
+brick_face(edge((35.9, 23.5), (29.4, 24.6)), 2)
+brick_face(edge((29.4, 24.6), (27.9, 16.2)), 1)
+# light-well: brick on its east wall (the warehouse) between the well floor and the warehouse roof
+brick.append(orn.box(WELL[1] - INLAY, WELL[1], WELL[2], WELL[3], WELL[4], ZB))
 
 m = orn.Model(NAME, PALETTE)
 m.set_priority(['white', 'brick', 'dark', 'roofmix', 'green']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
-m.add('white', body - orn.union(cuts))
+m.add('white', orn.union([body] + roofadds) - orn.union(cuts))
 m.add('brick', orn.union(brick + squares) - orn.union(cuts))
 m.add('dark', orn.union(dark))
 ARCH_OD, ARCH_TUBE = 12.0, 2.2
-HXY = np.array(orn.to_trimesh(body).center_mass[:2])
+HXY = np.array(orn.to_trimesh(Manifold.extrude(orn.cs_of(WEST), 1)).center_mass[:2])   # on the cream roof
 m.layer_ranges = [(round(ZTOP * S - 0.4, 1), 200, {'layer_height': '0.1'})]     # the grey loop only
 parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=HXY, ring_arch=True,
                             ring_od_mm=ARCH_OD, ring_tube_mm=ARCH_TUBE)
