@@ -10,7 +10,8 @@ user's photos and the makelaar floorplans (2026-11-17):
   * rear (E4) + side (E3): floors 1-2 have a 4.37 x 0.95 m balcony on the party-wall half of the rear and a
     1.57 m side balcony on E3 by the rear corner (on rust posts with white braces); floor 3 has a 0.97 m balcony
     along the whole rear that wraps 2.98 m down the side. Other rear windows get Juliet railings.
-  * roof: the flat top is an inset roof terrace behind a parapet with a black railing.
+  * roof: the flat top is an inset roof terrace behind a parapet (no railing: user 2026-12-17); a brick stair hatch
+    in the middle carries a small half-loop for a wire ornament hook.
   * grey stone plinth all round.
 Palette (user 2026-11-21, more than 4 colours via Snapmaker Orca mixed filaments): spools brick, green, dark (glass +
 iron), white; mixes greenmix = green + dark 50% (the one bottle-green glazed brick: string courses, quoins, arch bands --
@@ -140,6 +141,11 @@ OPEN['E4'] = [dict(g[0], u0=min(o['u0'] for o in g), u1=max(o['u1'] for o in g),
 
 m = orn.Model(NAME, PALETTE)
 m.set_priority(['brick', 'roofmix', 'stonemix', 'greenmix', 'green', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
+# per-object slicer overrides baked into the 3mf (user 2026-12-17: print faster). 0.2 mm layers still give the
+# 0.75 mm string courses 4 layers (the green/black mix alternates per layer); the solid brick block is ~170 cm3, so
+# sparse lightning infill and 2 walls save most of the time; the colour inlays are 0.8 mm deep, inside the 2 walls
+m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='8%', sparse_infill_pattern='lightning',
+                        top_shell_layers='4', bottom_shell_layers='3')
 cuts, adds, accents, accent_holes = [], [], [], []
 
 def window(fk, o, kind, mullion=False, transom=True, arch_band=True, door=False):
@@ -323,8 +329,8 @@ for fk in ('E1', 'E2'):
         strips.append(sbox(f['u0'], z - 0.12 - BAND, f['u1'], z - 0.12))                       # sill course
         sp = max(o['w1'] for o in same) - 0.26
         strips.append(sbox(f['u0'], sp - BAND / 2, f['u1'], sp + BAND / 2))                     # springing course
-    if fk == 'E2':
-        strips += [sbox(f['u0'], 0.55, f['u0'] + 0.2, 14.3), sbox(f['u1'] - 0.2, 0.55, f['u1'], 14.3)]   # quoins
+    # no quoins (user 2026-12-17, print speed): the two full-height green strips put the green/black mix on ~240 extra
+    # layers, ~136 tool changes (~18 min on the toolchanger) for a 1 mm stripe at each gable corner
     accents.append((fk, unary_union(strips).difference(holes), f['s']))
 plinths = [(k, sbox(f['u0'] - 0.02, 0.0, f['u1'] + 0.02, 0.55), f['s']) for k, f in FAC.items()]   # stone plinth
 # the walls are not quite planar (E1's left bay leans ~2.5 cm out over 2.2 m), so a single face-plane inlay sinks into
@@ -355,19 +361,14 @@ for fk in ('E1', 'E3', 'E4'):
         u = ua + 0.09 + i * 0.3
         adds.append(('brick', fr.side_prism([(sw - 0.05, ZEAVE - 0.52), (sw, ZEAVE - 0.52), (sw + 0.1, ZEAVE - 0.42), (sw + 0.1, ZEAVE - 0.34), (sw - 0.05, ZEAVE - 0.34)], u, u + 0.13)))
 
-# ------------------------------------------------------------------ roof terrace railing on the parapet
-rh = int(round(PARA / 2 / res)); yy2, xx2 = np.mgrid[-rh:rh + 1, -rh:rh + 1]
-rail_mask = ndimage.binary_dilation(terr, structure=(xx2 * xx2 + yy2 * yy2) <= rh * rh)
-cr = max(measure.find_contours(rail_mask.astype(float), 0.5), key=len)
-line = SP([(x0 + c[1] * res, y0 + c[0] * res) for c in cr]).buffer(0).simplify(0.05)
-if line.geom_type != 'Polygon': line = max(line.geoms, key=lambda p: p.area)
-ringp = line.buffer(RT / 2).difference(line.buffer(-RT / 2))
-RH = 0.9
-adds.append(('dark', orn.to_manifold(trimesh.creation.extrude_polygon(ringp, TOPR)).translate([0, 0, ZFLAT + RH - TOPR])))
-Lr = line.exterior.length
-for i in range(int(Lr / 0.5)):
-    p = line.exterior.interpolate(i * 0.5)
-    adds.append(('dark', orn.box(p.x - RT / 2, p.x + RT / 2, p.y - RT / 2, p.y + RT / 2, ZFLAT - 0.05, ZFLAT + RH)))
+# ------------------------------------------------------------------ hanging arch on a roof hatch
+# the parapet railing is gone (user 2026-12-17: fiddly and slow, dark posts on every top layer). The terrace is
+# ~4.8 mm deep, so a small arch on its floor would sit in a pit: a brick stair hatch in the middle of the terrace
+# rises to the parapet top and carries a half-loop for a wire ornament hook (both feet buried, no post)
+_tm = orn.to_trimesh(body); HXY = _tm.center_mass[:2].copy()
+ARCH_OD, ARCH_TUBE = 8.0, 2.0                                    # mm: a 4 x 2 mm opening, like the boats
+HL, HWD = (ARCH_OD + 2.0) / 2 / S, (ARCH_TUBE + 2.0) / 2 / S     # hatch half-length (along x, the loop's plane) / half-width
+adds.append(('brick', orn.box(HXY[0] - HL, HXY[0] + HL, HXY[1] - HWD, HXY[1] + HWD, ZFLAT - TDEPTH - 0.05, ZFLAT)))
 
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
@@ -384,7 +385,7 @@ if KIT:
         m.add(KMAP.get(col, col), s)
     rep = kit.finish_kit(m, S, os.path.join(ROOT, 'out', NAME), {k: (f['fr'].n, f['s']) for k, f in FAC.items()},
                          T=2.0 * MM, z_roof=ZEAVE + 0.14, rails=FRONT_RAILS,
-                         ring=dict(key='dark', embed_z=ZFLAT - TDEPTH, ring_od_mm=15.0, tube_mm=3.0))
+                         ring=dict(key='brick', xy=HXY, arch=True, ring_od_mm=ARCH_OD, tube_mm=ARCH_TUBE))
     print(json.dumps(rep, indent=1)[:4000])
     sys.exit(0)
 m.add('brick', body); m.add('roofmix', roof)
@@ -392,7 +393,8 @@ for col, s_ in GABLE: m.add(col, s_)
 for col, s in adds:
     if col in ('greenmix', 'stonemix'): s = s - cut
     m.add(col, s)
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_embed_z=ZFLAT - TDEPTH, ring_od_mm=15.0, ring_tube_mm=3.0)
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='brick', ring_xy=HXY, ring_arch=True,
+                            ring_od_mm=ARCH_OD, ring_tube_mm=ARCH_TUBE)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 
 # what to set up in Snapmaker Orca: the 3mf already puts the mixed parts on filaments 5-7 (green, stone, roof)
