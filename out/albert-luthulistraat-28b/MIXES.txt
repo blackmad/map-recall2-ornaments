@@ -8,4 +8,4 @@ albert-luthulistraat-28b: Snapmaker Orca filament slots
 
 Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof
 mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (cornice ledge; roof edge, roof, loop),
-2 walls, 5% lightning infill. Green (slot 2) is unused: same spool order as Da Costakade, no reloading.
+2 walls, 5% lightning infill. Green (slot 2) is unused; black prints only the courtyard roof-terrace railing and goes into the grey mix: same spool order as Da Costakade, no reloading.
