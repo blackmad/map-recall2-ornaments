@@ -1,0 +1,168 @@
+"""Albert Luthulistraat 28B, 1091 NW (pand 0363100012088339, 1930, Transvaalbuurt) -> ornament, modelled from scratch.
+
+Evidence (ref/0363100012088339/):
+  * BAG footprint: 12.63 m front x 9.02 m deep, a 0.11 m proud centre bay (x 4.76-7.78) on the street, a 1.0 m deep
+    rear bay (x 2.21-10.42). Local frame: x along the street front from the left (south-west) corner, y into the block.
+  * 3DBAG LoD2.2: front strip 0.95 m deep at the cornice (12.8 m), the rest of the roof flat at 14.66 m, i.e. a top
+    storey set back 0.95 m behind the street front (hidden from the pavement behind the cornice and railing; only its
+    grey roof edge shows).
+  * Amsterdam 2025 panoramas (recording_2025-06-20_08-09-45_04482..04484) projected onto the facade plane
+    (front-rect-2025.jpg / front-left-2025.jpg, 80 px/m). Three camera positions line every window up to ~0.1 m, so the
+    plane and scale are right. The facade is mirror-symmetric about x = 6.3 except the door; the right half is behind
+    a tree and was checked against the left where visible.
+Facade, street side: four storeys of brick; floors 1-3 have a pair of wide white-framed casements (centre mullion) at
+each end and a small window either side of the stair; the stair column in the middle is a pale (yellow-ochre) brick
+panel with three staggered stair windows, topped by a wider striped panel on floor 3; grey concrete blocks
+(vent covers) stud the wall above the window heads; white concrete cornice; a white bar railing round a roof terrace
+on the left half of the cornice ledge. Ground floor: two windows each side, door left of the stair axis with white
+house-number plates either side.
+Not modelled: the two black steel arms under the cornice (unsupported cantilevers), downpipes (on the party walls),
+the dark mullion detail of the door. Rear (courtyard, no photos): windows invented on the floor rows.
+Palette: user's spool order brick, green (unused here), black, white + roofmix (white + black 60%) for the grey roof
+and loop; the ochre stair panel and the grey blocks print in plain white.
+"""
+import sys, os, json
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import trimesh
+from shapely.geometry import Polygon as SP, box as sbox
+import orn
+from glbbuild import Frame
+
+NAME, LETTERS, LIT = orn.variant_name('albert-luthulistraat-28b')
+assert not LIT, 'solid version only'
+PALETTE = [('brick', '8C4A3A'), ('green', '2D9E59'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676')]
+MIXES = {'roofmix': ('white', 'dark', 60)}
+FOOT = [(0, 0), (4.762, 0), (4.762, -0.11), (7.782, -0.11), (7.782, 0), (12.632, 0), (12.632, 9.018), (10.422, 9.018),
+        (10.422, 10.015), (2.212, 10.015), (2.212, 9.012), (0, 9.012)]
+W, AXIS = 12.632, 6.3
+ZC, ZTOP, SET = 12.95, 14.66, 0.95     # cornice ledge, top-storey roof, top-storey setback
+S = float(os.environ.get('ORN_HEIGHT_MM', 80)) / ZTOP
+MM = 1 / S
+TIN, RECESS = 0.8 * MM, 0.4 * MM
+FW = max(0.09, 0.5 * MM)
+RT, KICK, TOPR = 0.55 * MM, 0.4 * MM, 0.4 * MM
+print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.3f} m')
+
+m = orn.Model(NAME, PALETTE)
+m.set_priority(['brick', 'roofmix', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
+# fast settings as Costakade (user 2026-12-17/18): 0.2 mm, 2 walls, 5% lightning; 0.1 mm only where the grey mix shows
+m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
+                        top_shell_layers='4', bottom_shell_layers='3')
+front, back = Frame([0, -1, 0]), Frame([0, 1, 0])
+cuts, inl, panels, pcuts = [], [], [], []   # panels: flush inlays that windows cut right through (pcuts)
+
+def fs(x):
+    """front face s (= -y) at x: the centre bay stands 0.11 m proud"""
+    return 0.11 if 4.762 < x < 7.782 else 0.0
+
+def mir(a, b): return (2 * AXIS - b, 2 * AXIS - a)
+
+def window(fr, s_w, u0, u1, z0, z1, mullion=False, transom=None, sill=True):
+    poly = [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
+    cuts.append(fr.prism(poly, s_w - RECESS, s_w + 3)); pcuts.append(fr.prism(poly, s_w - 3, s_w + 3))
+    inl.append(('dark', fr.prism(poly, s_w - RECESS - TIN, s_w - RECESS)))
+    ring = SP(poly).difference(SP(poly).buffer(-FW, join_style=2))
+    inl.append(('white', fr.prism(orn.cs_shapely(ring), s_w - RECESS - TIN, s_w - 0.05 * MM)))
+    bars = []
+    if mullion: uc = (u0 + u1) / 2; bars.append(sbox(uc - FW / 2, z0, uc + FW / 2, z1))
+    if transom: zt = z0 + transom * (z1 - z0); bars.append(sbox(u0, zt - FW / 2, u1, zt + FW / 2))
+    for b in bars: inl.append(('white', fr.prism(orn.cs_shapely(b), s_w - RECESS - TIN, s_w - RECESS + 0.1 * MM)))
+    if sill: inl.append(('white', fr.box(u0 - 0.04, u1 + 0.04, z0 - 0.1, z0, s_w - TIN, s_w + 0.25 * MM)))
+
+def fwin(x0, x1, z0, z1, **k): window(front, fs((x0 + x1) / 2), x0, x1, z0, z1, **k)
+def flush(col, x0, x1, z0, z1, proud=0.0):
+    s = fs((x0 + x1) / 2); panels.append((col, front.box(x0, x1, z0, z1, s - TIN, s + proud)))
+
+# ------------------------------------------------------------------ massing
+body = orn.to_manifold(trimesh.creation.extrude_polygon(SP(FOOT), ZC))
+top = SP(FOOT).intersection(sbox(-1, SET, W + 1, 20))
+body = body + orn.to_manifold(trimesh.creation.extrude_polygon(top, ZTOP - ZC)).translate([0, 0, ZC - 0.01])
+# grey roof skins: top-storey roof and the cornice ledge
+inl.append(('roofmix', orn.to_manifold(trimesh.creation.extrude_polygon(top, 0.9 * MM)).translate([0, 0, ZTOP - 0.9 * MM])))
+inl.append(('roofmix', orn.box(0, W, 0.15, SET + 0.01, ZC - 0.9 * MM, ZC)))
+# top-storey roof edge (the grey band seen over the cornice) and its glazed front, white posts every ~2.1 m
+inl.append(('roofmix', front.box(0, W, 14.3, ZTOP, -SET - TIN, -SET + 0.06)))
+cuts.append(front.box(0.15, W - 0.15, ZC + 0.12, 14.18, -SET - RECESS, -SET + 1))
+inl.append(('dark', front.box(0.15, W - 0.15, ZC + 0.12, 14.18, -SET - RECESS - TIN, -SET - RECESS)))
+n_bay = 6
+for i in range(n_bay + 1):
+    xp = 0.15 + (W - 0.3 - FW) * i / n_bay
+    inl.append(('white', front.box(xp, xp + FW, ZC + 0.12, 14.18, -SET - RECESS - TIN, -SET - 0.05 * MM)))
+inl.append(('white', front.box(0.15, W - 0.15, ZC + 0.12, ZC + 0.12 + FW, -SET - RECESS - TIN, -SET - 0.05 * MM)))
+
+# white cornice: straight front 0.33 m proud of the wall, 45-degree underside, top runs back 0.15 m onto the ledge
+cor = [(0.15, ZC), (-0.33, ZC), (-0.33, 12.72), (-0.06, 12.45), (0.15, 12.45)]
+inl.append(('white', orn.yz_prism(cor, 0, W)))
+
+# roof-terrace railing on the left of the ledge (white, open: kick plate, hand rail, posts; returns to the top storey)
+RX0, RX1, RY, RH = 0.05, 5.42, 0.2, 1.0
+rail = [orn.box(RX0, RX1, RY, RY + RT, ZC - 0.02, ZC + KICK), orn.box(RX0, RX1, RY, RY + RT, ZC + RH - TOPR, ZC + RH)]
+n_post = int(round((RX1 - RX0) / 0.4)) + 1
+for i in range(n_post):
+    xp = RX0 + (RX1 - RX0 - RT) * i / (n_post - 1); rail.append(orn.box(xp, xp + RT, RY, RY + RT, ZC - 0.02, ZC + RH))
+for xe in (RX0, RX1 - RT):
+    rail += [orn.box(xe, xe + RT, RY, SET + 0.02, ZC - 0.02, ZC + KICK), orn.box(xe, xe + RT, RY, SET + 0.02, ZC + RH - TOPR, ZC + RH),
+             orn.box(xe, xe + RT, (RY + SET) / 2, (RY + SET) / 2 + RT, ZC - 0.02, ZC + RH)]
+for r_ in rail: inl.append(('white', r_))
+
+# ------------------------------------------------------------------ street front (x = photo u - 0.075)
+FLOORS = [(3.91, 5.50), (6.96, 8.54), (10.04, 11.59)]          # big casement pairs, floors 1-3
+SMALL = [(4.10, 5.35), (7.12, 8.41), (10.31, 11.56)]           # small windows beside the stair
+for z0, z1 in FLOORS:
+    for xs in [(0.10, 1.425), (1.765, 3.075)]:
+        fwin(*xs, z0, z1, mullion=True); fwin(*mir(*xs), z0, z1, mullion=True)
+for z0, z1 in SMALL:
+    fwin(4.485, 5.335, z0, z1, transom=0.6); fwin(*mir(4.485, 5.335), z0, z1, transom=0.6)
+# ground floor
+for xs, z0, z1 in [((0.475, 1.235), 1.30, 2.62), ((1.915, 3.355), 1.30, 2.62), ((4.135, 5.015), 1.50, 2.60)]:
+    fwin(*xs, z0, z1); fwin(*mir(*xs), z0, z1)
+# door (left of the stair axis): dark leaf in a white frame
+DX0, DX1, DZ0, DZ1 = 5.615, 6.615, 0.2, 2.25
+s_d = fs(6.0)
+cuts.append(front.box(DX0, DX1, DZ0, DZ1, s_d - 2.5 * RECESS, s_d + 3))
+inl.append(('dark', front.box(DX0, DX1, DZ0, DZ1, s_d - 2.5 * RECESS - TIN, s_d - 2.5 * RECESS)))
+dr = SP([(DX0 - FW, DZ0), (DX1 + FW, DZ0), (DX1 + FW, DZ1 + FW), (DX0 - FW, DZ1 + FW)]).difference(sbox(DX0, 0, DX1, DZ1))
+inl.append(('white', front.prism(orn.cs_shapely(dr), s_d - 2.5 * RECESS - TIN, s_d - 0.05 * MM)))
+inl.append(('white', front.box(DX0 - FW, DX1 + FW, 0.0, DZ0, s_d - TIN, s_d + 0.25 * MM)))     # step
+for xs in [(5.235, 5.485), (7.235, 7.485)]: flush('white', *xs, 2.06, 2.50, 0.15 * MM)        # house-number plates
+# stair column: pale brick panel with three staggered stair windows, wider striped panel above on floor 3
+SX0, SX1 = 5.885, 6.735
+flush('white', SX0, SX1, 4.50, 10.37)
+for b0, b1 in [(11.25, 11.62), (10.81, 11.14), (10.37, 10.70)]: flush('white', 5.365, 7.235, b0, b1)
+fwin(SX0, SX1, 9.00, 10.37, transom=0.6, sill=False); fwin(SX0, SX1, 5.94, 7.37, transom=0.6, sill=False)
+fwin(SX0, SX1 + 0.04, 3.79, 4.50, sill=True)
+# grey concrete blocks above the window heads (vent covers), 0.3 m cubes standing 0.12 m proud
+for z0, z1 in [(11.75, 12.12), (8.69, 9.0), (5.66, 6.0)]:
+    for xs in [(3.265, 3.575), (4.205, 4.525)]:
+        for a, b in (xs, mir(*xs)): flush('white', a, b, z0, z1, 0.12)
+for a, b in ((1.425, 1.765), mir(1.425, 1.765)): flush('white', a, b, 2.54, 2.87, 0.12)
+
+# ------------------------------------------------------------------ rear (courtyard: no photos, windows invented)
+REAR = [(1.30, 2.62), (3.91, 5.50), (6.96, 8.54), (10.04, 11.59), (13.20, 14.20)]
+for z0, z1 in REAR:
+    for x0, x1, y in [(0.55, 1.65, 9.012), (10.98, 12.08, 9.018), (2.9, 4.3, 10.015), (5.6, 7.0, 10.015), (8.3, 9.7, 10.015)]:
+        window(back, y, -x1, -x0, z0, z1, mullion=x1 - x0 > 1.2)
+
+# ------------------------------------------------------------------ assemble
+cut = orn.union(cuts)
+m.add('brick', body - cut)
+for col, s in inl: m.add(col, s)
+pcut = orn.union(pcuts)
+for col, s in panels: m.add(col, s - pcut)
+# 0.1 mm only where the grey mix shows: the ledge skin, and from the top-storey roof edge up (roof + loop)
+m.layer_ranges = [(round((ZC - 0.9 * MM) * S - 0.2, 1), round(ZC * S + 0.2, 1), {'layer_height': '0.1'}),
+                  (round(14.3 * S - 0.2, 1), 200, {'layer_height': '0.1'})]
+HXY = ((W / 2), (SET + 9.5) / 2)
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=HXY, ring_arch=True,
+                            ring_od_mm=12.0, ring_tube_mm=2.2)
+print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
+keys = [k for k, _ in PALETTE]
+lines = [f'{NAME}: Snapmaker Orca filament slots', '']
+for i, (k, h) in enumerate(PALETTE, 1):
+    mx = MIXES.get(k)
+    lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
+lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
+          'mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (cornice ledge; roof edge, roof, loop),',
+          '2 walls, 5% lightning infill. Green (slot 2) is unused: same spool order as Da Costakade, no reloading.']
+open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')
