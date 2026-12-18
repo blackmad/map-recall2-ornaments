@@ -15,8 +15,8 @@ round the corner, for one storey east of it, pale yellow brick above; window row
 niche (u 8.5-10.3) with the house-number plate to its left; a five-pane ground-floor window to the right.
 Side street: blank round corner drum, a full-height glazed bay folding in a V (concrete ledge at 5.5 m), a second
 drum, a pair of front doors under a concrete canopy with a slot between the drums above, then (cut) the lower drum
-and glazed bay. Not modelled: downpipes, street lamp, soldier courses. Courtyard (no photos): windows invented on
-the same rows. Cut face and east end (against the old 1930s block): blank.
+and glazed bay. Not modelled: downpipes, street lamp, soldier courses. Courtyard (no photos; none exist in the city panoramas): windows invented on the same rows; galleries on the
+street arm's courtyard wall from the PDOK aerial. Cut face and east end (against the old 1930s block): blank.
 Rework 2026-12-18 after a blind review: model extended south to three street-side units (cut behind the third
 drum pair); per unit (aerial photo + panoramas) a floor-to-roof glazed bay folded in a W, two pale-brick drums
 meeting at a slot, and a dark two-storey door bay with a concrete canopy in front of the slot. Reviewed blind against
@@ -175,17 +175,53 @@ CY = Face(V[10], V[11])
 for z0, z1 in ROWS:
     for d0, d1 in [(1.0, 3.1), (4.0, 6.1), (7.0, 9.1)]: window(CY, d0, d1, z0, z1, mull=(0.5,), trans=(0.25,))
 CW = Face(QCUT, V[10])
-for z0, z1 in ROWS:
+for k in range(5): window(CW, 0.9 + 3.1 * k, 3.1 + 3.1 * k, 0.05, 2.5, mull=(0.5,), sill=False)   # garden sliding doors
+for z0, z1 in ROWS[1:]:
     for k in range(5): window(CW, 1.0 + 3.1 * k, 3.0 + 3.1 * k, z0, z1, mull=(0.5,), trans=(0.25,))
+# Courtyard side of the street arm: the PDOK aerial shows a continuous gallery along the whole wall, its outer edge
+# ~2.8 m out: a shaded gap by the wall with cross-pieces, then a sunlit 1.5 m walkway railed on both edges, posts and
+# bridges ~4.1 m apart (only one real bridge on the top level). No courtyard
+# photos exist; floor levels follow the street-side rows. Modelled as walkways on posts with bridges to the wall.
+# Against the party wall on the north wing a sunlit deck ~3.8 x 1.8 m projects at top-floor level (also from the aerial).
+gall = []
+G0, G1 = 1.3, 2.8                    # walkway stands 1.3 m off the wall (a shaded gap), 1.5 m wide
+BAYS = [CW.L - x for x in (0.85, 5.05, 9.05, 12.9)]          # posts and bridges ~4.1 m apart (aerial, from vertex 10)
+for zs in (3.2, 6.1, 9.0, 11.9):
+    gall.append(CW.box(0.0, CW.L - 0.4, zs, zs + 0.25, G0, G1))
+    gall.append(CW.box(0.0, CW.L - 0.4, zs + 0.25, zs + 1.15, G1 - 0.5 * MM, G1))          # solid outer balustrade
+    # top level: one real bridge (12.9 m south of vertex 10), thin ties elsewhere and an unbroken inner rail
+    open_ = sorted(BAYS) if zs < 11 else [BAYS[3]]
+    edges = [0.0] + [e for d in open_ for e in (d - 0.8, d + 0.8)] + [CW.L - 0.4]
+    for e0, e1 in zip(edges[::2], edges[1::2]):                                            # inner rail, open at bridges
+        gall.append(CW.box(e0, e1, zs + 0.25, zs + 1.15, G0, G0 + 0.5 * MM))
+    for d in BAYS:
+        w = 0.8 if d in open_ else 0.15
+        gall.append(CW.box(d - w, d + w, zs, zs + 0.25, -0.05, G0 + 0.05))
+for d in BAYS + [0.15]:
+    for e in (G0, G1 - 0.3): gall.append(CW.box(d - 0.15, d + 0.15, 0.0, 11.9, e, e + 0.3))
+d0, d1 = CY.L - 3.8, CY.L                                   # top-floor deck against the party wall
+gall.append(CY.fr.side_prism([(CY.sw - 0.05, 11.9 - 1.85), (CY.sw + 1.8, 11.9), (CY.sw + 1.8, 12.15),
+                              (CY.sw - 0.05, 12.15)], *CY.u(d0, d1)))
+gall.append(CY.box(d0, d1, 12.15, 13.05, 1.8 - 0.5 * MM, 1.8))
+gall.append(CY.box(d0, d0 + 0.5 * MM + 0.1, 12.15, 13.05, -0.05, 1.8))
 
 # ------------------------------------------------------------------ assemble
+# Courtyard walls (David's photos from the garden of no. 117): pale render above two storeys of yellow brick, sliding doors to the gardens, not the
+# street side's dark plinth. Skins 0.8 mm deep on both courtyard faces; windows cut through them.
+skins = []
+for f in (CW, CY):
+    skins.append(('buff', f.box(0.0, f.L, 0.0, 5.6, -TIN, 0.02)))          # yellow brick, two storeys
+    skins.append(('white', f.box(0.0, f.L, 5.6, ZM - 0.01, -TIN, 0.02)))
 cut = orn.union(cuts)
-m.add('dark', dark - cut)
-m.add('buff', (full - dark) - cut)
+skin_all = orn.union([v for _, v in skins]) ^ full
+m.add('dark', dark - cut - skin_all)
+m.add('buff', (full - dark) - cut - skin_all)
+for col, v in skins: m.add(col, (v ^ full) - cut)
 # nothing may stand above the roof it belongs to (window rows, slots): clip to the massing grown 0.4 m sideways
 env = orn.union([ext(g.buffer(0.4, join_style=2), z) for g, z in regions_all])
 for col, s_ in inl: m.add(col, s_ ^ env)
 for p in proud: m.add('white', p ^ env)
+for g_ in gall: m.add('white', g_)
 z_mm = lambda z: round(z * S, 1)
 m.layer_ranges = [(z_mm(z - skin) - 0.2, z_mm(z) + 0.2 if z < ZM else 200, {'layer_height': '0.1'}) for z in ROOF_Z if z <= ZM]
 parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=(13.0, 50.0), ring_arch=True,
