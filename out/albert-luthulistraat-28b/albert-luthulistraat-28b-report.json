@@ -1,7 +1,6 @@
 {
  "dropped_slivers": {
   "white": 0,
-  "dark": 0,
   "roofmix": 0,
   "brick": 0
  },
@@ -14,70 +13,63 @@
  "scale": "1:183",
  "extruders": {
   "brick": "8C4A3A",
-  "dark": "23292F",
   "white": "EEEAE0",
   "roofmix": "747676"
  },
  "parts": {
   "white": {
    "watertight": true,
-   "volume_mm3": 1814.3,
-   "bodies": 71,
-   "overhang_mm2": 1104.1
-  },
-  "dark": {
-   "watertight": true,
-   "volume_mm3": 1775.3,
-   "bodies": 94,
-   "overhang_mm2": 295.5
+   "volume_mm3": 1822.3,
+   "bodies": 57,
+   "overhang_mm2": 1137.5
   },
   "roofmix": {
    "watertight": true,
-   "volume_mm3": 3382.9,
-   "bodies": 2,
-   "overhang_mm2": 3613.2
+   "volume_mm3": 3448.4,
+   "bodies": 16,
+   "overhang_mm2": 3648.6
   },
   "brick": {
    "watertight": true,
-   "volume_mm3": 280744.1,
+   "volume_mm3": 281109.5,
    "bodies": 1,
-   "overhang_mm2": 547.1
+   "overhang_mm2": 677.7
   },
   "_exterior": {
-   "overhang_mm2": 322.39,
+   "overhang_mm2": 541.89,
    "overhang_by_z": {
     "7": 15.72,
     "8": 1.9,
     "11": 0.41,
-    "12": 5.46,
-    "14": 27.32,
+    "12": 8.19,
+    "14": 61.09,
     "20": 1.32,
     "21": 16.9,
     "22": 4.8,
-    "24": 1.35,
+    "24": 3.66,
     "25": 0.24,
-    "26": 0.73,
-    "29": 2.84,
-    "30": 21.97,
+    "26": 4.37,
+    "29": 7.21,
+    "30": 53.03,
     "31": 4.5,
-    "37": 17.27,
+    "37": 19.09,
     "38": 4.8,
-    "40": 1.51,
-    "43": 0.73,
-    "45": 2.55,
-    "46": 19.09,
+    "40": 3.69,
+    "43": 4.37,
+    "45": 6.91,
+    "46": 50.15,
     "47": 7.69,
-    "53": 0.36,
+    "53": 2.18,
     "54": 16.9,
-    "56": 6.07,
+    "56": 8.25,
     "57": 0.23,
-    "60": 0.73,
-    "63": 24.82,
+    "60": 4.37,
+    "63": 60.24,
     "64": 4.5,
     "68": 17.17,
     "71": 9.28,
     "76": 15.23,
-    "77": 37.76,
+    "77": 93.25,
     "78": 22.57,
     "83": 2.95,
     "84": 4.72
@@ -86,11 +78,8 @@
   }
  },
  "overlaps_mm3": {
-  "white&dark": 0.0,
   "white&roofmix": 0.0,
-  "white&brick": 0.009,
-  "dark&roofmix": 0.0,
-  "dark&brick": 0.184,
+  "white&brick": 0.0,
   "roofmix&brick": 0.0
  },
  "base_cap": null
