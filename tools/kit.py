@@ -204,8 +204,6 @@ def write_kit_3mf(path, title, placed, palette):
 {chr(10).join(cfg_objs)}
   <plate><metadata key="plater_id" value="1"/><metadata key="locked" value="false"/>{''.join(inst)}</plate>
 </config>'''
-    project = json.dumps({"from": "project", "name": title, "filament_colour": ['#' + hexes[k].upper() for k in keys],
-                          "filament_type": ["PLA"] * len(keys)}, indent=4)
     ct = '''<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/><Default Extension="png" ContentType="image/png"/></Types>'''
     rels = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -214,7 +212,6 @@ def write_kit_3mf(path, title, placed, palette):
         z.writestr('[Content_Types].xml', ct); z.writestr('_rels/.rels', rels)
         z.writestr('3D/3dmodel.model', model); z.writestr('Metadata/model_settings.config', cfg)
         z.writestr('Metadata/filament_colours.txt', ';'.join('#' + hexes[k].upper() for k in keys) + '\n')
-        z.writestr('Metadata/project_settings.config', project)
 
 
 def report(placed):
