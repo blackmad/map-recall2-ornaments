@@ -248,6 +248,14 @@ for F in FLOORS:
         ua, ub = u4(a, b)
         OPEN['E4'].append(dict(u0=ua, u1=ub, w0=F + sill, w1=F + HEAD, s=s4, kind=kind, F=F))
 balc_zones = []
+# 45-degree white braces are built at assembly (see 'braces' below), once the window cuts are known, so each one's
+# wall-side foot can be checked against the brick: Orca flagged two that started in mid-air (floating regions, user
+# 2026-12-18): their feet are pushed further into the wall until they land on brick, or dropped where there is none
+BRACES = []
+def brace(fr, s_w, zt, depth, u0, u1, end=0.0):
+    """45-degree brace under a slab: top along the slab underside from the wall (s_w) out to s_w + depth, foot on the
+    wall depth + TIN below; end > 0 gives the outer end a short vertical face that tall."""
+    BRACES.append((fr, s_w, zt, depth, u0, u1, end))
 def slab_and_rail(fr, s_w, ua, ub, zf, depth, ends, brackets=True, face=None):
     adds.append(('white', fr.box(ua, ub, zf - SLAB, zf, s_w - TIN, s_w + depth)))
     adds.extend(open_rail(fr, ua, ub, s_w + depth, zf, side_ends=ends, s_wall=s_w))
@@ -266,7 +274,7 @@ def slab_and_rail(fr, s_w, ua, ub, zf, depth, ends, brackets=True, face=None):
             uk = want if free(want) else min(cands, key=lambda c: abs(c - want))
             if all(abs(uk - p) > 0.6 for p in placed): placed.append(uk)
         for uk in placed:
-            adds.append(('white', fr.side_prism([(s_w - TIN, zt), (s_w + depth, zt), (s_w - TIN, zb)], uk, uk + BW)))
+            brace(fr, s_w, zt, depth, uk, uk + BW)
 SB0, SB1 = 0.55, 2.15                 # side balcony on E3 (plan: 1.57 m, by the rear corner), photo: one per floor
 for i, F in enumerate(FLOORS):
     if i < 2:   # floors 1-2: rear balcony on the party-wall half + side balcony
@@ -286,12 +294,12 @@ for i, F in enumerate(FLOORS):
     zt = F - SLAB
     for a in (SB0, SB1 - 0.18):
         ue = u3(a, a + 0.18)
-        adds.append(('white', fr3.side_prism([(s3 - TIN, zt), (s3 + WD, zt), (s3 + WD, zt - 0.15), (s3 - TIN, zt - WD - TIN)], ue[0], ue[1])))
+        brace(fr3, s3, zt, WD, ue[0], ue[1], end=0.15)
 # braces under the free ends of the floor-3 side wrap
 zt = FLOORS[-1] - SLAB
 for a in (2.98 - 0.18, -BD):
     ue = u3(a, a + 0.18)
-    adds.append(('white', fr3.side_prism([(s3 - TIN, zt), (s3 + WD, zt), (s3 + WD, zt - 0.15), (s3 - TIN, zt - WD - TIN)], ue[0], ue[1])))
+    brace(fr3, s3, zt, WD, ue[0], ue[1], end=0.15)
 # white-framed glass canopy over the top side balcony. The real one stands on two rust posts from the ground; they
 # printed as brick-red downpipes and were dropped (user 2026-11-22), so the canopy hangs on 45-degree white braces
 # like the balconies (same spots, clear of the French door below)
@@ -301,7 +309,7 @@ CT = max(0.12, 0.5 * MM)
 adds.append(('white', fr3.box(ue[0], ue[1], ZCAN, ZCAN + CT, s3 - TIN, s3 + WD)))
 for a in (SB0, SB1 - 0.18):
     ub_ = u3(a, a + 0.18)
-    adds.append(('white', fr3.side_prism([(s3 - TIN, ZCAN), (s3 + WD, ZCAN), (s3 + WD, ZCAN - 0.15), (s3 - TIN, ZCAN - WD - TIN)], ub_[0], ub_[1])))
+    brace(fr3, s3, ZCAN, WD, ub_[0], ub_[1], end=0.15)
 # rear windows: rectangular, Juliet railings where there is no balcony
 for o in OPEN['E4']:
     window('E4', o, 'rect', mullion=(o['u1'] - o['u0'] > 1.0 and o.get('kind') != 'wide'), arch_band=False)
@@ -372,6 +380,21 @@ ARCH_OD, ARCH_TUBE = 12.0, 2.2
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
 body = body - cut; roof = roof - cut
+# braces: the foot must land on brick. Probe just inside the foot; push it deeper into the wall (up to 0.8 m) where
+# a window cut or a chamfered corner leaves it in mid-air, and drop a brace with no wall behind it at all
+_btm = orn.to_trimesh(body)
+dropped_braces = 0
+for fr, s_w, zt, depth, u0, u1, end in BRACES:
+    um = (u0 + u1) / 2
+    for extra in np.arange(0.0, 0.81, 0.05):
+        sf = s_w - TIN - extra; zb = zt - depth - TIN - extra
+        P = um * fr.u + (sf + 0.03) * fr.n; P[2] = zb + 0.03
+        if _btm.contains([P])[0]: break
+    else:
+        dropped_braces += 1; continue
+    prof = [(sf, zt), (s_w + depth, zt)] + ([(s_w + depth, zt - end)] if end else []) + [(sf, zb)]
+    adds.append(('white', fr.side_prism(prof, u0, u1)))
+print('braces', len(BRACES), 'dropped', dropped_braces)
 if KIT:
     import kit
     # whole spools only: bottle green -> green, stone -> white, slate roof -> black
