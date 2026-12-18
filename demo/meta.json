@@ -594,6 +594,7 @@
   "scale": "1:183",
   "colours": {
    "brick": "8C4A3A",
+   "buff": "C2AE84",
    "dark": "23292F",
    "white": "EEEAE0",
    "roofmix": "747676"
