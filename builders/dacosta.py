@@ -10,8 +10,8 @@ user's photos and the makelaar floorplans (2026-11-17):
   * rear (E4) + side (E3): floors 1-2 have a 4.37 x 0.95 m balcony on the party-wall half of the rear and a
     1.57 m side balcony on E3 by the rear corner (on rust posts with white braces); floor 3 has a 0.97 m balcony
     along the whole rear that wraps 2.98 m down the side. Other rear windows get Juliet railings.
-  * roof: the flat top is an inset roof terrace behind a parapet (no railing: user 2026-12-17); a brick stair hatch
-    in the middle carries a small half-loop for a wire ornament hook.
+  * roof: the flat top is an inset roof terrace behind a parapet (no railing: user 2026-12-17); a grey half-loop for a
+    wire ornament hook rises straight out of the terrace floor (no hatch: user 2026-12-18).
   * grey stone plinth all round.
 Palette (user 2026-11-21, more than 4 colours via Snapmaker Orca mixed filaments): spools brick, green, dark (glass +
 iron), white; mixes greenmix = green + dark 50% (the one bottle-green glazed brick: string courses, quoins, arch bands --
@@ -143,8 +143,8 @@ m = orn.Model(NAME, PALETTE)
 m.set_priority(['brick', 'roofmix', 'stonemix', 'greenmix', 'green', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
 # per-object slicer overrides baked into the 3mf (user 2026-12-17: print faster). 0.2 mm layers still give the
 # 0.75 mm string courses 4 layers (the green/black mix alternates per layer); the solid brick block is ~170 cm3, so
-# sparse lightning infill and 2 walls save most of the time; the colour inlays are 0.8 mm deep, inside the 2 walls
-m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='8%', sparse_infill_pattern='lightning',
+# sparse lightning infill (5%: user 2026-12-18 'minimize infill'; lightning only props the top skins) and 2 walls save most of the time; the colour inlays are 0.8 mm deep, inside the 2 walls
+m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
 cuts, adds, accents, accent_holes = [], [], [], []
 
@@ -361,14 +361,13 @@ for fk in ('E1', 'E3', 'E4'):
         u = ua + 0.09 + i * 0.3
         adds.append(('brick', fr.side_prism([(sw - 0.05, ZEAVE - 0.52), (sw, ZEAVE - 0.52), (sw + 0.1, ZEAVE - 0.42), (sw + 0.1, ZEAVE - 0.34), (sw - 0.05, ZEAVE - 0.34)], u, u + 0.13)))
 
-# ------------------------------------------------------------------ hanging arch on a roof hatch
-# the parapet railing is gone (user 2026-12-17: fiddly and slow, dark posts on every top layer). The terrace is
-# ~4.8 mm deep, so a small arch on its floor would sit in a pit: a brick stair hatch in the middle of the terrace
-# rises to the parapet top and carries a half-loop for a wire ornament hook (both feet buried, no post)
+# ------------------------------------------------------------------ hanging arch on the roof
+# the parapet railing is gone (user 2026-12-17: fiddly and slow, dark posts on every top layer) and so is the brick
+# stair hatch (user 2026-12-18: loop straight out of the roof, in the roof grey). The terrace is ~4.8 mm deep, so the
+# half-loop is 12 mm across: its feet are buried in the terrace floor over the centre of mass and its top clears the
+# parapet by ~1.2 mm, with a 7.6 x 3.8 mm opening for the wire
 _tm = orn.to_trimesh(body); HXY = _tm.center_mass[:2].copy()
-ARCH_OD, ARCH_TUBE = 8.0, 2.0                                    # mm: a 4 x 2 mm opening, like the boats
-HL, HWD = (ARCH_OD + 2.0) / 2 / S, (ARCH_TUBE + 2.0) / 2 / S     # hatch half-length (along x, the loop's plane) / half-width
-adds.append(('brick', orn.box(HXY[0] - HL, HXY[0] + HL, HXY[1] - HWD, HXY[1] + HWD, ZFLAT - TDEPTH - 0.05, ZFLAT)))
+ARCH_OD, ARCH_TUBE = 12.0, 2.2
 
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
@@ -385,7 +384,7 @@ if KIT:
         m.add(KMAP.get(col, col), s)
     rep = kit.finish_kit(m, S, os.path.join(ROOT, 'out', NAME), {k: (f['fr'].n, f['s']) for k, f in FAC.items()},
                          T=2.0 * MM, z_roof=ZEAVE + 0.14, rails=FRONT_RAILS,
-                         ring=dict(key='brick', xy=HXY, arch=True, ring_od_mm=ARCH_OD, tube_mm=ARCH_TUBE))
+                         ring=dict(key='dark', xy=HXY, arch=True, ring_od_mm=ARCH_OD, tube_mm=ARCH_TUBE))
     print(json.dumps(rep, indent=1)[:4000])
     sys.exit(0)
 m.add('brick', body); m.add('roofmix', roof)
@@ -393,7 +392,7 @@ for col, s_ in GABLE: m.add(col, s_)
 for col, s in adds:
     if col in ('greenmix', 'stonemix'): s = s - cut
     m.add(col, s)
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='brick', ring_xy=HXY, ring_arch=True,
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=HXY, ring_arch=True,
                             ring_od_mm=ARCH_OD, ring_tube_mm=ARCH_TUBE)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 
@@ -405,6 +404,6 @@ for i, (k, h) in enumerate(PALETTE, 1):
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
 lines += ['', 'Open the 3mf in Snapmaker Orca (File > Open Project, or double-click). It carries a complete Snapmaker U1',
           '(0.4 nozzle) project: the four spool colours, the three mixes and the fast settings (0.2 mm layers, 2 walls,',
-          '8% lightning infill, 4 top / 3 bottom layers), with the printer G-code intact.',
+          '5% lightning infill, 4 top / 3 bottom layers), with the printer G-code intact.',
           'Load brick, green, black, white into toolheads 1-4 (green itself prints nothing on its own).']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

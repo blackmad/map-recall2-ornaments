@@ -10,5 +10,5 @@ da-costakade-13: Snapmaker Orca filament slots
 
 Open the 3mf in Snapmaker Orca (File > Open Project, or double-click). It carries a complete Snapmaker U1
 (0.4 nozzle) project: the four spool colours, the three mixes and the fast settings (0.2 mm layers, 2 walls,
-8% lightning infill, 4 top / 3 bottom layers), with the printer G-code intact.
+5% lightning infill, 4 top / 3 bottom layers), with the printer G-code intact.
 Load brick, green, black, white into toolheads 1-4 (green itself prints nothing on its own).
