@@ -1,0 +1,74 @@
+{
+ "dropped_slivers": {
+  "roofmix": 0,
+  "dark": 0,
+  "brick": 0,
+  "white": 41
+ },
+ "name": "warehouse-9n9th",
+ "size_mm": [
+  85.0,
+  67.9,
+  46.7
+ ],
+ "scale": "1:761",
+ "extruders": {
+  "brick": "8C4A3A",
+  "dark": "23292F",
+  "white": "EEEAE0",
+  "roofmix": "747676"
+ },
+ "parts": {
+  "roofmix": {
+   "watertight": true,
+   "volume_mm3": 57.4,
+   "bodies": 1,
+   "overhang_mm2": 15.2
+  },
+  "dark": {
+   "watertight": true,
+   "volume_mm3": 2943.9,
+   "bodies": 334,
+   "overhang_mm2": 1103.1
+  },
+  "brick": {
+   "watertight": true,
+   "volume_mm3": 2186.7,
+   "bodies": 103,
+   "overhang_mm2": 308.0
+  },
+  "white": {
+   "watertight": true,
+   "volume_mm3": 160379.0,
+   "bodies": 4,
+   "overhang_mm2": 1700.4
+  },
+  "_exterior": {
+   "overhang_mm2": 421.52,
+   "overhang_by_z": {
+    "1": 0.17,
+    "5": 49.63,
+    "10": 51.3,
+    "11": 0.0,
+    "15": 51.3,
+    "20": 51.3,
+    "24": 51.3,
+    "29": 51.3,
+    "34": 53.78,
+    "38": 53.78,
+    "44": 5.57,
+    "45": 2.1
+   },
+   "bodies": 1
+  }
+ },
+ "overlaps_mm3": {
+  "roofmix&dark": 0.0,
+  "roofmix&brick": 0.0,
+  "roofmix&white": -0.0,
+  "dark&brick": 0.0,
+  "dark&white": 0.0,
+  "brick&white": 12.777
+ },
+ "base_cap": null
+}
