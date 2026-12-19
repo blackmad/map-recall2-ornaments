@@ -1,58 +1,58 @@
 {
  "dropped_slivers": {
   "roofmix": 0,
-  "white": 1,
-  "dark": 85,
-  "brick": 12,
+  "white": 0,
+  "dark": 72,
+  "plinthmix": 11,
   "tanmix": 20
  },
  "name": "borssenburgplein-127",
  "size_mm": [
-  75.0,
-  97.4,
+  74.3,
+  97.2,
   50.6
  ],
  "scale": "1:333",
  "extruders": {
-  "brick": "8C4A3A",
   "dark": "23292F",
   "white": "EEEAE0",
   "roofmix": "747676",
-  "tanmix": "C7AD85"
+  "tanmix": "C7AD85",
+  "plinthmix": "573934"
  },
  "parts": {
   "roofmix": {
    "watertight": true,
-   "volume_mm3": 4347.7,
-   "bodies": 11,
-   "overhang_mm2": 4774.7
+   "volume_mm3": 3849.4,
+   "bodies": 5,
+   "overhang_mm2": 4221.0
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 4985.1,
-   "bodies": 62,
-   "overhang_mm2": 2631.0
+   "volume_mm3": 4930.2,
+   "bodies": 58,
+   "overhang_mm2": 2583.2
   },
   "dark": {
    "watertight": true,
-   "volume_mm3": 2052.7,
-   "bodies": 283,
-   "overhang_mm2": 736.2
+   "volume_mm3": 1941.4,
+   "bodies": 277,
+   "overhang_mm2": 703.7
   },
-  "brick": {
+  "plinthmix": {
    "watertight": true,
-   "volume_mm3": 61491.3,
+   "volume_mm3": 58489.8,
    "bodies": 1,
-   "overhang_mm2": 128.0
+   "overhang_mm2": 143.6
   },
   "tanmix": {
    "watertight": true,
-   "volume_mm3": 120300.0,
-   "bodies": 1,
-   "overhang_mm2": 4848.1
+   "volume_mm3": 115341.8,
+   "bodies": 2,
+   "overhang_mm2": 4490.7
   },
   "_exterior": {
-   "overhang_mm2": 1470.33,
+   "overhang_mm2": 1448.94,
    "overhang_by_z": {
     "2": 13.32,
     "3": 1.44,
@@ -67,49 +67,49 @@
     "12": 4.74,
     "13": 6.22,
     "14": 0.85,
-    "15": 3.79,
-    "16": 81.26,
+    "15": 3.62,
+    "16": 82.79,
     "17": 19.72,
     "18": 241.52,
     "19": 20.5,
     "20": 5.85,
     "22": 8.35,
     "23": 0.36,
-    "24": 21.96,
+    "24": 19.66,
     "25": 24.81,
     "26": 244.58,
     "27": 20.5,
     "29": 5.85,
     "30": 8.35,
     "32": 0.36,
-    "33": 21.96,
-    "34": 27.88,
-    "35": 247.77,
+    "33": 19.5,
+    "34": 30.43,
+    "35": 245.22,
     "36": 20.5,
-    "38": 25.68,
-    "39": 8.35,
+    "38": 5.85,
+    "39": 6.32,
     "41": 0.36,
-    "42": 22.16,
-    "43": 34.16,
-    "44": 8.15,
+    "42": 21.05,
+    "43": 27.05,
+    "44": 20.26,
     "47": 0.34,
     "48": 6.61,
     "49": 0.71
    },
-   "bodies": 2
+   "bodies": 1
   }
  },
  "overlaps_mm3": {
-  "roofmix&white": 0.004,
+  "roofmix&white": 0.0,
   "roofmix&dark": 0.0,
-  "roofmix&brick": 0.0,
-  "roofmix&tanmix": 0.002,
-  "white&dark": 7.058,
-  "white&brick": 0.0,
+  "roofmix&plinthmix": 0.0,
+  "roofmix&tanmix": -0.0,
+  "white&dark": 8.442,
+  "white&plinthmix": 0.0,
   "white&tanmix": 0.001,
-  "dark&brick": 0.0,
+  "dark&plinthmix": 0.0,
   "dark&tanmix": 0.0,
-  "brick&tanmix": 36.483
+  "plinthmix&tanmix": 36.669
  },
  "base_cap": null
 }
