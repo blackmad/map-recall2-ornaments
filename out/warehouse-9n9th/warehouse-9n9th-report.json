@@ -9,7 +9,7 @@
  "size_mm": [
   85.0,
   67.9,
-  46.7
+  46.5
  ],
  "scale": "1:761",
  "extruders": {
@@ -21,53 +21,53 @@
  "parts": {
   "roofmix": {
    "watertight": true,
-   "volume_mm3": 57.4,
+   "volume_mm3": 80.0,
    "bodies": 1,
-   "overhang_mm2": 15.2
+   "overhang_mm2": 18.9
   },
   "dark": {
    "watertight": true,
-   "volume_mm3": 2252.6,
-   "bodies": 253,
-   "overhang_mm2": 874.3
+   "volume_mm3": 2271.5,
+   "bodies": 259,
+   "overhang_mm2": 881.8
   },
   "brick": {
    "watertight": true,
-   "volume_mm3": 3701.6,
+   "volume_mm3": 4019.3,
    "bodies": 62,
-   "overhang_mm2": 329.5
+   "overhang_mm2": 315.8
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 155295.8,
+   "volume_mm3": 154950.0,
    "bodies": 1,
-   "overhang_mm2": 1289.1
+   "overhang_mm2": 1292.0
   },
   "_exterior": {
-   "overhang_mm2": 345.0,
+   "overhang_mm2": 343.97,
    "overhang_by_z": {
     "2": 3.78,
     "4": 4.46,
-    "5": 43.3,
+    "5": 43.38,
     "9": 9.53,
     "10": 30.54,
     "12": 0.02,
-    "14": 9.66,
+    "13": 1.57,
+    "14": 7.11,
     "15": 30.54,
-    "16": 0.42,
     "19": 9.7,
     "20": 30.54,
     "21": 1.44,
     "24": 40.15,
     "25": 0.08,
-    "28": 9.7,
+    "28": 7.68,
     "29": 30.54,
-    "33": 9.7,
+    "33": 9.2,
     "34": 33.02,
-    "38": 9.7,
+    "38": 8.71,
     "39": 30.51,
-    "44": 5.57,
-    "45": 2.1
+    "43": 2.59,
+    "44": 8.87
    },
    "bodies": 1
   }
@@ -75,7 +75,7 @@
  "overlaps_mm3": {
   "roofmix&dark": 0.0,
   "roofmix&brick": 0.0,
-  "roofmix&white": -0.0,
+  "roofmix&white": 0.003,
   "dark&brick": 0.0,
   "dark&white": 0.0,
   "brick&white": 0.009

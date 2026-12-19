@@ -620,7 +620,7 @@
   "size": [
    85.0,
    67.9,
-   46.7
+   46.5
   ],
   "scale": "1:761",
   "colours": {
@@ -629,6 +629,6 @@
    "white": "EEEAE0",
    "roofmix": "747676"
   },
-  "overhang": 345
+  "overhang": 344
  }
 }

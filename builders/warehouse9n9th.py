@@ -200,7 +200,8 @@ for z0, z1 in wfloors(): window(south, uc - 1.5, uc + 1.5, z0, z1)
 window(south, uc - 1.5, uc + 1.5, PL + 0.2, 3.9)
 # east side (aerial from the east, over the parking garage): brick with punched windows on every floor, 3 columns on
 # the southern face (over cream render up to floor 3), 3 on the long northern one; the narrow brick stair tower at the north-east end
-brick_face(edge((21.2, -27.1), (24.7, -6.8)), 3, ground=False, z0b=12.0)   # cream render on the lower floors (v_s3)
+brick_face(edge((21.2, -27.1), (24.7, -6.8)), 3, ground=False)   # brick with windows down to floor 1 (aerial 882bf4f7; the
+# pale patch in Street View v_s3 is sunlit brick behind the garage ramp, not render: user 2026-12-19 asked)
 brick_face(edge((24.7, -6.8), (30.5, -7.8)), 1)
 brick_face(edge((30.5, -7.8), (35.9, 23.5)), 3)
 brick_face(edge((35.9, 23.5), (29.4, 24.6)), 2)
@@ -216,10 +217,28 @@ m.add('white', orn.union([orn.union([body] + roofadds) - orn.union(cuts)] + fram
 m.add('brick', orn.union(brick + squares) - orn.union(cuts + [lobby_void]))
 m.add('dark', orn.union(dark + [canopy]) - orn.union(frames))
 ARCH_OD, ARCH_TUBE = 12.0, 2.2
-HXY = np.array(orn.to_trimesh(Manifold.extrude(orn.cs_of(WEST), 1)).center_mass[:2])   # on the cream roof
-m.layer_ranges = [(round(ZTOP * S - 0.4, 1), 200, {'layer_height': '0.1'})]     # the grey loop only
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=HXY, ring_arch=True,
-                            ring_od_mm=ARCH_OD, ring_tube_mm=ARCH_TUBE)
+# balance (user 2026-12-19): the loop goes over the printed ornament's centre of mass. With 2 walls, 4/3 shells and 5%
+# infill the mass is mostly the shells, and every colour part has its own walls (print_com).
+# That point falls over the light-well, so the loop is a wider half-ring centred on it in the xz plane (the wire runs
+# north-south) that spans the well: its west foot sinks into the cream roof, its east foot stands on the warehouse roof.
+def print_com(solids):
+    """each colour part prints with its own 2 walls: shell = min(volume, area x 0.84 mm), the rest at 5% infill"""
+    tot, acc = 0.0, np.zeros(3)
+    for sol in solids:
+        if sol.is_empty(): continue
+        t = orn.to_trimesh(sol); sh = min(t.volume, t.area * 0.84 * MM); inf = max(t.volume - sh, 0) * 0.05
+        c_sh = t.center_mass if sh >= t.volume else t.centroid
+        acc += c_sh * sh + t.center_mass * inf; tot += sh + inf
+    return acc / tot
+COM = print_com(m.resolve().values())
+r_t = ARCH_TUBE / 2 * MM
+R_c = max(COM[0] - WELL[0] + r_t + 0.15, WELL[1] + r_t + 0.15 - COM[0], 6.0 * MM - r_t)   # both feet clear of the well
+loop = orn.torus(R_c, r_t).rotate([90, 0, 0]).translate([COM[0], COM[1], ZB])
+loop = loop - orn.box(-99, 99, -99, 99, -99, ZB - 0.02)
+m.add('roofmix', loop)
+print(f'centre of mass (m) {np.round(COM, 2)}; loop centred on it, outer diameter {2 * (R_c + r_t) * S:.1f} mm')
+m.layer_ranges = [(round(ZB * S - 0.4, 1), 200, {'layer_height': '0.1'})]     # the grey loop only
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring=False)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write(
     f'{NAME}: Snapmaker Orca filament slots\n\n  1  brick #8C4A3A\n  2  yellow #F2B705 (unused here)\n  3  dark  #23292F\n'
