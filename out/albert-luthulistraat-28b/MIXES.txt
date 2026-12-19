@@ -1,9 +1,12 @@
 albert-luthulistraat-28b: Snapmaker Orca filament slots
 
-  1  brick #8C4A3A
-  2  grey  #8A8C8E (roof, ledge, stair column, loop)
-  3  dark  #23292F (roof-terrace railing)
-  4  white #EEEAE0
+  1  brick     #8C4A3A
+  2  yellow    #F2B705
+  3  dark      #23292F
+  4  white     #EEEAE0
+  5  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
+  6  tanmix    #F0CD95   MIXED: filament 2 (yellow) + filament 4 (white), 60% white
 
-Open the 3mf in Snapmaker Orca: complete U1 project, 0.2 mm layers throughout (no mixed filaments), 2 walls,
-5% lightning infill. Load brown/brick, grey, black, white into toolheads 1-4.
+Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof
+mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (cornice ledge; roof edge, roof, loop),
+2 walls, 5% lightning infill; also 0.1 mm over the tan stair column. Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.

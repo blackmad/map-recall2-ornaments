@@ -1,0 +1,19 @@
+brick-yellow-black-white: borssenburgplein-127, warehouse-9n9th, albert-luthulistraat-28b
+
+Snapmaker Orca filament slots:
+  1  brick    #8C4A3A
+  2  yellow   #F2B705
+  3  dark     #23292F
+  4  white    #EEEAE0
+  5  roofmix  #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
+  6  tanmix   #F0CD95   MIXED: filament 2 (yellow) + filament 4 (white), 60% white
+
+Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours and both mixes, 2 walls,
+5% lightning infill, 0.2 mm layers except 0.1 mm (on every object, the prime tower needs shared layers) over
+  0.2-200 mm
+Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.
+
+Placement (bed centre of each footprint, mm):
+  borssenburgplein-127         49.5   60.7   75 x 97
+  warehouse-9n9th             143.5   46.0   85 x 68
+  albert-luthulistraat-28b     48.9  151.7   74 x 57

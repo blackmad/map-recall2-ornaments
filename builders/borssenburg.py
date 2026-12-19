@@ -21,9 +21,8 @@ Rework 2026-12-18 after a blind review: model extended south to three street-sid
 drum pair); per unit (aerial photo + panoramas) a floor-to-roof glazed bay folded in a W, two pale-brick drums
 meeting at a slot, and a dark two-storey door bay with a concrete canopy in front of the slot. Reviewed blind against
 the panoramas on Fable until it passed.
-Palette: the shared spool set brick (unused here), grey, black, white (tools/plate.py). No buff spool (user 2026-12-19),
-so the pale brick prints grey; the roofs and loop are ROOF (black by default) so they still read against the walls.
-Plain spools only: 0.2 mm throughout.
+Palette: the shared set brick (unused here), Sunburst yellow, black, white; the pale yellow brick is tanmix (yellow +
+white 60%, no buff spool in the inventory, user 2026-12-19), roof and loop roofmix. Mixed walls: 0.1 mm throughout.
 """
 import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -35,8 +34,10 @@ from glbbuild import Frame
 
 NAME, LETTERS, LIT = orn.variant_name('borssenburgplein-127')
 assert not LIT, 'solid version only'
-PALETTE = [('brick', '8C4A3A'), ('grey', '8A8C8E'), ('dark', '23292F'), ('white', 'EEEAE0')]
-ROOF = os.environ.get('ORN_ROOF', 'dark')       # colour of the flat roofs and the loop
+# shared spool set (tools/plate.py, user 2026-12-19): brick, Sunburst yellow, black, white; grey = white + black,
+# tan = yellow + white (no buff spool in the inventory)
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'F0CD95')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': ('yellow', 'white', 60)}
 BAG = json.load(open(os.path.join(ROOT, 'ref', '0363100012135055', 'bag.json')))['geometrie']['coordinates'][0]
 V = {i: np.array([x - 122270, y - 484560]) for i, (x, y) in enumerate(BAG)}   # BAG vertex numbers, local metres
 QCUT = np.array([21.527, 36.881])      # on the courtyard wall 9-10, square to the arm from vertex 57
@@ -50,8 +51,7 @@ FW = max(0.09, 0.5 * MM)
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.3f} m')
 
 m = orn.Model(NAME, PALETTE)
-m.alias('roof', ROOF)
-m.set_priority(['grey', 'brick', 'dark', 'white', 'roof']); m.fixed_slots = True
+m.set_priority(['tanmix', 'brick', 'yellow', 'dark', 'white', 'roofmix']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
 blk = SP(FP)
@@ -134,7 +134,7 @@ nN = np.array([NF.fr.n[0], NF.fr.n[1]]); P = V[17] + 10.3 * NF.t
 west = SP([P + 10 * nN, P - 40 * nN, P - 40 * nN - 40 * NF.t, P + 10 * nN - 40 * NF.t])
 dark = orn.union([ext(blk, 2.6), ext(blk.intersection(west), 5.4)] + [ext(g, 5.4) for g in extra_dark]) ^ full
 skin = 0.9 * MM
-for g, z in regions_all: inl.append(('roof', ext(g, skin).translate([0, 0, z - skin])))
+for g, z in regions_all: inl.append(('roofmix', ext(g, skin).translate([0, 0, z - skin])))
 
 # ------------------------------------------------------------------ north front (Borssenburgplein)
 ROWS = [(0.8, 2.45), (3.4, 5.4), (6.3, 8.3), (9.2, 11.3), (12.1, 14.2)]
@@ -211,23 +211,29 @@ for d in posts:
 # street side's dark plinth. Skins 0.8 mm deep on both courtyard faces; windows cut through them.
 skins = []
 for f in (CW, CY):
-    skins.append(('grey', f.box(0.0, f.L, 0.0, 5.6, -TIN, 0.02)))          # yellow brick, two storeys
+    skins.append(('tanmix', f.box(0.0, f.L, 0.0, 5.6, -TIN, 0.02)))          # yellow brick, two storeys
     skins.append(('white', f.box(0.0, f.L, 5.6, ZM - 0.01, -TIN, 0.02)))
 cut = orn.union(cuts)
 skin_all = orn.union([v for _, v in skins]) ^ full
 m.add('dark', dark - cut - skin_all)
-m.add('grey', (full - dark) - cut - skin_all)
+m.add('tanmix', (full - dark) - cut - skin_all)
 for col, v in skins: m.add(col, (v ^ full) - cut)
 # nothing may stand above the roof it belongs to (window rows, slots): clip to the massing grown 0.4 m sideways
 env = orn.union([ext(g.buffer(0.4, join_style=2), z) for g, z in regions_all])
 for col, s_ in inl: m.add(col, s_ ^ env)
 for p in proud: m.add('white', p ^ env)
 for g_ in gall: m.add('white', g_)
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key=ROOF, ring_xy=(13.0, 50.0), ring_arch=True,
+z_mm = lambda z: round(z * S, 1)
+m.layer_ranges = [(0.2, 200, {'layer_height': '0.1'})]   # the pale brick is the tan mix, so 0.1 mm all the way up
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=(13.0, 50.0), ring_arch=True,
                             ring_od_mm=12.0, ring_tube_mm=2.2)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
-open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write(
-    f'{NAME}: Snapmaker Orca filament slots\n\n  1  brick #8C4A3A (unused)\n  2  grey  #8A8C8E (pale brick walls)\n'
-    f'  3  dark  #23292F (dark brick, glass{", roofs, loop" if ROOF == "dark" else ""})\n  4  white #EEEAE0{" (frames, roofs, loop)" if ROOF == "white" else ""}\n\n'
-    'Open the 3mf in Snapmaker Orca: complete U1 project, 0.2 mm layers throughout (no mixed filaments), 2 walls,\n'
-    '5% lightning infill. Load brown/brick, grey, black, white into toolheads 1-4.\n')
+keys = [k for k, _ in PALETTE]
+lines = [f'{NAME}: Snapmaker Orca filament slots', '']
+for i, (k, h) in enumerate(PALETTE, 1):
+    mx = MIXES.get(k)
+    lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
+lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
+          'and tan mixes, 0.1 mm layers (the tan walls are a mix), 2 walls, 5% lightning infill.',
+          'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4 (brick is unused here).']
+open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')
