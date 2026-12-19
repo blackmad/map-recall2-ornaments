@@ -47,7 +47,8 @@ S = SIZE_MM / 64.7                 # mm per metre
 MM = 1 / S                         # metres per mm
 INLAY, RECESS = 0.8 * MM, 0.3 * MM
 IREC = 0.5 * MM                      # bricked-over bays: infill panel recessed 0.5 mm so the pier-and-spandrel grid carries on
-PIL_P = 0.3 * MM                   # cream pilasters stand 0.3 mm proud of the spandrels (the grid that gives the block its look)
+SKIN = 0.3 * MM                    # the cream grid (spandrels) stands 0.3 mm proud of the openings' plane...
+PIL_P = 0.6 * MM                   # ...and the piers 0.6 mm, so glazed and bricked-over bays read as a framed grid
 PROUD = 0.01                       # brick skins stand 0.013 mm proud so the white face under them subtracts cleanly
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.2f} m')
 
@@ -55,11 +56,11 @@ def floors():                      # (z0, z1) of the window on every floor above
     out = []
     for i in range(7):
         z = GF + i * FL
-        out.append((z + 0.9, z + 3.1) if i < 3 else (z + 1.0, z + 2.8))
+        out.append((z + 0.55, z + 3.3) if i < 3 else (z + 1.0, z + 2.8))   # lower three rows ~1.5x taller (v_w3)
     return out
 
 def wfloors():                     # the old warehouse's punched windows, floors 1-7 under its roof at ZB
-    return [(GF + i * WFL + 0.7, GF + i * WFL + 2.6) for i in range(7)]
+    return [(GF + i * WFL + 0.6, GF + i * WFL + 2.7) for i in range(7)]
 
 def prism(a, b, u0, u1, z0, z1, d0, d1):
     """Slab on edge a->b: u along the edge (m), d along the outward normal (m, + is outside)."""
@@ -79,7 +80,7 @@ body = Manifold.extrude(orn.cs_of(FOOT), ZB) + Manifold.extrude(orn.cs_of(WEST),
 WELL = (-0.2, 5.0, -8.6, 9.4, 22.8)
 body = body - orn.box(WELL[0], WELL[1], WELL[2], WELL[3], WELL[4], 99)
 # full-storey stair/lift penthouse flush with the north face at the cream block's NE corner (tallest thing on the roof)
-PENT = Manifold.extrude(orn.cs_of(list(Polygon(WEST).intersection(Polygon([(1.5, 13.0), (9.2, 13.0), (9.2, 30), (1.5, 30)])).exterior.coords)[:-1]), 3.4).translate([0, 0, ZTOP - 0.1])
+PENT = Manifold.extrude(orn.cs_of(list(Polygon(WEST).intersection(Polygon([(-4.5, 13.0), (5.8, 13.0), (5.8, 30), (-4.5, 30)])).exterior.coords)[:-1]), 3.4).translate([0, 0, ZTOP - 0.1])
 roofadds = [PENT,
             orn.box(24.0, 29.0, -6.5, -1.5, ZB - 0.1, ZB + 2.4),            # bulkheads by the warehouse's rear jog
             orn.box(19.5, 23.5, -8.0, -4.0, ZB - 0.1, ZB + 1.8)]
@@ -89,7 +90,7 @@ for k in range(6):
     tri = orn.cs_of([(y0, 0), (y0 + 3.3, 0), (y0 + 3.3, 1.8)])
     roofadds.append(Manifold.extrude(tri, 6.0).rotate([90, 0, 90]).translate([11.0, 0, ZB - 0.1]))
 
-cuts, dark, brick, squares, frames = [], [], [], [], []
+cuts, dark, brick, squares, frames, skins = [], [], [], [], [], []
 MB = 0.5 * MM                      # mullion / transom bar: 0.5 mm
 def window(e, u0, u1, z0, z1, mull=True):
     """glass set RECESS deep; wide factory windows get white mullions about every 1.6 m and a transom (aerials:
@@ -99,7 +100,7 @@ def window(e, u0, u1, z0, z1, mull=True):
     dark.append(prism(a, b, u0, u1, z0, z1, -RECESS - INLAY, -RECESS))
     if not mull: return
     w, h = u1 - u0, z1 - z0
-    n = int(round(w / 2.6)) - 1      # one continuous ribbon per bay with a couple of hairline mullions
+    n = int(round(w / 1.25)) - 1     # one continuous ribbon per bay, divided into narrow lights by 0.5 mm mullions
     for k in range(1, n + 1):
         uc = u0 + w * k / (n + 1)
         frames.append(prism(a, b, uc - MB / 2, uc + MB / 2, z0, z1, -RECESS - INLAY, -RECESS + 0.1 * MM))
@@ -108,7 +109,7 @@ def infill(e, u0, u1, z0, z1):
     """a bricked-over window bay: the opening stays recessed but is filled with cream panel"""
     cuts.append(prism(e[0], e[1], u0, u1, z0, z1, -IREC, 1.0))
 
-def cream_face(e, bays, ground=True, blank=(), widths=None):
+def cream_face(e, bays, ground=True, blank=(), widths=None, plinth=True):
     """bays across the edge, pilasters 1.1 m standing PIL_P proud, red squares on the pilasters at every floor;
     `blank` bays (j, floor) are bricked over: recessed cream infill, floor 0 = ground"""
     a, b = e; L = float(np.linalg.norm(np.subtract(b, a)))
@@ -119,6 +120,7 @@ def cream_face(e, bays, ground=True, blank=(), widths=None):
         for i, (z0, z1) in enumerate(floors()):
             (infill if (j, i) in blank else window)(e, u0, u1, z0, z1)
         if ground: (infill if (j, 'g') in blank else window)(e, u0 + 0.3, u1 - 0.3, PL + 0.2, 3.9)
+    skins.append(prism(a, b, 0, L, PL, ZTOP - 0.3, -0.05, SKIN))
     for j in range(bays + 1):
         uc = pil / 2 + edges_u[j]
         frames.append(prism(a, b, max(uc - pil / 2, 0), min(uc + pil / 2, L), PL, ZTOP - 0.3, -0.05, PIL_P))
@@ -126,13 +128,14 @@ def cream_face(e, bays, ground=True, blank=(), widths=None):
         for z0, z1 in floors():
             q = 0.6
             squares.append(prism(a, b, uc - q / 2, uc + q / 2, z1 + 0.1, z1 + 0.1 + q, -INLAY, PIL_P + PROUD))
-    brick.append(prism(a, b, 0, L, 0, PL, -INLAY, PROUD))           # brick plinth
+    if plinth: brick.append(prism(a, b, 0, L, 0, PL, -INLAY, PROUD))           # brick plinth
+    else: skins.append(prism(a, b, 0, L, 0, PL + 0.01, -0.05, SKIN))         # cream to the ground
 
 def punched(e, u0, u1, z0, z1):
     """warehouse window: white stone sill and lintel, a little wider than the opening (aerials 2026-12-19)"""
     window(e, u0, u1, z0, z1, mull=False)
-    for lo, hi in ((z0 - 0.4, z0), (z1, z1 + 0.45)):
-        frames.append(prism(e[0], e[1], u0 - 0.2, u1 + 0.2, lo, hi, -INLAY, 0.15 * MM))
+    for lo, hi in ((z0 - 0.38, z0), (z1, z1 + 0.4)):
+        frames.append(prism(e[0], e[1], u0 - 0.2, u1 + 0.2, lo, hi, -INLAY, PROUD))     # flush bands, no ledges
 
 def brick_skin(e, u0, u1, z0, z1=None, bands=BANDS):
     """warehouse brick from z0 to the roof, broken by the white string courses"""
@@ -140,11 +143,12 @@ def brick_skin(e, u0, u1, z0, z1=None, bands=BANDS):
     cuts_z = [z0] + [z for bd in bands for z in bd if z0 < bd[0] < z1] + [z1]
     for lo, hi in zip(cuts_z[::2], cuts_z[1::2]): brick.append(prism(a, b, u0, u1, lo, hi, -INLAY, PROUD))
 
-def brick_face(e, cols, u0=0.0, u1=None, ground=True, z0b=0.0, bands=BANDS, ww=1.5):
+def brick_face(e, cols, u0=0.0, u1=None, ground=True, z0b=0.0, bands=BANDS, ww=1.7):
     """old warehouse side/back (aerial from the east): brick to the ground, punched windows in even columns on
     every floor, two white string courses"""
     a, b = e; L = float(np.linalg.norm(np.subtract(b, a))); u1 = L if u1 is None else u1
     brick_skin(e, u0, u1, z0b, bands=bands)
+    frames.append(prism(e[0], e[1], u0, u1, ZB - 0.6, ZB, -INLAY, 0.4 * MM))     # cornice lip, 0.4 mm proud
     step = (u1 - u0) / max(cols, 1)
     for j in range(cols):
         uc = u0 + (j + 0.5) * step
@@ -160,8 +164,8 @@ def edge(p, q):
     raise KeyError((p, q))
 
 # west front: southern half (first bay from the step blank up to floor 5), the step, northern half
-cream_face(edge((-28.8, -18.8), (-25.0, 4.2)), 3, blank={(0, i) for i in range(5)} | {(0, 'g')})
-cream_face(edge((-22.6, 3.8), (-19.3, 24.0)), 3, widths=[1.0, 1.0, 0.55])   # wide, wide, narrow by the step (v_w3)
+cream_face(edge((-28.8, -18.8), (-25.0, 4.2)), 3, blank={(0, i) for i in range(5)} | {(0, 'g')}, plinth=False)   # west front cream to the ground (v_w3, v_entrance)
+cream_face(edge((-22.6, 3.8), (-19.3, 24.0)), 3, widths=[1.0, 1.0, 0.55], plinth=False)   # wide, wide, narrow by the step (v_w3)
 # main entrance (Street View 2026-09 from the 9th St car park): a recessed glazed lobby under the middle bay of the
 # northern half of the west front, double glass doors in the middle, a flat canopy over it. The door frame stands
 # proud in white round one wide dark opening, under a dark fascia canopy, so it reads as the front door at ornament
@@ -191,6 +195,7 @@ for j in range(nb):        # east -> west; the three eastern bays are bricked ov
     u0 = u_w + pil + j * (bw + pil); f = window if j >= nb - 2 else infill
     f(north, u0 + 0.3, u0 + bw - 0.3, 1.0, 3.7)
     for z0, z1 in floors(): f(north, u0, u0 + bw, z0, z1)
+skins.append(prism(north[0], north[1], u_w, Ln, 4.6, ZTOP - 0.3, -0.05, SKIN))
 for j in range(nb + 1):
     uc = u_w + pil / 2 + j * (bw + pil)
     frames.append(prism(north[0], north[1], uc - pil / 2, uc + pil / 2, PL, ZTOP - 0.3, -0.05, PIL_P))
@@ -199,7 +204,7 @@ for j in range(nb + 1):
 # warehouse north face (aerial north): cream ground floor, white lintel bands across the top two floors, cornice
 brick_face(north, 4, 0, u_w, ground=False, z0b=4.5, bands=((GF + 5 * WFL + 2.6, GF + 5 * WFL + 3.1), (GF + 6 * WFL + 2.6, GF + 6 * WFL + 2.9)))
 for j in range(4):
-    uc = (j + 0.5) * u_w / 4; window(north, uc - 1.1, uc + 1.1, 1.0, 3.6, mull=False)   # ground-floor openings in cream
+    uc = (j + 0.5) * u_w / 4; window(north, uc - 1.5, uc + 1.5, 1.0, 3.7, mull=False)   # ground-floor openings in cream
 # south side on Filbert St: cream west block, brick warehouse east of the old party wall at x = 2.7
 south = edge((-28.8, -18.8), (21.2, -27.1))
 a, b = south; Ls = float(np.linalg.norm(np.subtract(b, a)))
@@ -213,6 +218,7 @@ for j in range(5):
     for z0, z1 in floors():
         uc = u0 + bw + pil / 2
         if j < 4: squares.append(prism(a, b, uc - 0.3, uc + 0.3, z1 + 0.1, z1 + 0.7, -INLAY, PIL_P + PROUD))
+skins.append(prism(a, b, 0, u_party, PL, ZTOP - 0.3, -0.05, SKIN))
 for j in range(6):           # pilasters
     uc = pil / 2 + j * (bw + pil)
     frames.append(prism(a, b, max(uc - pil / 2, 0), uc + pil / 2, PL, ZTOP - 0.3, -0.05, PIL_P))
@@ -247,7 +253,7 @@ m = orn.Model(NAME, PALETTE)
 m.set_priority(['white', 'brick', 'dark', 'roofmix', 'yellow', 'tanmix']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
-m.add('white', orn.union([orn.union([body] + roofadds) - orn.union(cuts)] + frames))
+m.add('white', orn.union([orn.union([body] + roofadds + skins) - orn.union(cuts)] + frames))
 m.add('brick', orn.union(brick + squares) - orn.union(cuts + [lobby_void] + frames))
 m.add('dark', orn.union(dark + [canopy]) - orn.union(frames))
 ARCH_OD, ARCH_TUBE = 12.0, 2.2
