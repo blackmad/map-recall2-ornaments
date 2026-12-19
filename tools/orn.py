@@ -144,12 +144,19 @@ class Model:
         self.name = name; self.palette = palette
         self.parts = {k: [] for k, _ in palette}
         self.priority = [k for k, _ in palette]   # later wins; override with set_priority
+        self.aliases = {}
+
+    def alias(self, key, spool):
+        """A role with its own place in the priority that prints with another palette key's spool (e.g. roofs in the
+        same black as the dark brick, but above the white frames that the dark brick must not cover)."""
+        self.parts[key] = []; self.aliases[key] = spool
 
     def add(self, key, m):
         if m is not None and not m.is_empty(): self.parts[key].append(m)
 
     def set_priority(self, low_to_high):
-        self.priority = list(low_to_high)
+        # a key listed twice (two roles sharing one spool) keeps its highest place
+        self.priority = [k for i, k in enumerate(low_to_high) if k not in low_to_high[i + 1:]]
 
     def resolve(self):
         solids = {k: union(v) for k, v in self.parts.items()}
@@ -157,6 +164,8 @@ class Model:
         for k in reversed(self.priority):
             s = solids[k] - taken if not taken.is_empty() else solids[k]
             out[k] = s; taken = union([taken, solids[k]])
+        for k, spool in self.aliases.items():
+            out[spool] = union([out[spool], out.pop(k)])
         return out
 
 # ---------------------------------------------------------------- ring
@@ -237,59 +246,77 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
     layer_height, sparse_infill_density.
     layer_ranges: [(z0_mm, z1_mm, {key: value})] height-range modifiers (Metadata/layer_config_ranges.xml), e.g. finer
     layers only where mixed filaments show."""
+    return write_plate(path, [dict(name=name, parts=parts, layer_ranges=layer_ranges)], palette, fixed_slots, mixes, settings)
+
+
+def write_plate(path, objects, palette, fixed_slots=False, mixes=None, settings=None):
+    """Several ornaments on one plate sharing one spool set (tools/plate.py); see write_3mf for the other arguments.
+    objects: [dict(name, parts {key: trimesh mm}, layer_ranges=None, xy=None)]; xy = bed position of the object's
+    bounding-box centre (default: the bed centre). Returns the palette keys used."""
     mixes = mixes or {}
-    keys = [k for k, _ in palette if k in parts and len(parts[k].faces)]
     hexes = dict(palette)
-    objs = []; comp_ids = []
+    pal_keys = [k for k, _ in palette]
+    used = [k for k in pal_keys if any(k in o['parts'] and len(o['parts'][k].faces) for o in objects)]
+    xml_objs, items, cfg_objs, insts, ranges_xml = [], [], [], [], []
     oid = 1
-    xml_objs = []
-    for k in keys:
-        m = parts[k]
-        v = '\n'.join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in m.vertices)
-        t = '\n'.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
-        xml_objs.append(f'<object id="{oid}" name="{k}" type="model"><mesh><vertices>\n{v}\n</vertices><triangles>\n{t}\n</triangles></mesh></object>')
-        comp_ids.append((oid, k)); oid += 1
-    parent = oid
-    comps = ''.join(f'<component objectid="{i}"/>' for i, _ in comp_ids)
-    xml_objs.append(f'<object id="{parent}" name="{name}" type="model"><components>{comps}</components></object>')
-    # place on a 256x256 bed centre
-    allv = np.vstack([parts[k].vertices for k in keys])
-    mn, mx = allv.min(0), allv.max(0)
-    tx, ty, tz = 128 - (mn[0] + mx[0]) / 2, 128 - (mn[1] + mx[1]) / 2, -mn[2]
+    for n, o in enumerate(objects, 1):
+        parts = o['parts']
+        keys = [k for k in pal_keys if k in parts and len(parts[k].faces)]
+        comp_ids = []
+        for k in keys:
+            m = parts[k]
+            v = '\n'.join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in m.vertices)
+            t = '\n'.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
+            xml_objs.append(f'<object id="{oid}" name="{k}" type="model"><mesh><vertices>\n{v}\n</vertices><triangles>\n{t}\n</triangles></mesh></object>')
+            comp_ids.append((oid, k)); oid += 1
+        parent = oid; oid += 1
+        comps = ''.join(f'<component objectid="{i}"/>' for i, _ in comp_ids)
+        xml_objs.append(f'<object id="{parent}" name="{o["name"]}" type="model"><components>{comps}</components></object>')
+        allv = np.vstack([parts[k].vertices for k in keys])
+        mn, mx = allv.min(0), allv.max(0)
+        cx, cy = o.get('xy') or (128, 128)
+        tx, ty, tz = cx - (mn[0] + mx[0]) / 2, cy - (mn[1] + mx[1]) / 2, -mn[2]
+        items.append(f'<item objectid="{parent}" transform="1 0 0 0 1 0 0 0 1 {tx:.4f} {ty:.4f} {tz:.4f}" printable="1"/>')
+        slot = {k: (pal_keys.index(k) if fixed_slots else used.index(k)) + 1 for k in keys}
+        parts_cfg = ''.join(
+            f'<part id="{i}" subtype="normal_part"><metadata key="name" value="{k} ({hexes[k]})"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="{slot[k]}"/></part>'
+            for i, k in comp_ids)
+        obj_cfg = ''.join(f'\n    <metadata key="{k}" value="{v}"/>' for k, v in (settings or {}).items())
+        cfg_objs.append(f'  <object id="{parent}">\n    <metadata key="name" value="{o["name"]}"/>\n'
+                        f'    <metadata key="extruder" value="1"/>{obj_cfg}\n    {parts_cfg}\n  </object>')
+        insts.append(f'<model_instance><metadata key="object_id" value="{parent}"/><metadata key="instance_id" value="0"/>'
+                     f'<metadata key="identify_id" value="{parent}"/></model_instance>')
+        if o.get('layer_ranges'):   # object ids here count the build's objects from 1
+            rs = ''.join(f'  <range min_z="{a:g}" max_z="{b:g}">\n   <option opt_key="extruder">0</option>\n'
+                         + ''.join(f'   <option opt_key="{k}">{v}</option>\n' for k, v in opts.items()) + '  </range>\n'
+                         for a, b, opts in o['layer_ranges'])
+            ranges_xml.append(f' <object id="{n}">\n{rs} </object>\n')
+    title = objects[0]['name'] if len(objects) == 1 else os.path.splitext(os.path.basename(path))[0]
     model = f'''<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
 <metadata name="Application">map-recall2 ornament builder</metadata>
 <metadata name="BambuStudio:3mfVersion">1</metadata>
-<metadata name="Title">{name}</metadata>
+<metadata name="Title">{title}</metadata>
 <metadata name="CreationDate">{datetime.date.today().isoformat()}</metadata>
 <resources>
 {chr(10).join(xml_objs)}
 </resources>
-<build><item objectid="{parent}" transform="1 0 0 0 1 0 0 0 1 {tx:.4f} {ty:.4f} {tz:.4f}" printable="1"/></build>
+<build>{''.join(items)}</build>
 </model>'''
-    slot = {k: ([p for p, _ in palette].index(k) if fixed_slots else keys.index(k)) + 1 for k in keys}
-    parts_cfg = ''.join(
-        f'<part id="{i}" subtype="normal_part"><metadata key="name" value="{k} ({hexes[k]})"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="{slot[k]}"/></part>'
-        for i, k in comp_ids)
-    obj_cfg = ''.join(f'\n    <metadata key="{k}" value="{v}"/>' for k, v in (settings or {}).items())
     cfg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <config>
-  <object id="{parent}">
-    <metadata key="name" value="{name}"/>
-    <metadata key="extruder" value="1"/>{obj_cfg}
-    {parts_cfg}
-  </object>
+{chr(10).join(cfg_objs)}
   <plate><metadata key="plater_id" value="1"/><metadata key="locked" value="false"/>
-    <model_instance><metadata key="object_id" value="{parent}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="{parent}"/></model_instance>
+    {''.join(insts)}
   </plate>
 </config>'''
-    filament_colours = ';'.join('#' + hexes[k].upper() for k in keys)
+    filament_colours = ';'.join('#' + hexes[k].upper() for k in used)
     if mixes:
         assert fixed_slots, 'mixed filaments need fixed_slots'
-        phys = [k for k, _ in palette if k not in mixes]
-        assert [k for k, _ in palette][:len(phys)] == phys, 'physical spools must come before the mixes in the palette'
+        phys = [k for k in pal_keys if k not in mixes]
+        assert pal_keys[:len(phys)] == phys, 'physical spools must come before the mixes in the palette'
     else:
-        phys = [k for k, _ in palette] if fixed_slots else keys
+        phys = pal_keys if fixed_slots else used
     project = orca_project.project_settings(['#' + hexes[k].upper() for k in phys],
                                             mixed_filament_definitions(palette, mixes) if mixes else '', settings)
     ct = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -303,13 +330,10 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
         z.writestr('Metadata/model_settings.config', cfg)
         z.writestr('Metadata/filament_colours.txt', filament_colours + '\n')
         z.writestr('Metadata/project_settings.config', project)
-        if layer_ranges:   # object ids here count the build's objects from 1
-            rs = ''.join(f'  <range min_z="{a:g}" max_z="{b:g}">\n   <option opt_key="extruder">0</option>\n'
-                         + ''.join(f'   <option opt_key="{k}">{v}</option>\n' for k, v in opts.items()) + '  </range>\n'
-                         for a, b, opts in layer_ranges)
+        if ranges_xml:
             z.writestr('Metadata/layer_config_ranges.xml',
-                       f'<?xml version="1.0" encoding="utf-8"?>\n<objects>\n <object id="1">\n{rs} </object>\n</objects>\n')
-    return keys
+                       f'<?xml version="1.0" encoding="utf-8"?>\n<objects>\n{"".join(ranges_xml)}</objects>\n')
+    return used
 
 # ---------------------------------------------------------------- checks
 
