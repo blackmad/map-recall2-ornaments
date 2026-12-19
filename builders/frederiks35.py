@@ -51,19 +51,38 @@ m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_densit
 front, west, back, east = Frame([0, -1, 0]), Frame([-1, 0, 0]), Frame([0, 1, 0]), Frame([1, 0, 0])
 cuts, inl, panels, pcuts = [], [], [], []   # panels: flush inlays (render, pilasters) that the windows cut through
 
-def window(fr, s_w, u0, u1, z0, z1, mullion=True, transom=0.7, sill=True, door=False):
-    poly = [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
+RISE, ARCH_H, ARCH_X = 0.06, 0.33, 0.1   # segmental head rise; brick arch height and splay past the jambs (west-rect, 200 px/m)
+
+def seg(u0, u1, z0, z1):
+    return orn.seg_arch_poly(u0, u1, z0, z1 - RISE, RISE) if z1 - z0 > 0.6 else [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
+
+def brick_arch(fr, s_w, u0, u1, z1):
+    """Segmental brick arch (radial header bricks) over an opening: follows the head, splays out past the jambs,
+    stands 0.5 mm proud so it reads in the brick colour."""
+    w = (u1 - u0) / 2; uc = (u0 + u1) / 2; R = (w * w + RISE * RISE) / (2 * RISE); cz = z1 - R
+    def c(u): return cz + math.sqrt(max(R * R - (u - uc) ** 2, 0))
+    us = np.linspace(u0, u1, 17)
+    zt = z1 + ARCH_H                     # gauged band: curved underside on the head, flat top, splayed ends
+    pts = [(u, c(u)) for u in us] + [(u1 + ARCH_X, zt), (u0 - ARCH_X, zt)]
+    inl.append(("brick", fr.prism(pts, s_w - TIN, s_w + 0.5 * MM)))
+
+def window(fr, s_w, u0, u1, z0, z1, mullion=True, transom=0.61, sill=True, door=False, arch=True, segm=True, full_mullion=False):
+    """Sash window as photographed: segmental head, white frame, one-pane top sash over a two-pane bottom sash
+    (mullion only below the transom), white sill, brick arch over the head."""
+    poly = seg(u0, u1, z0, z1) if segm else [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
     rec = RECESS * (1.5 if door else 1.0)
     cuts.append(fr.prism(poly, s_w - rec, s_w + 3)); pcuts.append(fr.prism(poly, s_w - 3, s_w + 3))
     inl.append(('dark', fr.prism(poly, s_w - rec - TIN, s_w - rec + 0.02 * MM)))
     ring = SP(poly).difference(SP(poly).buffer(-FW, join_style=2))
     inl.append(('white', fr.prism(orn.cs_shapely(ring), s_w - rec - 0.3 * MM, s_w - 0.05 * MM)))
     bars = []
-    if mullion: uc = (u0 + u1) / 2; bars.append(sbox(uc - FW / 2, z0, uc + FW / 2, z1))
-    if transom: zt = z0 + transom * (z1 - z0); bars.append(sbox(u0, zt - FW / 2, u1, zt + FW / 2))
+    zt = z0 + transom * (z1 - z0) if transom else z1
+    if mullion: uc = (u0 + u1) / 2; bars.append(sbox(uc - FW / 2, z0, uc + FW / 2, z1 if full_mullion else zt))
+    if transom: bars.append(sbox(u0, zt - FW / 2, u1, zt + FW / 2))
     for b in bars: inl.append(('white', fr.prism(orn.cs_shapely(b), s_w - rec - 0.3 * MM, s_w - 0.4 * MM)))
     if sill: inl.append(('white', fr.box(u0 - 0.05, u1 + 0.05, z0 - 0.1, z0, s_w - TIN, s_w + 0.25 * MM)))
     if door: inl.append(('white', fr.box(u0 - FW, u1 + FW, -0.05, 0.12, s_w - TIN, s_w + 0.3 * MM)))   # step
+    if arch: brick_arch(fr, s_w, u0, u1, z1)
 
 # ------------------------------------------------------------------ walls
 body = orn.union([orn.box(x0, x1, 0, y1, 0, ZE) for x0, x1, y1 in UNITS])
@@ -112,9 +131,9 @@ for i, (x0, x1, _) in enumerate(UNITS):
     for j, uc in enumerate((xc - 1.0, xc + 1.0)):
         for k, (z0, z1) in enumerate(FLOORS):
             if k == 0 and j == 1 and i in DOORS_S:
-                window(front, 0.0, uc - 0.55, uc + 0.55, 0.0, 2.6, transom=0.78, sill=False, door=True)
+                window(front, 0.0, uc - 0.55, uc + 0.55, 0.0, 2.6, transom=0.78, sill=False, door=True, arch=False)
             elif k == 0:                 # park ground floor: tall windows nearly the storey height
-                window(front, 0.0, uc - 0.52, uc + 0.52, 0.45, 2.7)
+                window(front, 0.0, uc - 0.52, uc + 0.52, 0.45, 2.7, arch=False)
             else:
                 window(front, 0.0, uc - 0.52, uc + 0.52, z0, z1)
 
@@ -124,9 +143,9 @@ def wwin(y0, y1, z0, z1, **k): window(west, 0.0, -y1, -y0, z0, z1, **k)
 for y0, y1 in [(2.3, 3.3), (9.13, 10.16), (11.43, 12.45)]:
     for z0, z1 in FLOORS: wwin(y0, y1, z0, z1)
 for z0, z1 in FLOORS[1:]:                                                 # blind column: white-painted panels
-    panels.append(('white', west.box(-6.75, -5.7, z0, z1, -TIN, 0.03 * MM)))
+    panels.append(('white', west.prism(seg(-6.75, -5.7, z0, z1), -TIN, 0.03 * MM))); brick_arch(west, 0.0, -6.75, -5.7, z1)
     inl.append(('white', west.box(-6.8, -5.65, z0 - 0.1, z0, -TIN, 0.25 * MM)))
-wwin(6.57, 8.0, 0.0, 2.45, transom=0.8, sill=False, door=True)        # double front door of no. 35
+wwin(6.57, 8.0, 0.0, 2.45, transom=0.8, sill=False, door=True, full_mullion=True)        # double front door of no. 35
 
 # ------------------------------------------------------------------ rear (courtyard): pale rendered walls and gables
 for x0, x1, y1 in UNITS[1:]:
@@ -134,8 +153,8 @@ for x0, x1, y1 in UNITS[1:]:
     gab = [(-x1, 0), (-x0, 0), (-x0, ZE), (-xc, ZR), (-x1, ZE)]
     panels.append(('white', back.prism(gab, y1 - TIN, y1 + 0.02 * MM)))
     for uc in (xc - 1.0, xc + 1.0):
-        for z0, z1 in FLOORS: window(back, y1, -(uc + 0.48), -(uc - 0.48), z0, z1)
-    window(back, y1, -(xc + 0.4), -(xc - 0.4), 13.2, 14.6, transom=None)      # gable window
+        for z0, z1 in FLOORS: window(back, y1, -(uc + 0.48), -(uc - 0.48), z0, z1, arch=False)
+    window(back, y1, -(xc + 0.4), -(xc - 0.4), 13.2, 14.6, transom=None, arch=False)      # gable window
 # no. 35's north gable is the party wall with no. 33: plain brick up to the ridge
 x0, x1, y1 = UNITS[0]
 body = body + back.prism([(-x1, ZE - 0.02), (-x0, ZE - 0.02), (-(x0 + x1) / 2, ZR)], y1 - 0.25, y1)
@@ -146,7 +165,7 @@ def dormer(fr, s_face, uc, depth=1.8):
     d = orn.union([fr.box(uc - w2, uc + w2, z0, z1, s_face - depth, s_face),
                    fr.prism([(uc - w2 - 0.08, z1), (uc + w2 + 0.08, z1), (uc, zp)], s_face - depth, s_face + 0.08)])
     inl.append(('white', d - fr.box(uc - 0.55, uc + 0.55, 13.05, 14.7, s_face - RECESS, s_face + 1)))
-    window(fr, s_face, uc - 0.55, uc + 0.55, 13.05, 14.7, mullion=True, transom=None, sill=False)
+    window(fr, s_face, uc - 0.55, uc + 0.55, 13.05, 14.7, mullion=True, transom=None, sill=False, arch=False, segm=False)
     inl.append(('white', fr.box(uc - 0.11, uc + 0.11, 14.98, 15.22, s_face - 0.5, s_face + 0.4)))   # hoist beam
 for x0, x1, _ in UNITS: dormer(front, 0.0, (x0 + x1) / 2)
 dormer(west, 0.0, -6.25)
