@@ -22,7 +22,7 @@ drum pair); per unit (aerial photo + panoramas) a floor-to-roof glazed bay folde
 meeting at a slot, and a dark two-storey door bay with a concrete canopy in front of the slot. Reviewed blind against
 the panoramas on Fable until it passed.
 Palette: the shared set brick (unused here), Sunburst yellow, black, white; the pale yellow brick is tanmix (yellow +
-white 60%, no buff spool in the inventory, user 2026-12-19), roof and loop roofmix. Mixed walls: 0.1 mm throughout.
+black + white 35/35/30, no buff spool in the inventory, user 2026-12-19), roof and loop roofmix. Mixed walls: 0.1 mm throughout.
 """
 import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -35,9 +35,9 @@ from glbbuild import Frame
 NAME, LETTERS, LIT = orn.variant_name('borssenburgplein-127')
 assert not LIT, 'solid version only'
 # shared spool set (tools/plate.py, user 2026-12-19): brick, Sunburst yellow, black, white; grey = white + black,
-# tan = yellow + white (no buff spool in the inventory)
-PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'F0CD95')]
-MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': ('yellow', 'white', 60)}
+# tan = yellow + black + white 35/35/30 layer cycle (no buff spool; the closest mix, CIEDE2000 2.4 from C2AE84)
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'C7AD85')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30))}
 BAG = json.load(open(os.path.join(ROOT, 'ref', '0363100012135055', 'bag.json')))['geometrie']['coordinates'][0]
 V = {i: np.array([x - 122270, y - 484560]) for i, (x, y) in enumerate(BAG)}   # BAG vertex numbers, local metres
 QCUT = np.array([21.527, 36.881])      # on the courtyard wall 9-10, square to the arm from vertex 57
@@ -231,8 +231,7 @@ print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']
 keys = [k for k, _ in PALETTE]
 lines = [f'{NAME}: Snapmaker Orca filament slots', '']
 for i, (k, h) in enumerate(PALETTE, 1):
-    mx = MIXES.get(k)
-    lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
+    lines.append(f'  {i}  {k:9s} #{h}' + orn.mix_desc(PALETTE, MIXES, k))
 lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
           'and tan mixes, 0.1 mm layers (the tan walls are a mix), 2 walls, 5% lightning infill.',
           'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4 (brick is unused here).']

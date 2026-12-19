@@ -30,9 +30,9 @@ import orn
 
 NAME = 'warehouse-9n9th'
 # shared spool set (tools/plate.py, user 2026-12-19): brick, Sunburst yellow, black, white; grey = white + black,
-# tan = yellow + white (no buff spool in the inventory)
-PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'F0CD95')]
-MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': ('yellow', 'white', 60)}
+# tan = yellow + black + white 35/35/30 layer cycle (no buff spool; the closest mix, CIEDE2000 2.4 from C2AE84)
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'C7AD85')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30))}
 SIZE_MM = float(os.environ.get('ORN_SIZE_MM', 85))    # longest side of the footprint
 
 # footprint (metres, x east, y north, origin 39.95255 N 75.1541 W), OSM ways 335512393 + 335512394 merged
@@ -224,6 +224,6 @@ print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write(
     f'{NAME}: Snapmaker Orca filament slots\n\n  1  brick #8C4A3A\n  2  yellow #F2B705 (unused here)\n  3  dark  #23292F\n'
     '  4  white #EEEAE0\n  5  roofmix #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark (hanging loop only)\n'
-    '  6  tanmix #F0CD95   MIXED: filament 2 (yellow) + filament 4 (white), 60% white (unused here)\n\n'
+    '  6  tanmix #C7AD85   MIXED (layer cycle): 35% yellow + 35% dark + 30% white (unused here)\n\n'
     'Open the 3mf in Snapmaker Orca: complete U1 project, 0.2 mm layers with 0.1 mm only over the grey loop,\n'
     '2 walls, 5% lightning infill. Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.\n')

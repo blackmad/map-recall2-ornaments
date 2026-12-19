@@ -7,13 +7,14 @@ Reads the per-colour STLs a builder wrote to out/<name>/ (so build those first),
 complete U1 project with the shared spool colours, 0.2 mm layers, 2 walls, 5% lightning infill.
 
 Shared set (user 2026-12-19, from the spool inventory): brick (brown), Sunburst yellow, black, white, plus the grey
-roof mix (white + black) and a tan mix (yellow + white) for the buff that has no spool; tan matters (user), and grey +
-yellow, the closest tan, would need a fifth head. Da Costakade needs green in slot 2 and the Vapur ferry red, so
+roof mix (white + black) and a tan mix (yellow + black + white 35/35/30 layer cycle, CIEDE2000 2.4 from the buff
+C2AE84) for the buff that has no spool; tan matters (user). Da Costakade needs green in slot 2 and the Vapur ferry red, so
 neither fits; Da Costakade uses the same slots 1, 3, 4, so switching to it is one spool.
 
 Layer heights: with a prime tower Snapmaker Orca slices every object on the plate at the same Z ("The prime tower is
 only supported if all objects have the same variable layer height", Print.cpp), so each object gets the union of all
-the objects' 0.1 mm height ranges (read from their own 3mfs).
+the objects' 0.1 mm height ranges (read from their own 3mfs) as one plain layer height: even identical height-range
+modifiers failed that check in Orca (user 2026-12-19).
 """
 import os, sys, glob, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -22,8 +23,8 @@ import numpy as np, trimesh
 import orn
 
 PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'),
-           ('tanmix', 'F0CD95')]
-MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': ('yellow', 'white', 60)}
+           ('tanmix', 'C7AD85')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30))}
 SETTINGS = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                 top_shell_layers='4', bottom_shell_layers='3')
 PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th', 'albert-luthulistraat-28b']}
@@ -32,12 +33,18 @@ TOWER = (0, 190, 75, 270)          # x0, y0, x1, y1 kept free for the prime towe
 
 
 def load(name):
+    """Per-colour meshes from the ornament's own 3mf: indexed as Manifold wrote them. (An STL carries no indices, and
+    re-merging its vertices by position fuses solids that only touch at an edge into non-manifold edges.)"""
+    import re
+    x = zipfile.ZipFile(os.path.join(ROOT, 'out', name, f'{name}-4colour.3mf')).read('3D/3dmodel.model').decode()
     parts = {}
-    for f in glob.glob(os.path.join(ROOT, 'out', name, f'{name}__*__*.stl')):
-        key = os.path.basename(f).split('__')[1]
-        assert key in dict(PALETTE), f'{f}: colour {key} is not in the shared set {[k for k, _ in PALETTE]}'
-        parts[key] = trimesh.load(f)
-    assert parts, f'no STLs in out/{name}: run its builder first'
+    for key, vs, ts in re.findall(r'<object id="\d+" name="([^"]+)" type="model"><mesh><vertices>(.*?)</vertices>'
+                                  r'<triangles>(.*?)</triangles>', x, re.S):
+        assert key in dict(PALETTE), f'{name}: colour {key} is not in the shared set {[k for k, _ in PALETTE]}'
+        v = np.array(re.findall(r'x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"', vs), float)
+        f = np.array(re.findall(r'v1="(\d+)" v2="(\d+)" v3="(\d+)"', ts), int)
+        parts[key] = trimesh.Trimesh(v, f, process=False)
+    assert parts, f'no meshes in out/{name}: run its builder first'
     return parts
 
 
@@ -77,19 +84,20 @@ def build(plate, names):
         v = np.vstack([p.vertices for p in o['parts'].values()])
         sizes.append(tuple(v.max(0)[:2] - v.min(0)[:2]))
     fine = merge([r for n in names for r in layer_ranges(n)])
-    for o, xy in zip(objs, layout(sizes)):
-        o['xy'] = xy; o['layer_ranges'] = [(a, b, {'layer_height': '0.1'}) for a, b in fine]
+    for o, xy in zip(objs, layout(sizes)): o['xy'] = xy
+    # height-range modifiers, even identical ones, still tripped Orca's prime-tower check ("only supported if all
+    # objects have the same variable layer height", user 2026-12-19): one plain layer height for the whole plate
+    settings = dict(SETTINGS, layer_height='0.1' if fine else SETTINGS['layer_height'])
     d = os.path.join(ROOT, 'out', 'plates'); os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f'{plate}.3mf')
-    used = orn.write_plate(path, objs, PALETTE, fixed_slots=True, mixes=MIXES, settings=SETTINGS)
+    used = orn.write_plate(path, objs, PALETTE, fixed_slots=True, mixes=MIXES, settings=settings)
     lines = [f'{plate}: {", ".join(names)}', '', 'Snapmaker Orca filament slots:']
     keys = [k for k, _ in PALETTE]
     for i, (k, h) in enumerate(PALETTE, 1):
-        mx = MIXES.get(k)
-        lines.append(f'  {i}  {k:8s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
+            lines.append(f'  {i}  {k:8s} #{h}' + orn.mix_desc(PALETTE, MIXES, k))
     lines += ['', 'Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours and both mixes, 2 walls,',
-              '5% lightning infill, 0.2 mm layers except 0.1 mm (on every object, the prime tower needs shared layers) over',
-              '  ' + ', '.join(f'{a:g}-{b:g} mm' for a, b in fine),
+              f'5% lightning infill, {settings["layer_height"]} mm layers on every object (the prime tower needs one layer stack;',
+              'the mixes need 0.1 mm).',
               'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.',
               '', 'Placement (bed centre of each footprint, mm):']
     lines += [f'  {o["name"]:26s} {o["xy"][0]:6.1f} {o["xy"][1]:6.1f}   {w:.0f} x {dd:.0f}' for o, (w, dd) in zip(objs, sizes)]

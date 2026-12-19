@@ -18,7 +18,7 @@ on the left half of the cornice ledge. Ground floor: two wide windows each side 
 house-number plates either side.
 Not modelled: the two black steel arms under the cornice (unsupported cantilevers), downpipes (on the party walls),
 the dark mullion detail of the door. Rear: see the courtyard section.
-Palette: the shared set brick, Sunburst yellow, black, white + roofmix (white + black 60%) + tanmix (yellow + white 60%, the timber stair column)
+Palette: the shared set brick, Sunburst yellow, black, white + roofmix (white + black 60%) + tanmix (yellow + black + white 35/35/30, the timber stair column)
 for the grey roof, loop and concrete blocks; grey blocks left out (user 2026-12-18). Windows are bare 1 mm recesses
 in white frames over dark glass.
 """
@@ -33,9 +33,9 @@ from glbbuild import Frame
 NAME, LETTERS, LIT = orn.variant_name('albert-luthulistraat-28b')
 assert not LIT, 'solid version only'
 # shared spool set (tools/plate.py, user 2026-12-19): brick, Sunburst yellow, black, white; grey = white + black,
-# tan = yellow + white (no buff spool in the inventory)
-PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'F0CD95')]
-MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': ('yellow', 'white', 60)}
+# tan = yellow + black + white 35/35/30 layer cycle (no buff spool; the closest mix, CIEDE2000 2.4 from C2AE84)
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'C7AD85')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30))}
 # The street front runs downpipe to downpipe (13.52 m; the outer ground-floor windows cross BAG's 12.63 m party-wall
 # lines, so the brick module is wider than the registry outline): BAG x is stretched by KX, facade features measured on
 # the photos are placed at photo u + 0.42 (left downpipe = 0).
@@ -224,8 +224,7 @@ print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']
 keys = [k for k, _ in PALETTE]
 lines = [f'{NAME}: Snapmaker Orca filament slots', '']
 for i, (k, h) in enumerate(PALETTE, 1):
-    mx = MIXES.get(k)
-    lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
+    lines.append(f'  {i}  {k:9s} #{h}' + orn.mix_desc(PALETTE, MIXES, k))
 lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
           'mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (cornice ledge; roof edge, roof, loop),',
           '2 walls, 5% lightning infill; also 0.1 mm over the tan stair column. Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.']
