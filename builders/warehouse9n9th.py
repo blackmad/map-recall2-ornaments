@@ -17,7 +17,7 @@ east of two window bays; the warehouse's east faces are brick with punched windo
 render on the lower floors at the south-east corner. Blind review (Fable) passed on round 2.
 Windows (user 2026-12-18): the warehouse has its own floor grid so no window runs into its lower roof; the cream north
 face is glazed in every bay (the aerial looked blank in shadow); west front wide, wide, narrow by the step.
-Spools brick, green (unused), dark (glass), white (cream precast); the hanging loop is the grey white+dark mix, the
+Spools brick, yellow (unused here), dark (glass), white (cream precast); the hanging loop is the grey white+dark mix, the
 only mixed region, so it alone prints at 0.1 mm.
 """
 import sys, os, json, math
@@ -29,8 +29,10 @@ from shapely.geometry import Polygon
 import orn
 
 NAME = 'warehouse-9n9th'
-PALETTE = [('brick', '8C4A3A'), ('green', '2D9E59'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676')]
-MIXES = {'roofmix': ('white', 'dark', 60)}
+# shared spool set (tools/plate.py, user 2026-12-19): brick, Sunburst yellow, black, white; grey = white + black,
+# tan = yellow + white (no buff spool in the inventory)
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'F0CD95')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': ('yellow', 'white', 60)}
 SIZE_MM = float(os.environ.get('ORN_SIZE_MM', 85))    # longest side of the footprint
 
 # footprint (metres, x east, y north, origin 39.95255 N 75.1541 W), OSM ways 335512393 + 335512394 merged
@@ -207,7 +209,7 @@ brick_face(edge((29.4, 24.6), (27.9, 16.2)), 1)
 brick.append(orn.box(WELL[1] - INLAY, WELL[1], WELL[2], WELL[3], WELL[4], ZB))
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['white', 'brick', 'dark', 'roofmix', 'green']); m.fixed_slots = True; m.mixes = MIXES
+m.set_priority(['white', 'brick', 'dark', 'roofmix', 'yellow', 'tanmix']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
 m.add('white', orn.union([orn.union([body] + roofadds) - orn.union(cuts)] + frames))
@@ -220,7 +222,8 @@ parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roo
                             ring_od_mm=ARCH_OD, ring_tube_mm=ARCH_TUBE)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write(
-    f'{NAME}: Snapmaker Orca filament slots\n\n  1  brick #8C4A3A\n  2  green #2D9E59 (unused)\n  3  dark  #23292F\n'
-    '  4  white #EEEAE0\n  5  roofmix #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark (hanging loop only)\n\n'
+    f'{NAME}: Snapmaker Orca filament slots\n\n  1  brick #8C4A3A\n  2  yellow #F2B705 (unused here)\n  3  dark  #23292F\n'
+    '  4  white #EEEAE0\n  5  roofmix #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark (hanging loop only)\n'
+    '  6  tanmix #F0CD95   MIXED: filament 2 (yellow) + filament 4 (white), 60% white (unused here)\n\n'
     'Open the 3mf in Snapmaker Orca: complete U1 project, 0.2 mm layers with 0.1 mm only over the grey loop,\n'
-    '2 walls, 5% lightning infill. Load brick, green, black, white into toolheads 1-4.\n')
+    '2 walls, 5% lightning infill. Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.\n')

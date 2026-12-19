@@ -3,7 +3,7 @@
   "roofmix": 0,
   "white": 1,
   "dark": 76,
-  "buff": 20
+  "tanmix": 20
  },
  "name": "borssenburgplein-127",
  "size_mm": [
@@ -13,10 +13,10 @@
  ],
  "scale": "1:333",
  "extruders": {
-  "buff": "C2AE84",
   "dark": "23292F",
   "white": "EEEAE0",
-  "roofmix": "747676"
+  "roofmix": "747676",
+  "tanmix": "F0CD95"
  },
  "parts": {
   "roofmix": {
@@ -37,14 +37,14 @@
    "bodies": 183,
    "overhang_mm2": 861.6
   },
-  "buff": {
+  "tanmix": {
    "watertight": true,
    "volume_mm3": 120300.0,
    "bodies": 1,
    "overhang_mm2": 4848.1
   },
   "_exterior": {
-   "overhang_mm2": 1480.51,
+   "overhang_mm2": 1480.57,
    "overhang_by_z": {
     "2": 13.32,
     "3": 1.44,
@@ -59,7 +59,7 @@
     "12": 4.74,
     "13": 6.22,
     "14": 1.12,
-    "15": 3.79,
+    "15": 3.85,
     "16": 92.75,
     "17": 19.72,
     "18": 241.52,
@@ -94,10 +94,10 @@
  "overlaps_mm3": {
   "roofmix&white": 0.004,
   "roofmix&dark": 0.0,
-  "roofmix&buff": 0.002,
+  "roofmix&tanmix": 0.002,
   "white&dark": 11.952,
-  "white&buff": 0.001,
-  "dark&buff": 41.532
+  "white&tanmix": 0.001,
+  "dark&tanmix": 41.532
  },
  "base_cap": null
 }

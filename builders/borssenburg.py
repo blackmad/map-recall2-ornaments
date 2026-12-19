@@ -21,8 +21,8 @@ Rework 2026-12-18 after a blind review: model extended south to three street-sid
 drum pair); per unit (aerial photo + panoramas) a floor-to-roof glazed bay folded in a W, two pale-brick drums
 meeting at a slot, and a dark two-storey door bay with a concrete canopy in front of the slot. Reviewed blind against
 the panoramas on Fable until it passed.
-Palette: slot 1 is a beige/tan spool for the pale yellow brick (load it instead of brick), green unused, dark, white
-+ roofmix for the roof and loop. Only the roofs need 0.1 mm layers.
+Palette: the shared set brick (unused here), Sunburst yellow, black, white; the pale yellow brick is tanmix (yellow +
+white 60%, no buff spool in the inventory, user 2026-12-19), roof and loop roofmix. Mixed walls: 0.1 mm throughout.
 """
 import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -34,8 +34,10 @@ from glbbuild import Frame
 
 NAME, LETTERS, LIT = orn.variant_name('borssenburgplein-127')
 assert not LIT, 'solid version only'
-PALETTE = [('buff', 'C2AE84'), ('green', '2D9E59'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676')]
-MIXES = {'roofmix': ('white', 'dark', 60)}
+# shared spool set (tools/plate.py, user 2026-12-19): brick, Sunburst yellow, black, white; grey = white + black,
+# tan = yellow + white (no buff spool in the inventory)
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'F0CD95')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': ('yellow', 'white', 60)}
 BAG = json.load(open(os.path.join(ROOT, 'ref', '0363100012135055', 'bag.json')))['geometrie']['coordinates'][0]
 V = {i: np.array([x - 122270, y - 484560]) for i, (x, y) in enumerate(BAG)}   # BAG vertex numbers, local metres
 QCUT = np.array([21.527, 36.881])      # on the courtyard wall 9-10, square to the arm from vertex 57
@@ -49,7 +51,7 @@ FW = max(0.09, 0.5 * MM)
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.3f} m')
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['buff', 'green', 'dark', 'white', 'roofmix']); m.fixed_slots = True; m.mixes = MIXES
+m.set_priority(['tanmix', 'brick', 'yellow', 'dark', 'white', 'roofmix']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
 blk = SP(FP)
@@ -209,12 +211,12 @@ for d in posts:
 # street side's dark plinth. Skins 0.8 mm deep on both courtyard faces; windows cut through them.
 skins = []
 for f in (CW, CY):
-    skins.append(('buff', f.box(0.0, f.L, 0.0, 5.6, -TIN, 0.02)))          # yellow brick, two storeys
+    skins.append(('tanmix', f.box(0.0, f.L, 0.0, 5.6, -TIN, 0.02)))          # yellow brick, two storeys
     skins.append(('white', f.box(0.0, f.L, 5.6, ZM - 0.01, -TIN, 0.02)))
 cut = orn.union(cuts)
 skin_all = orn.union([v for _, v in skins]) ^ full
 m.add('dark', dark - cut - skin_all)
-m.add('buff', (full - dark) - cut - skin_all)
+m.add('tanmix', (full - dark) - cut - skin_all)
 for col, v in skins: m.add(col, (v ^ full) - cut)
 # nothing may stand above the roof it belongs to (window rows, slots): clip to the massing grown 0.4 m sideways
 env = orn.union([ext(g.buffer(0.4, join_style=2), z) for g, z in regions_all])
@@ -222,7 +224,7 @@ for col, s_ in inl: m.add(col, s_ ^ env)
 for p in proud: m.add('white', p ^ env)
 for g_ in gall: m.add('white', g_)
 z_mm = lambda z: round(z * S, 1)
-m.layer_ranges = [(z_mm(z - skin) - 0.2, z_mm(z) + 0.2 if z < ZM else 200, {'layer_height': '0.1'}) for z in ROOF_Z if z <= ZM]
+m.layer_ranges = [(0.2, 200, {'layer_height': '0.1'})]   # the pale brick is the tan mix, so 0.1 mm all the way up
 parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=(13.0, 50.0), ring_arch=True,
                             ring_od_mm=12.0, ring_tube_mm=2.2)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
@@ -232,7 +234,6 @@ for i, (k, h) in enumerate(PALETTE, 1):
     mx = MIXES.get(k)
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
 lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
-          'mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (side-street roof; main roof,',
-          'drums, lift box, loop), 2 walls, 5% lightning infill. Load a BEIGE/TAN spool in slot 1 (instead of brick) for',
-          'the pale yellow brick. Green (slot 2) is unused.']
+          'and tan mixes, 0.1 mm layers (the tan walls are a mix), 2 walls, 5% lightning infill.',
+          'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4 (brick is unused here).']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')
