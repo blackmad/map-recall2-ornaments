@@ -1,9 +1,8 @@
 {
  "dropped_slivers": {
-  "roofmix": 0,
   "white": 1,
   "dark": 76,
-  "buff": 20
+  "grey": 20
  },
  "name": "borssenburgplein-127",
  "size_mm": [
@@ -13,18 +12,11 @@
  ],
  "scale": "1:333",
  "extruders": {
-  "buff": "C2AE84",
+  "grey": "8A8C8E",
   "dark": "23292F",
-  "white": "EEEAE0",
-  "roofmix": "747676"
+  "white": "EEEAE0"
  },
  "parts": {
-  "roofmix": {
-   "watertight": true,
-   "volume_mm3": 4347.7,
-   "bodies": 11,
-   "overhang_mm2": 4774.7
-  },
   "white": {
    "watertight": true,
    "volume_mm3": 4985.1,
@@ -33,26 +25,26 @@
   },
   "dark": {
    "watertight": true,
-   "volume_mm3": 63550.0,
-   "bodies": 183,
-   "overhang_mm2": 861.6
+   "volume_mm3": 67898.8,
+   "bodies": 185,
+   "overhang_mm2": 5472.9
   },
-  "buff": {
+  "grey": {
    "watertight": true,
    "volume_mm3": 120300.0,
    "bodies": 1,
    "overhang_mm2": 4848.1
   },
   "_exterior": {
-   "overhang_mm2": 1480.51,
+   "overhang_mm2": 1460.96,
    "overhang_by_z": {
     "2": 13.32,
-    "3": 1.44,
+    "3": 1.32,
     "4": 3.78,
     "5": 0.34,
     "6": 10.91,
     "7": 34.05,
-    "8": 1.68,
+    "8": 1.33,
     "9": 241.52,
     "10": 19.67,
     "11": 3.69,
@@ -60,44 +52,41 @@
     "13": 6.22,
     "14": 1.12,
     "15": 3.79,
-    "16": 92.75,
+    "16": 80.33,
     "17": 19.72,
     "18": 241.52,
     "19": 20.5,
     "20": 5.85,
     "22": 8.35,
     "23": 0.36,
-    "24": 19.66,
+    "24": 18.48,
     "25": 24.81,
     "26": 244.58,
     "27": 20.5,
     "29": 5.85,
     "30": 8.35,
     "32": 0.36,
-    "33": 19.5,
+    "33": 15.69,
     "34": 27.88,
-    "35": 247.77,
-    "36": 20.5,
+    "35": 247.63,
+    "36": 20.56,
     "38": 25.68,
     "39": 8.35,
     "41": 0.36,
-    "42": 21.05,
+    "42": 19.49,
     "43": 34.16,
-    "44": 8.15,
+    "44": 8.13,
     "47": 0.34,
     "48": 6.61,
     "49": 0.71
    },
-   "bodies": 1
+   "bodies": 4
   }
  },
  "overlaps_mm3": {
-  "roofmix&white": 0.004,
-  "roofmix&dark": 0.0,
-  "roofmix&buff": 0.002,
-  "white&dark": 11.952,
-  "white&buff": 0.001,
-  "dark&buff": 41.532
+  "white&dark": 12.534,
+  "white&grey": 0.001,
+  "dark&grey": 41.535
  },
  "base_cap": null
 }

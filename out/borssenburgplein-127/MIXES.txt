@@ -1,12 +1,9 @@
 borssenburgplein-127: Snapmaker Orca filament slots
 
-  1  buff      #C2AE84
-  2  green     #2D9E59
-  3  dark      #23292F
-  4  white     #EEEAE0
-  5  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
+  1  brick #8C4A3A (unused)
+  2  grey  #8A8C8E (pale brick walls)
+  3  dark  #23292F (dark brick, glass, roofs, loop)
+  4  white #EEEAE0
 
-Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof
-mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (side-street roof; main roof,
-drums, lift box, loop), 2 walls, 5% lightning infill. Load a BEIGE/TAN spool in slot 1 (instead of brick) for
-the pale yellow brick. Green (slot 2) is unused.
+Open the 3mf in Snapmaker Orca: complete U1 project, 0.2 mm layers throughout (no mixed filaments), 2 walls,
+5% lightning infill. Load brown/brick, grey, black, white into toolheads 1-4.

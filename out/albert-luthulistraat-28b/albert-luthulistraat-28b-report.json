@@ -2,8 +2,7 @@
  "dropped_slivers": {
   "white": 0,
   "dark": 0,
-  "buff": 0,
-  "roofmix": 0,
+  "grey": 0,
   "brick": 0
  },
  "name": "albert-luthulistraat-28b",
@@ -15,10 +14,9 @@
  "scale": "1:183",
  "extruders": {
   "brick": "8C4A3A",
-  "buff": "C2AE84",
+  "grey": "8A8C8E",
   "dark": "23292F",
-  "white": "EEEAE0",
-  "roofmix": "747676"
+  "white": "EEEAE0"
  },
  "parts": {
   "white": {
@@ -33,17 +31,11 @@
    "bodies": 70,
    "overhang_mm2": 384.5
   },
-  "buff": {
+  "grey": {
    "watertight": true,
-   "volume_mm3": 108.1,
-   "bodies": 5,
-   "overhang_mm2": 31.9
-  },
-  "roofmix": {
-   "watertight": true,
-   "volume_mm3": 3507.3,
-   "bodies": 3,
-   "overhang_mm2": 3847.4
+   "volume_mm3": 3615.3,
+   "bodies": 8,
+   "overhang_mm2": 3879.3
   },
   "brick": {
    "watertight": true,
@@ -106,15 +98,11 @@
  },
  "overlaps_mm3": {
   "white&dark": 0.0,
-  "white&buff": 0.0,
-  "white&roofmix": 0.0,
+  "white&grey": 0.0,
   "white&brick": 0.0,
-  "dark&buff": 0.0,
-  "dark&roofmix": 0.0,
+  "dark&grey": 0.0,
   "dark&brick": -0.0,
-  "buff&roofmix": 0.0,
-  "buff&brick": 0.0,
-  "roofmix&brick": 405.694
+  "grey&brick": 405.694
  },
  "base_cap": null
 }

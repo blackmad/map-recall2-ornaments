@@ -1,11 +1,9 @@
 albert-luthulistraat-28b: Snapmaker Orca filament slots
 
-  1  brick     #8C4A3A
-  2  buff      #C2AE84
-  3  dark      #23292F
-  4  white     #EEEAE0
-  5  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
+  1  brick #8C4A3A
+  2  grey  #8A8C8E (roof, ledge, stair column, loop)
+  3  dark  #23292F (roof-terrace railing)
+  4  white #EEEAE0
 
-Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof
-mix, 0.2 mm layers with 0.1 mm height-range modifiers only where the grey shows (cornice ledge; roof edge, roof, loop),
-2 walls, 5% lightning infill. Green (slot 2) is unused; black prints only the courtyard roof-terrace railing and goes into the grey mix: same spool order as Da Costakade, no reloading.
+Open the 3mf in Snapmaker Orca: complete U1 project, 0.2 mm layers throughout (no mixed filaments), 2 walls,
+5% lightning infill. Load brown/brick, grey, black, white into toolheads 1-4.

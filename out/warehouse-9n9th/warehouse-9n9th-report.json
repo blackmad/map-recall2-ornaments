@@ -1,6 +1,6 @@
 {
  "dropped_slivers": {
-  "roofmix": 0,
+  "grey": 0,
   "dark": 0,
   "brick": 0,
   "white": 0
@@ -14,12 +14,12 @@
  "scale": "1:761",
  "extruders": {
   "brick": "8C4A3A",
+  "grey": "8A8C8E",
   "dark": "23292F",
-  "white": "EEEAE0",
-  "roofmix": "747676"
+  "white": "EEEAE0"
  },
  "parts": {
-  "roofmix": {
+  "grey": {
    "watertight": true,
    "volume_mm3": 57.4,
    "bodies": 1,
@@ -73,9 +73,9 @@
   }
  },
  "overlaps_mm3": {
-  "roofmix&dark": 0.0,
-  "roofmix&brick": 0.0,
-  "roofmix&white": -0.0,
+  "grey&dark": 0.0,
+  "grey&brick": 0.0,
+  "grey&white": -0.0,
   "dark&brick": 0.0,
   "dark&white": 0.0,
   "brick&white": 0.009
