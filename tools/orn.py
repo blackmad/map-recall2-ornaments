@@ -223,15 +223,45 @@ def hex2rgb(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def mixed_filament_definitions(palette, mixes):
     """Snapmaker Orca (FullSpectrum) `mixed_filament_definitions` string: one ';'-joined row per mix, in palette order,
     which is the order the slicer numbers them (filament 5, 6, ... after the physical spools).
-    Pair row: A,B,enabled,custom,B%,0,g,w,m2,z0,xa0,xb0,d0,o0,u<id>,cm0 with A,B 1-based physical slots."""
+    Pair row: A,B,enabled,custom,B%,0,g,w,m2,z0,xa0,xb0,d0,o0,u<id>,cm0 with A,B 1-based physical slots.
+    3+ spools (Snapmaker/OrcaSlicer src/libslic3r/MixedFilament.cpp): g<ids> w<weights a/b/c> m0 (layer cycle)."""
     phys = [k for k, _ in palette if k not in mixes]
     rows = []
     for i, k in enumerate([k for k, _ in palette if k in mixes]):
+        if isinstance(mixes[k][0], tuple):   # ((a, b, c, ...), (wa, wb, wc, ...)): a layer-cycle gradient of 3+ spools
+            ids, ws = mixes[k]
+            ix = [phys.index(c) + 1 for c in ids]
+            rows.append(f'{ix[0]},{ix[1]},1,1,50,0,g{"".join(map(str, ix))},w{"/".join(map(str, ws))},m0,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
+            continue
         a, b, pct = mixes[k]
         ia, ib = phys.index(a) + 1, phys.index(b) + 1
         if ia > ib: ia, ib, pct = ib, ia, 100 - pct      # lower slot first; the percentage belongs to the second
         rows.append(f'{ia},{ib},1,1,{pct},0,g,w,m2,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
     return ';'.join(rows)
+
+def separate_pinches(v, f, nudge=0.005):
+    """Manifold keeps two solids that touch along an edge or at a corner as separate vertices at the same point. Orca
+    merges vertices by position on load and then counts those edges as non-manifold (user 2026-12-19: 114 on the
+    warehouse), so move each such copy `nudge` mm towards the middle of its own faces."""
+    v = np.array(v, float)
+    _, inv, cnt = np.unique(v.round(4), axis=0, return_inverse=True, return_counts=True)
+    dup = np.flatnonzero(cnt[inv.ravel()] > 1)
+    if not len(dup): return v
+    cen = v[f].mean(1)
+    acc = np.zeros_like(v); n = np.zeros(len(v))
+    for j in range(3):
+        np.add.at(acc, f[:, j], cen); np.add.at(n, f[:, j], 1)
+    d = acc[dup] / np.maximum(n[dup], 1)[:, None] - v[dup]
+    v[dup] += nudge * d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+    return v
+
+def mix_desc(palette, mixes, k):
+    """'   MIXED: ...' for a MIXES.txt line (empty for a plain spool)."""
+    keys = [p for p, _ in palette]; mx = mixes.get(k)
+    if not mx: return ''
+    if isinstance(mx[0], tuple):
+        return '   MIXED (layer cycle): ' + ' + '.join(f'{w}% filament {keys.index(c) + 1} ({c})' for c, w in zip(*mx))
+    return f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}'
 
 def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, settings=None, layer_ranges=None):
     """parts: dict key -> trimesh (mm). One object made of one part per colour; extruder = palette order.
@@ -265,7 +295,7 @@ def write_plate(path, objects, palette, fixed_slots=False, mixes=None, settings=
         comp_ids = []
         for k in keys:
             m = parts[k]
-            v = '\n'.join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in m.vertices)
+            v = '\n'.join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in separate_pinches(m.vertices, np.asarray(m.faces)))
             t = '\n'.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
             xml_objs.append(f'<object id="{oid}" name="{k}" type="model"><mesh><vertices>\n{v}\n</vertices><triangles>\n{t}\n</triangles></mesh></object>')
             comp_ids.append((oid, k)); oid += 1
