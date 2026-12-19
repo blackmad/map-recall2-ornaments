@@ -1,0 +1,11 @@
+frederiksstraat-35: Snapmaker Orca filament slots
+
+  1  brick     #8C4A3A
+  2  yellow    #F2B705
+  3  dark      #23292F
+  4  white     #EEEAE0
+  5  tilemix   #B07028   MIXED: filament 1 (brick) + filament 2 (yellow), 35% yellow
+
+Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the orange
+tile mix, 0.2 mm layers with a 0.1 mm height-range modifier from the cornice top up (roofs, dormers, loop),
+2 walls, 5% lightning infill. Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.
