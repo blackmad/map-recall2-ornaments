@@ -603,18 +603,19 @@
  },
  "borssenburgplein-127": {
   "size": [
-   75.0,
-   97.4,
+   74.3,
+   97.2,
    50.6
   ],
   "scale": "1:333",
   "colours": {
-   "buff": "C2AE84",
    "dark": "23292F",
    "white": "EEEAE0",
-   "roofmix": "747676"
+   "roofmix": "747676",
+   "tanmix": "C7AD85",
+   "plinthmix": "573934"
   },
-  "overhang": 1481
+  "overhang": 1449
  },
  "warehouse-9n9th": {
   "size": [

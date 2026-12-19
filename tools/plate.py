@@ -23,8 +23,9 @@ import numpy as np, trimesh
 import orn
 
 PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'),
-           ('tanmix', 'C7AD85')]
-MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30))}
+           ('tanmix', 'C7AD85'), ('plinthmix', '573934')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30)),
+         'plinthmix': ('brick', 'dark', 50)}
 SETTINGS = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                 top_shell_layers='4', bottom_shell_layers='3')
 PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th', 'albert-luthulistraat-28b']}

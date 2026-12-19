@@ -36,8 +36,10 @@ NAME, LETTERS, LIT = orn.variant_name('borssenburgplein-127')
 assert not LIT, 'solid version only'
 # shared spool set (tools/plate.py, user 2026-12-19): brick, Sunburst yellow, black, white; grey = white + black,
 # tan = yellow + black + white 35/35/30 layer cycle (no buff spool; the closest mix, CIEDE2000 2.4 from C2AE84)
-PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'C7AD85')]
-MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30))}
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('roofmix', '747676'), ('tanmix', 'C7AD85'),
+           ('plinthmix', '573934')]
+MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'), (35, 35, 30)),
+         'plinthmix': ('brick', 'dark', 50)}          # dark brown-grey plinth brick (2021/2025 panoramas)
 BAG = json.load(open(os.path.join(ROOT, 'ref', '0363100012135055', 'bag.json')))['geometrie']['coordinates'][0]
 V = {i: np.array([x - 122270, y - 484560]) for i, (x, y) in enumerate(BAG)}   # BAG vertex numbers, local metres
 QCUT = np.array([21.527, 36.881])      # on the courtyard wall 9-10, square to the arm from vertex 57
@@ -51,7 +53,7 @@ FW = max(0.09, 0.5 * MM)
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.3f} m')
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['tanmix', 'brick', 'yellow', 'dark', 'white', 'roofmix']); m.fixed_slots = True; m.mixes = MIXES
+m.set_priority(['tanmix', 'plinthmix', 'brick', 'yellow', 'dark', 'white', 'roofmix']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
 blk = SP(FP)
@@ -104,31 +106,26 @@ regions = []                                           # (polygon clipped to the
 for r in ROOFS:
     g = SP(r['ring'], r['holes']).buffer(0).intersection(blk)
     if g.area > 0.3: regions.append((g, r['z']))
+# Street side heights straight from 3DBAG (David's photos along the street, 2026-12-19): the brick fins run up to
+# the main roof and stand above the glazed bays and entrances, which stop at the low roofs (~12 m); the skyline
+# steps fin by fin.
 full = orn.union([ext(g, z) for g, z in regions])
 ROOF_Z = sorted({z for _, z in regions})
 def roof_at(P):
     return max([z for g, z in regions if g.buffer(0.3).contains(Point(*P))] or [ZM])
-# Street side between the glazed bays (street panoramas; BAG traces only the roof edge here): two pale-brick
-# half-cylinder drums standing 1.1 m proud of the chord b+2..b+7, meeting at a narrow slot over the entrance, and
-# in front of the slot a dark-brick entrance piece, two storeys high, with a pair of doors and a curved canopy.
+# Street side (BAG outline + PDOK aerial + 2025 panoramas + David's photo, 2026-12-19): a sawtooth repeating every
+# 7 BAG vertices (8.6 m). b..b+2 a glazed bay folded in a V notch ~1 m deep; b+2..b+4 a rounded pale-brick
+# shoulder stepping 1 m back to the flat entrance face b+4..b+5 (a pair of doors under a concrete canopy, a narrow
+# slot with the downpipe above it); b+5..b+7 a second rounded shoulder out to the tip of the next glazed bay.
+# The brick shoulders rise to the 3DBAG low roofs (~12 m), the glass bays to the main roof. Earlier versions
+# stood half-cylinder drums proud of this line; the BAG outline itself is the true wave.
 UNITS = (36, 43, 50)
 extra, extra_dark, ENTR = [], [], []
 for b in UNITS:
-    A, B = V[b + 2], V[b + 7]; L = np.linalg.norm(B - A); t = (B - A) / L
-    n = np.array([t[1], -t[0]]); n = n if n[0] < 0 else -n          # out, towards the street (west)
-    r = 0.26 * L
-    for c in (0.25, 0.75):
-        C = A + c * L * t - (r - 1.1) * n          # drums are the dominant mass: 2.3 m across, 1.1 m proud
-        disc = Point(*C).buffer(r, 48); zd = 12.9   # below the glass bays: jagged skyline
-        extra.append((disc, zd)); extra_dark.append(disc)
-    M_ = A + 0.5 * L * t
-    ent = SP([M_ - 1.3 * t + 0.9 * n, M_ + 1.3 * t + 0.9 * n, M_ + 1.3 * t - 1.5 * n, M_ - 1.3 * t - 1.5 * n])
-    extra.append((ent, 5.5)); extra_dark.append(ent); ENTR.append((M_, t, n))
-    # glazed bay b..b+2 runs up to the main roof (panoramas), whatever 3DBAG measured on its glass top
-    extra.append((blk.intersection(LineString([V[b], V[b + 1], V[b + 2]]).buffer(1.6, join_style=2)), ZM))
+    ENTR.append((V[b + 4], V[b + 5]))
 full = orn.union([full] + [ext(g, z) for g, z in extra])
 regions_all = regions + extra
-# dark brick: two storeys round the corner, along the side street and west of the entrance; one storey elsewhere
+# dark brown brick (brick spool, David 2026-12-19 from Street View): two storeys round the corner, along the side street and west of the entrance; one storey elsewhere
 NF = Face(V[17], V[13])                               # north front, d = photo u
 nN = np.array([NF.fr.n[0], NF.fr.n[1]]); P = V[17] + 10.3 * NF.t
 west = SP([P + 10 * nN, P - 40 * nN, P - 40 * nN - 40 * NF.t, P + 10 * nN - 40 * NF.t])
@@ -161,24 +158,25 @@ proud.append(NF.box(7.7, 8.35, 1.55, 1.9, -0.05, 0.15 * MM))
 # (two front doors under a concrete canopy, a slot between the brick masses above), b+5..b+7 a rounded brick bay.
 for b in UNITS:
     for f in (Face(V[b], V[b + 1]), Face(V[b + 1], V[b + 2])):
-        zr = ZM - 0.15; d0, d1 = 0.06, f.L - 0.06
+        pm = f.P0 + f.t * f.L / 2 - 0.4 * np.array(f.fr.n[:2]); zr = max([z for g, z in regions if g.contains(Point(*pm))] or [ZM]) - 0.15; d0, d1 = 0.06, f.L - 0.06
         window(f, d0, d1, 0.2, 5.45, trans=(0.22, 0.45, 0.72), sill=False, fw=GFW)
         fl = [5.95, 8.75, 11.6, zr]
         window(f, d0, d1, 5.95, zr, fw=GFW, sill=False,
                trans=[(z - 5.95) / (zr - 5.95) for z in fl[1:-1]] + [((a + c) / 2 - 5.95) / (zr - 5.95) for a, c in zip(fl, fl[1:])])
         proud.append(f.box(d0 - 0.05, d1 + 0.05, 5.45, 5.95, -0.05, 0.12))
-for M_, t, n in ENTR:                # entrance bay: two doors, one tall paired window, heavy canopy, deep slot above
-    E = Face(M_ - 1.3 * t + 0.9 * n, M_ + 1.3 * t + 0.9 * n, out=n)
+for P0_, P1_ in ENTR:                # entrance face: two doors, two tall windows, heavy canopy, narrow slot above
+    E = Face(P0_, P1_)
     # each front door and the window above it sit in one tall chunky white frame with a white panel between them
     # (panoramas); the door leaf is plain dark, set back deeper than the glass so it reads as a door
-    for d0, d1 in [(0.2, 1.22), (1.38, 2.4)]:
+    hw = E.L / 2
+    for d0, d1 in [(hw - 1.12, hw - 0.1), (hw + 0.1, hw + 1.12)]:
         window(E, d0, d1, 0.0, 2.3, sill=False, depth=3 * RECESS, fw=GFW)
         window(E, d0, d1, 2.3, 5.2, trans=(0.4, 0.7), sill=False, fw=GFW)
         proud.append(E.box(d0 - 0.1, d1 + 0.1, 0.0, 0.12, -0.05, 0.35))                   # white door step
     u0, u1 = E.u(-0.3, E.L + 0.3)
     inl.append(('white', E.fr.side_prism([(E.sw - 0.6, 5.95), (E.sw + 0.6, 5.95), (E.sw + 0.6, 5.6),
                                           (E.sw + 0.25, 5.25), (E.sw - 0.6, 5.25)], u0, u1)))
-    cuts.append(E.box(1.0, 1.6, 5.95, ZM + 1, -2.2, 3))
+    cuts.append(E.box(hw - 0.3, hw + 0.3, 5.95, ZM + 1, -1.2, 3))                       # slot with the downpipe
 
 # ------------------------------------------------------------------ courtyard (no photos: same rows, invented)
 CY = Face(V[10], V[11])
@@ -215,7 +213,7 @@ for f in (CW, CY):
     skins.append(('white', f.box(0.0, f.L, 5.6, ZM - 0.01, -TIN, 0.02)))
 cut = orn.union(cuts)
 skin_all = orn.union([v for _, v in skins]) ^ full
-m.add('dark', dark - cut - skin_all)
+m.add('plinthmix', dark - cut - skin_all)
 m.add('tanmix', (full - dark) - cut - skin_all)
 for col, v in skins: m.add(col, (v ^ full) - cut)
 # nothing may stand above the roof it belongs to (window rows, slots): clip to the massing grown 0.4 m sideways
@@ -234,5 +232,5 @@ for i, (k, h) in enumerate(PALETTE, 1):
     lines.append(f'  {i}  {k:9s} #{h}' + orn.mix_desc(PALETTE, MIXES, k))
 lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
           'and tan mixes, 0.1 mm layers (the tan walls are a mix), 2 walls, 5% lightning infill.',
-          'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4 (brick is unused here).']
+          'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

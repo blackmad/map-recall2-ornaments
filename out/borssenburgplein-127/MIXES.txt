@@ -6,7 +6,8 @@ borssenburgplein-127: Snapmaker Orca filament slots
   4  white     #EEEAE0
   5  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
   6  tanmix    #C7AD85   MIXED (layer cycle): 35% filament 2 (yellow) + 35% filament 3 (dark) + 30% filament 4 (white)
+  7  plinthmix #573934   MIXED: filament 1 (brick) + filament 3 (dark), 50% dark
 
 Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof
 and tan mixes, 0.1 mm layers (the tan walls are a mix), 2 walls, 5% lightning infill.
-Load brown/brick, Sunburst yellow, black, white into toolheads 1-4 (brick is unused here).
+Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.

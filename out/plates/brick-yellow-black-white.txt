@@ -7,6 +7,7 @@ Snapmaker Orca filament slots:
   4  white    #EEEAE0
   5  roofmix  #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
   6  tanmix   #C7AD85   MIXED (layer cycle): 35% filament 2 (yellow) + 35% filament 3 (dark) + 30% filament 4 (white)
+  7  plinthmix #573934   MIXED: filament 1 (brick) + filament 3 (dark), 50% dark
 
 Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours and both mixes, 2 walls,
 5% lightning infill, 0.1 mm layers on every object (the prime tower needs one layer stack;
@@ -14,6 +15,6 @@ the mixes need 0.1 mm).
 Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.
 
 Placement (bed centre of each footprint, mm):
-  borssenburgplein-127         49.5   60.7   75 x 97
-  warehouse-9n9th             144.0   46.2   86 x 68
-  albert-luthulistraat-28b     48.9  151.7   74 x 57
+  borssenburgplein-127         49.2   60.6   74 x 97
+  warehouse-9n9th             143.3   46.2   86 x 68
+  albert-luthulistraat-28b     48.9  151.5   74 x 57
