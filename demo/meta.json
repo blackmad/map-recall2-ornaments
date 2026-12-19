@@ -609,12 +609,13 @@
   ],
   "scale": "1:333",
   "colours": {
-   "buff": "C2AE84",
+   "brick": "8C4A3A",
    "dark": "23292F",
    "white": "EEEAE0",
-   "roofmix": "747676"
+   "roofmix": "747676",
+   "tanmix": "C7AD85"
   },
-  "overhang": 1481
+  "overhang": 1470
  },
  "warehouse-9n9th": {
   "size": [

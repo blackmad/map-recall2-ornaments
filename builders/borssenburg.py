@@ -128,7 +128,7 @@ for b in UNITS:
     extra.append((blk.intersection(LineString([V[b], V[b + 1], V[b + 2]]).buffer(1.6, join_style=2)), ZM))
 full = orn.union([full] + [ext(g, z) for g, z in extra])
 regions_all = regions + extra
-# dark brick: two storeys round the corner, along the side street and west of the entrance; one storey elsewhere
+# dark brown brick (brick spool, David 2026-12-19 from Street View): two storeys round the corner, along the side street and west of the entrance; one storey elsewhere
 NF = Face(V[17], V[13])                               # north front, d = photo u
 nN = np.array([NF.fr.n[0], NF.fr.n[1]]); P = V[17] + 10.3 * NF.t
 west = SP([P + 10 * nN, P - 40 * nN, P - 40 * nN - 40 * NF.t, P + 10 * nN - 40 * NF.t])
@@ -215,7 +215,7 @@ for f in (CW, CY):
     skins.append(('white', f.box(0.0, f.L, 5.6, ZM - 0.01, -TIN, 0.02)))
 cut = orn.union(cuts)
 skin_all = orn.union([v for _, v in skins]) ^ full
-m.add('dark', dark - cut - skin_all)
+m.add('brick', dark - cut - skin_all)
 m.add('tanmix', (full - dark) - cut - skin_all)
 for col, v in skins: m.add(col, (v ^ full) - cut)
 # nothing may stand above the roof it belongs to (window rows, slots): clip to the massing grown 0.4 m sideways
@@ -234,5 +234,5 @@ for i, (k, h) in enumerate(PALETTE, 1):
     lines.append(f'  {i}  {k:9s} #{h}' + orn.mix_desc(PALETTE, MIXES, k))
 lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours, the roof',
           'and tan mixes, 0.1 mm layers (the tan walls are a mix), 2 walls, 5% lightning infill.',
-          'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4 (brick is unused here).']
+          'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')
