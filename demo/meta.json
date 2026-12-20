@@ -631,5 +631,20 @@
    "roofmix": "747676"
   },
   "overhang": 771
+ },
+ "frederiksstraat-35": {
+  "size": [
+   74.5,
+   68.1,
+   85.5
+  ],
+  "scale": "1:201",
+  "colours": {
+   "brick": "8C4A3A",
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "tilemix": "B07028"
+  },
+  "overhang": 2993
  }
 }
