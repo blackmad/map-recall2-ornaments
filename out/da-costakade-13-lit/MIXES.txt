@@ -4,11 +4,11 @@ da-costakade-13-lit: Snapmaker Orca filament slots
   2  green     #2D9E59
   3  dark      #23292F
   4  white     #EEEAE0
-  5  greenmix  #286344   MIXED: filament 2 (green) + filament 3 (dark), 50% dark
-  6  stonemix  #A7A6A2   MIXED: filament 4 (white) + filament 3 (dark), 35% dark
-  7  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
+  5  stonemix  #A7A6A2   MIXED: filament 4 (white) + filament 3 (dark), 35% dark
+  6  roofmix   #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark
 
-Load brick, green, black, white into slots 1-4 in that order (green itself prints nothing on its own).
-The 3mf carries the three mixes (project_settings.config mixed_filament_definitions), so Snapmaker Orca
-creates filaments 5-7 on open; if they are missing, add them by hand (Color Mixing > +) in this order:
-bottle green (5), stone (6), roof (7).
+Open the 3mf in Snapmaker Orca (File > Open Project, or double-click). It carries a complete Snapmaker U1
+(0.4 nozzle) project: the four spool colours, the two mixes and the fast settings (0.2 mm layers, with 0.1 mm
+height-range modifiers on the stone plinth and the grey roof where the mixes show; 2 walls, 5% lightning
+infill, 4 top / 3 bottom layers), with the printer G-code intact.
+Load brick, green, black, white into toolheads 1-4.

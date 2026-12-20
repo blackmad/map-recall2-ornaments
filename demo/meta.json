@@ -326,7 +326,7 @@
    "stonemix": "A7A6A2",
    "roofmix": "747676"
   },
-  "overhang": 1961
+  "overhang": 1664
  },
  "da-costakade-13": {
   "size": [
@@ -343,7 +343,7 @@
    "stonemix": "A7A6A2",
    "roofmix": "747676"
   },
-  "overhang": 1336
+  "overhang": 1122
  },
  "eerste-helmersstraat-148-lit": {
   "size": [
@@ -585,6 +585,68 @@
   },
   "overhang": 13
  },
+ "albert-luthulistraat-28b": {
+  "size": [
+   73.8,
+   56.7,
+   86.0
+  ],
+  "scale": "1:183",
+  "colours": {
+   "brick": "8C4A3A",
+   "buff": "C2AE84",
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "roofmix": "747676"
+  },
+  "overhang": 914
+ },
+ "borssenburgplein-127": {
+  "size": [
+   74.3,
+   97.2,
+   50.6
+  ],
+  "scale": "1:333",
+  "colours": {
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "roofmix": "747676",
+   "tanmix": "C7AD85",
+   "plinthmix": "573934"
+  },
+  "overhang": 1449
+ },
+ "warehouse-9n9th": {
+  "size": [
+   86.0,
+   68.4,
+   45.5
+  ],
+  "scale": "1:761",
+  "colours": {
+   "brick": "8C4A3A",
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "roofmix": "747676"
+  },
+  "overhang": 771
+ },
+ "frederiksstraat-35": {
+  "size": [
+   74.5,
+   68.1,
+   85.5
+  ],
+  "scale": "1:201",
+  "colours": {
+   "brick": "8C4A3A",
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "tilemix": "B07028"
+  },
+  "overhang": 2993
+ },
  "vapur-mid-onepiece": {
   "size": [
    106.7,
@@ -598,7 +660,7 @@
    "black": "1C1C1E",
    "yellow": "F2B705"
   },
-  "overhang": 33
+  "overhang": 34
  },
  "vapur-mid": {
   "size": [
@@ -613,6 +675,6 @@
    "black": "1C1C1E",
    "yellow": "F2B705"
   },
-  "overhang": 33
+  "overhang": 34
  }
 }

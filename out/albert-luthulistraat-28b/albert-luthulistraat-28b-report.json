@@ -1,0 +1,120 @@
+{
+ "dropped_slivers": {
+  "white": 0,
+  "dark": 0,
+  "tanmix": 0,
+  "roofmix": 0,
+  "brick": 0
+ },
+ "name": "albert-luthulistraat-28b",
+ "size_mm": [
+  73.8,
+  56.7,
+  86.0
+ ],
+ "scale": "1:183",
+ "extruders": {
+  "brick": "8C4A3A",
+  "dark": "23292F",
+  "white": "EEEAE0",
+  "roofmix": "747676",
+  "tanmix": "C7AD85"
+ },
+ "parts": {
+  "white": {
+   "watertight": true,
+   "volume_mm3": 2660.3,
+   "bodies": 78,
+   "overhang_mm2": 1797.7
+  },
+  "dark": {
+   "watertight": true,
+   "volume_mm3": 2399.6,
+   "bodies": 70,
+   "overhang_mm2": 384.5
+  },
+  "tanmix": {
+   "watertight": true,
+   "volume_mm3": 108.1,
+   "bodies": 5,
+   "overhang_mm2": 31.9
+  },
+  "roofmix": {
+   "watertight": true,
+   "volume_mm3": 3507.3,
+   "bodies": 3,
+   "overhang_mm2": 3847.4
+  },
+  "brick": {
+   "watertight": true,
+   "volume_mm3": 295873.1,
+   "bodies": 1,
+   "overhang_mm2": 816.1
+  },
+  "_exterior": {
+   "overhang_mm2": 914.2,
+   "overhang_by_z": {
+    "1": 0.25,
+    "5": 8.24,
+    "6": 2.41,
+    "7": 7.53,
+    "8": 2.62,
+    "11": 4.41,
+    "12": 9.82,
+    "13": 14.4,
+    "14": 56.06,
+    "16": 110.39,
+    "20": 1.32,
+    "21": 32.33,
+    "22": 2.54,
+    "24": 3.59,
+    "25": 0.24,
+    "26": 4.22,
+    "28": 14.4,
+    "29": 7.23,
+    "30": 46.23,
+    "32": 90.46,
+    "36": 2.11,
+    "37": 15.16,
+    "38": 19.71,
+    "40": 3.62,
+    "42": 4.22,
+    "45": 21.17,
+    "46": 43.84,
+    "47": 2.86,
+    "49": 110.39,
+    "53": 2.11,
+    "54": 17.57,
+    "55": 14.76,
+    "56": 5.92,
+    "57": 0.23,
+    "59": 4.22,
+    "61": 13.19,
+    "62": 1.21,
+    "63": 53.46,
+    "68": 24.16,
+    "73": 4.15,
+    "75": 26.04,
+    "76": 42.99,
+    "77": 33.03,
+    "78": 21.71,
+    "83": 2.95,
+    "84": 4.72
+   },
+   "bodies": 1
+  }
+ },
+ "overlaps_mm3": {
+  "white&dark": 0.0,
+  "white&tanmix": 0.0,
+  "white&roofmix": 0.0,
+  "white&brick": 0.0,
+  "dark&tanmix": 0.0,
+  "dark&roofmix": 0.0,
+  "dark&brick": -0.0,
+  "tanmix&roofmix": 0.0,
+  "tanmix&brick": 0.0,
+  "roofmix&brick": 405.694
+ },
+ "base_cap": null
+}

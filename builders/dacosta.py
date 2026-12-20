@@ -10,10 +10,12 @@ user's photos and the makelaar floorplans (2026-11-17):
   * rear (E4) + side (E3): floors 1-2 have a 4.37 x 0.95 m balcony on the party-wall half of the rear and a
     1.57 m side balcony on E3 by the rear corner (on rust posts with white braces); floor 3 has a 0.97 m balcony
     along the whole rear that wraps 2.98 m down the side. Other rear windows get Juliet railings.
-  * roof: the flat top is an inset roof terrace behind a parapet with a black railing.
+  * roof: the flat top is an inset roof terrace behind a parapet (no railing: user 2026-12-17); a grey half-loop for a
+    wire ornament hook rises straight out of the terrace floor (no hatch: user 2026-12-18).
   * grey stone plinth all round.
 Palette (user 2026-11-21, more than 4 colours via Snapmaker Orca mixed filaments): spools brick, green, dark (glass +
-iron), white; mixes greenmix = green + dark 50% (the one bottle-green glazed brick: string courses, quoins, arch bands --
+iron), white; the glazed-brick string courses, quoins and arch bands print in plain spool green (user 2026-12-18; was a
+green + dark mix, which banded at 0.2 mm --
 user's street-view photo 2026-11-21 shows a single dark green, not the earlier sage + dark-green pair), stone = white + dark 35%
 (plinth, gable balconette slabs), roof = white + dark 60% (mansard is mid slate grey: #96959A in sun, #4D5252 overcast).
 The previous GLB-trim version is builders/dacosta_glb_v1.py.
@@ -37,11 +39,11 @@ if KIT:
     NAME += '-kit'
 FRONT_RAILS = []      # kit: open-railing fronts, laid flat as separate pieces
 # spools (user's slot order): brick red, Snapmaker SnapSpeed PLA Green #2D9E59 (Christmas bundle), black, white -- no dark-green spool (user 2026-11-21), so both
-# glazed-brick greens are mixes: bottle green = green + black, light grey-green = white + green
+# the glazed-brick string courses, quoins and arch bands are plain spool green (user 2026-12-18: the green/black mix
+# banded badly at 0.2 mm), so only stone and roof are mixes
 PALETTE = [('brick', '8C4A3A'), ('green', '2D9E59'), ('dark', '23292F'), ('white', 'EEEAE0'),
-           ('greenmix', '286344'), ('stonemix', 'A7A6A2'), ('roofmix', '747676')]
-MIXES = {'greenmix': ('green', 'dark', 50),   # the SnapSpeed green is bright: half black for the glazed bottle green
-         'stonemix': ('white', 'dark', 35), 'roofmix': ('white', 'dark', 60)}
+           ('stonemix', 'A7A6A2'), ('roofmix', '747676')]
+MIXES = {'stonemix': ('white', 'dark', 35), 'roofmix': ('white', 'dark', 60)}
 ROLES = dict(brick='mass', slate='roof', glass='opening', red='opening', white='drop', stone='drop', concrete='drop',
              dark='drop', bronze='drop', green='drop')
 COLOUR = dict(brick='brick', slate='roofmix', glass='dark', red='dark')
@@ -96,7 +98,7 @@ body = (body ^ orn.to_manifold(trimesh.creation.extrude_polygon(B.foot, 40)).tra
 roof = orn.roof_skin(H, T, x0, y0, res, 0.9 * MM, body)
 GABLE = []   # filled below, once the facade frames exist
 if LIT:
-    cav = orn.cavity_from_heightfield(H, x0, y0, res, WALL)
+    cav = orn.cavity_from_heightfield(H, x0, y0, res, WALL, hip_from_walls=True)   # no brick islands in the hollow (user 2026-12-18)
     body = body - cav; roof = roof - cav
 
 
@@ -139,7 +141,13 @@ OPEN['E4'] = [dict(g[0], u0=min(o['u0'] for o in g), u1=max(o['u1'] for o in g),
 
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['brick', 'roofmix', 'stonemix', 'greenmix', 'green', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
+m.set_priority(['brick', 'roofmix', 'stonemix', 'green', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
+# per-object slicer overrides baked into the 3mf (user 2026-12-17: print faster). 0.2 mm layers, except 0.1 mm (the
+# Snapmaker colour-mixing preset's height) where the mixes show: the stone plinth and the grey roof (m.layer_ranges,
+# set below once the roof is built; user 2026-12-18: banding at 0.2 looked bad). The solid brick block is ~170 cm3, so
+# sparse lightning infill (5%: user 2026-12-18 'minimize infill'; lightning only props the top skins) and 2 walls save most of the time; the colour inlays are 0.8 mm deep, inside the 2 walls
+m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
+                        top_shell_layers='4', bottom_shell_layers='3')
 cuts, adds, accents, accent_holes = [], [], [], []
 
 def window(fk, o, kind, mullion=False, transom=True, arch_band=True, door=False):
@@ -242,6 +250,14 @@ for F in FLOORS:
         ua, ub = u4(a, b)
         OPEN['E4'].append(dict(u0=ua, u1=ub, w0=F + sill, w1=F + HEAD, s=s4, kind=kind, F=F))
 balc_zones = []
+# 45-degree white braces are built at assembly (see 'braces' below), once the window cuts are known, so each one's
+# wall-side foot can be checked against the brick: Orca flagged two that started in mid-air (floating regions, user
+# 2026-12-18): their feet are pushed further into the wall until they land on brick, or dropped where there is none
+BRACES = []
+def brace(fr, s_w, zt, depth, u0, u1, end=0.0):
+    """45-degree brace under a slab: top along the slab underside from the wall (s_w) out to s_w + depth, foot on the
+    wall depth + TIN below; end > 0 gives the outer end a short vertical face that tall."""
+    BRACES.append((fr, s_w, zt, depth, u0, u1, end))
 def slab_and_rail(fr, s_w, ua, ub, zf, depth, ends, brackets=True, face=None):
     adds.append(('white', fr.box(ua, ub, zf - SLAB, zf, s_w - TIN, s_w + depth)))
     adds.extend(open_rail(fr, ua, ub, s_w + depth, zf, side_ends=ends, s_wall=s_w))
@@ -260,7 +276,7 @@ def slab_and_rail(fr, s_w, ua, ub, zf, depth, ends, brackets=True, face=None):
             uk = want if free(want) else min(cands, key=lambda c: abs(c - want))
             if all(abs(uk - p) > 0.6 for p in placed): placed.append(uk)
         for uk in placed:
-            adds.append(('white', fr.side_prism([(s_w - TIN, zt), (s_w + depth, zt), (s_w - TIN, zb)], uk, uk + BW)))
+            brace(fr, s_w, zt, depth, uk, uk + BW)
 SB0, SB1 = 0.55, 2.15                 # side balcony on E3 (plan: 1.57 m, by the rear corner), photo: one per floor
 for i, F in enumerate(FLOORS):
     if i < 2:   # floors 1-2: rear balcony on the party-wall half + side balcony
@@ -280,12 +296,12 @@ for i, F in enumerate(FLOORS):
     zt = F - SLAB
     for a in (SB0, SB1 - 0.18):
         ue = u3(a, a + 0.18)
-        adds.append(('white', fr3.side_prism([(s3 - TIN, zt), (s3 + WD, zt), (s3 + WD, zt - 0.15), (s3 - TIN, zt - WD - TIN)], ue[0], ue[1])))
+        brace(fr3, s3, zt, WD, ue[0], ue[1], end=0.15)
 # braces under the free ends of the floor-3 side wrap
 zt = FLOORS[-1] - SLAB
 for a in (2.98 - 0.18, -BD):
     ue = u3(a, a + 0.18)
-    adds.append(('white', fr3.side_prism([(s3 - TIN, zt), (s3 + WD, zt), (s3 + WD, zt - 0.15), (s3 - TIN, zt - WD - TIN)], ue[0], ue[1])))
+    brace(fr3, s3, zt, WD, ue[0], ue[1], end=0.15)
 # white-framed glass canopy over the top side balcony. The real one stands on two rust posts from the ground; they
 # printed as brick-red downpipes and were dropped (user 2026-11-22), so the canopy hangs on 45-degree white braces
 # like the balconies (same spots, clear of the French door below)
@@ -295,7 +311,7 @@ CT = max(0.12, 0.5 * MM)
 adds.append(('white', fr3.box(ue[0], ue[1], ZCAN, ZCAN + CT, s3 - TIN, s3 + WD)))
 for a in (SB0, SB1 - 0.18):
     ub_ = u3(a, a + 0.18)
-    adds.append(('white', fr3.side_prism([(s3 - TIN, ZCAN), (s3 + WD, ZCAN), (s3 + WD, ZCAN - 0.15), (s3 - TIN, ZCAN - WD - TIN)], ub_[0], ub_[1])))
+    brace(fr3, s3, ZCAN, WD, ub_[0], ub_[1], end=0.15)
 # rear windows: rectangular, Juliet railings where there is no balcony
 for o in OPEN['E4']:
     window('E4', o, 'rect', mullion=(o['u1'] - o['u0'] > 1.0 and o.get('kind') != 'wide'), arch_band=False)
@@ -323,8 +339,8 @@ for fk in ('E1', 'E2'):
         strips.append(sbox(f['u0'], z - 0.12 - BAND, f['u1'], z - 0.12))                       # sill course
         sp = max(o['w1'] for o in same) - 0.26
         strips.append(sbox(f['u0'], sp - BAND / 2, f['u1'], sp + BAND / 2))                     # springing course
-    if fk == 'E2':
-        strips += [sbox(f['u0'], 0.55, f['u0'] + 0.2, 14.3), sbox(f['u1'] - 0.2, 0.55, f['u1'], 14.3)]   # quoins
+    # no quoins (user 2026-12-17, print speed): the two full-height green strips put the green/black mix on ~240 extra
+    # layers, ~136 tool changes (~18 min on the toolchanger) for a 1 mm stripe at each gable corner
     accents.append((fk, unary_union(strips).difference(holes), f['s']))
 plinths = [(k, sbox(f['u0'] - 0.02, 0.0, f['u1'] + 0.02, 0.55), f['s']) for k, f in FAC.items()]   # stone plinth
 # the walls are not quite planar (E1's left bay leans ~2.5 cm out over 2.2 m), so a single face-plane inlay sinks into
@@ -334,7 +350,7 @@ def wall_s(fk, ua, ub):
     fr = FAC[fk]['fr']; s = _bd @ fr.n[:2]; u = _bd @ fr.u[:2]
     sel = (u > ua - 0.05) & (u < ub + 0.05) & (np.abs(s - FAC[fk]['s']) < 0.3)
     return float(s[sel].max()) if sel.any() else FAC[fk]['s']
-for key, lst in (('stonemix', plinths), ('greenmix', accents)):
+for key, lst in (('stonemix', plinths), ('green', accents)):
     for fk, g, s_w in lst:
         if g.is_empty: continue
         ua, _, ub, _ = g.bounds
@@ -355,44 +371,57 @@ for fk in ('E1', 'E3', 'E4'):
         u = ua + 0.09 + i * 0.3
         adds.append(('brick', fr.side_prism([(sw - 0.05, ZEAVE - 0.52), (sw, ZEAVE - 0.52), (sw + 0.1, ZEAVE - 0.42), (sw + 0.1, ZEAVE - 0.34), (sw - 0.05, ZEAVE - 0.34)], u, u + 0.13)))
 
-# ------------------------------------------------------------------ roof terrace railing on the parapet
-rh = int(round(PARA / 2 / res)); yy2, xx2 = np.mgrid[-rh:rh + 1, -rh:rh + 1]
-rail_mask = ndimage.binary_dilation(terr, structure=(xx2 * xx2 + yy2 * yy2) <= rh * rh)
-cr = max(measure.find_contours(rail_mask.astype(float), 0.5), key=len)
-line = SP([(x0 + c[1] * res, y0 + c[0] * res) for c in cr]).buffer(0).simplify(0.05)
-if line.geom_type != 'Polygon': line = max(line.geoms, key=lambda p: p.area)
-ringp = line.buffer(RT / 2).difference(line.buffer(-RT / 2))
-RH = 0.9
-adds.append(('dark', orn.to_manifold(trimesh.creation.extrude_polygon(ringp, TOPR)).translate([0, 0, ZFLAT + RH - TOPR])))
-Lr = line.exterior.length
-for i in range(int(Lr / 0.5)):
-    p = line.exterior.interpolate(i * 0.5)
-    adds.append(('dark', orn.box(p.x - RT / 2, p.x + RT / 2, p.y - RT / 2, p.y + RT / 2, ZFLAT - 0.05, ZFLAT + RH)))
+# ------------------------------------------------------------------ hanging arch on the roof
+# the parapet railing is gone (user 2026-12-17: fiddly and slow, dark posts on every top layer) and so is the brick
+# stair hatch (user 2026-12-18: loop straight out of the roof, in the roof grey). The terrace is ~4.8 mm deep, so the
+# half-loop is 12 mm across: its feet are buried in the terrace floor over the centre of mass and its top clears the
+# parapet by ~1.2 mm, with a 7.6 x 3.8 mm opening for the wire
+_tm = orn.to_trimesh(body); HXY = _tm.center_mass[:2].copy()
+ARCH_OD, ARCH_TUBE = 12.0, 2.2
 
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
 body = body - cut; roof = roof - cut
+# braces: the foot must land on brick. Probe just inside the foot; push it deeper into the wall (up to 0.8 m) where
+# a window cut or a chamfered corner leaves it in mid-air, and drop a brace with no wall behind it at all
+_btm = orn.to_trimesh(body)
+dropped_braces = 0
+for fr, s_w, zt, depth, u0, u1, end in BRACES:
+    um = (u0 + u1) / 2
+    for extra in np.arange(0.0, 0.81, 0.05):
+        sf = s_w - TIN - extra; zb = zt - depth - TIN - extra
+        P = um * fr.u + (sf + 0.03) * fr.n; P[2] = zb + 0.03
+        if _btm.contains([P])[0]: break
+    else:
+        dropped_braces += 1; continue
+    prof = [(sf, zt), (s_w + depth, zt)] + ([(s_w + depth, zt - end)] if end else []) + [(sf, zb)]
+    adds.append(('white', fr.side_prism(prof, u0, u1)))
+print('braces', len(BRACES), 'dropped', dropped_braces)
 if KIT:
     import kit
-    # whole spools only: bottle green -> green, stone -> white, slate roof -> black
-    KMAP = dict(greenmix='green', stonemix='white', roofmix='dark')
+    # whole spools only: stone -> white, slate roof -> black
+    KMAP = dict(stonemix='white', roofmix='dark')
     m = orn.Model(NAME, PALETTE[:4]); m.set_priority(['brick', 'green', 'dark', 'white'])
     m.add('brick', body); m.add('dark', roof)
     for col, s_ in GABLE: m.add(KMAP.get(col, col), s_)
     for col, s in adds:
-        if col in ('greenmix', 'stonemix'): s = s - cut
+        if col in ('green', 'stonemix'): s = s - cut
         m.add(KMAP.get(col, col), s)
     rep = kit.finish_kit(m, S, os.path.join(ROOT, 'out', NAME), {k: (f['fr'].n, f['s']) for k, f in FAC.items()},
                          T=2.0 * MM, z_roof=ZEAVE + 0.14, rails=FRONT_RAILS,
-                         ring=dict(key='dark', embed_z=ZFLAT - TDEPTH, ring_od_mm=15.0, tube_mm=3.0))
+                         ring=dict(key='dark', xy=HXY, arch=True, ring_od_mm=ARCH_OD, tube_mm=ARCH_TUBE))
     print(json.dumps(rep, indent=1)[:4000])
     sys.exit(0)
 m.add('brick', body); m.add('roofmix', roof)
+# 0.1 mm layers where the mixes show: the stone plinth (0.55 m) and the grey roof up to the top (loop included)
+_zr = roof.bounding_box()[2] * S
+m.layer_ranges = [(0, round(0.55 * S + 0.6, 1), {'layer_height': '0.1'}), (round(_zr - 0.4, 1), 200, {'layer_height': '0.1'})]
 for col, s_ in GABLE: m.add(col, s_)
 for col, s in adds:
-    if col in ('greenmix', 'stonemix'): s = s - cut
+    if col in ('green', 'stonemix'): s = s - cut
     m.add(col, s)
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_embed_z=ZFLAT - TDEPTH, ring_od_mm=15.0, ring_tube_mm=3.0)
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=HXY, ring_arch=True,
+                            ring_od_mm=ARCH_OD, ring_tube_mm=ARCH_TUBE)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 
 # what to set up in Snapmaker Orca: the 3mf already puts the mixed parts on filaments 5-7 (green, stone, roof)
@@ -401,8 +430,9 @@ lines = [f'{NAME}: Snapmaker Orca filament slots', '']
 for i, (k, h) in enumerate(PALETTE, 1):
     mx = MIXES.get(k)
     lines.append(f'  {i}  {k:9s} #{h}' + (f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}' if mx else ''))
-lines += ['', 'Load brick, green, black, white into slots 1-4 in that order (green itself prints nothing on its own).',
-          'The 3mf carries the three mixes (project_settings.config mixed_filament_definitions), so Snapmaker Orca',
-          'creates filaments 5-7 on open; if they are missing, add them by hand (Color Mixing > +) in this order:',
-          'bottle green (5), stone (6), roof (7).']
+lines += ['', 'Open the 3mf in Snapmaker Orca (File > Open Project, or double-click). It carries a complete Snapmaker U1',
+          '(0.4 nozzle) project: the four spool colours, the two mixes and the fast settings (0.2 mm layers, with 0.1 mm',
+          'height-range modifiers on the stone plinth and the grey roof where the mixes show; 2 walls, 5% lightning',
+          'infill, 4 top / 3 bottom layers), with the printer G-code intact.',
+          'Load brick, green, black, white into toolheads 1-4.']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

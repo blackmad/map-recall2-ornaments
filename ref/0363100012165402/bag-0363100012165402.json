@@ -1,0 +1,66 @@
+{
+  "_links":{
+  "schema":"https://schemas.data.amsterdam.nl/datasets/bag/panden/v1",
+  "self":{
+  "href":"https://api.data.amsterdam.nl/v1/bag/panden/0363100012165402?_format=json&volgnummer=3",
+  "title":"0363100012165402",
+  "identificatie":"0363100012165402",
+  "volgnummer":3
+},
+  "bevatVerblijfsobjecten":[
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000640235?_format=json&volgnummer=2","title":"0363010000640235","identificatie":"0363010000640235","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000640236?_format=json&volgnummer=2","title":"0363010000640236","identificatie":"0363010000640236","volgnummer":2},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000640237?_format=json&volgnummer=1","title":"0363010000640237","identificatie":"0363010000640237","volgnummer":1},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/verblijfsobjecten/0363010000986432?_format=json&volgnummer=2","title":"0363010000986432","identificatie":"0363010000986432","volgnummer":2}
+],
+  "ligtInBouwblok":{
+  "href":"https://api.data.amsterdam.nl/v1/gebieden/bouwblokken/03630012099138?_format=json&volgnummer=1",
+  "title":"AE44",
+  "identificatie":"03630012099138",
+  "volgnummer":1
+},
+  "ligtInBuurt":{
+  "href":"https://api.data.amsterdam.nl/v1/gebieden/buurten/03630980000166?_format=json&volgnummer=1",
+  "title":"Vondelparkbuurt-West",
+  "identificatie":"03630980000166",
+  "volgnummer":1
+},
+  "heeftDossier":null,
+  "heeftOnderzoeken":[
+  {"href":"https://api.data.amsterdam.nl/v1/bag/onderzoeken/0363100012165402.geometrie?_format=json&volgnummer=2","title":"0363100012165402.geometrie","identificatie":"0363100012165402.geometrie","volgnummer":2,"beginGeldigheid":"2023-09-09T00:00:00","eindGeldigheid":null},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/onderzoeken/0363100012165402.oorspronkelijk%20bouwjaar?_format=json&volgnummer=2","title":"0363100012165402.oorspronkelijk bouwjaar","identificatie":"0363100012165402.oorspronkelijk bouwjaar","volgnummer":2,"beginGeldigheid":"2023-09-09T00:00:00","eindGeldigheid":null},
+  {"href":"https://api.data.amsterdam.nl/v1/bag/onderzoeken/0363100012165402.status?_format=json&volgnummer=2","title":"0363100012165402.status","identificatie":"0363100012165402.status","volgnummer":2,"beginGeldigheid":"2023-09-09T00:00:00","eindGeldigheid":null}
+]
+},
+  "identificatie":"0363100012165402",
+  "volgnummer":3,
+  "plusvolgnummer":9,
+  "registratiedatum":"2023-09-09T15:24:34.592000",
+  "geconstateerd":false,
+  "geometrie":{
+  "type":"Polygon",
+  "coordinates":[
+  [[119055.225,485671.104],[119050.656,485669.254],[119055.599,485657.039],[119055.52,485657.01],[119055.71,485656.55],[119055.785,485656.578],[119056.22,485656.74],[119056.209,485656.779],[119060.41,485658.425],[119055.225,485671.104]]
+]
+},
+  "oorspronkelijkBouwjaar":1883,
+  "statusCode":null,
+  "statusOmschrijving":"Pand in gebruik",
+  "beginGeldigheid":"2023-09-09T00:00:00",
+  "eindGeldigheid":null,
+  "documentdatum":"2023-09-09",
+  "documentnummer":"GV00007150_AC00AC",
+  "naam":null,
+  "liggingCode":null,
+  "liggingOmschrijving":"Tussengebouw",
+  "typeWoonobject":"Meerdere woningen",
+  "ligtInBouwblokId":"03630012099138",
+  "ligtInBuurtId":"03630980000166",
+  "aantalBouwlagen":null,
+  "hoogsteBouwlaag":null,
+  "laagsteBouwlaag":null,
+  "heeftDossierId":null,
+  "bagprocesCode":null,
+  "bagprocesOmschrijving":"Correctie",
+  "datumActueelTot":null
+}

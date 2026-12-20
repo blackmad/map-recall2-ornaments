@@ -1,0 +1,11 @@
+warehouse-9n9th: Snapmaker Orca filament slots
+
+  1  brick #8C4A3A
+  2  yellow #F2B705 (unused here)
+  3  dark  #23292F
+  4  white #EEEAE0
+  5  roofmix #747676   MIXED: filament 4 (white) + filament 3 (dark), 60% dark (hanging loop only)
+  6  tanmix #C7AD85   MIXED (layer cycle): 35% yellow + 35% dark + 30% white (unused here)
+
+Open the 3mf in Snapmaker Orca: complete U1 project, 0.2 mm layers with 0.1 mm only over the grey loop,
+2 walls, 5% lightning infill. Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.

@@ -10,6 +10,7 @@ import io, json, math, os, zipfile, datetime
 import numpy as np
 import trimesh
 from manifold3d import Manifold, Mesh, CrossSection, OpType, FillRule, JoinType
+import orca_project
 
 def cs_of(poly):
     if isinstance(poly, CrossSection): return poly
@@ -143,12 +144,19 @@ class Model:
         self.name = name; self.palette = palette
         self.parts = {k: [] for k, _ in palette}
         self.priority = [k for k, _ in palette]   # later wins; override with set_priority
+        self.aliases = {}
+
+    def alias(self, key, spool):
+        """A role with its own place in the priority that prints with another palette key's spool (e.g. roofs in the
+        same black as the dark brick, but above the white frames that the dark brick must not cover)."""
+        self.parts[key] = []; self.aliases[key] = spool
 
     def add(self, key, m):
         if m is not None and not m.is_empty(): self.parts[key].append(m)
 
     def set_priority(self, low_to_high):
-        self.priority = list(low_to_high)
+        # a key listed twice (two roles sharing one spool) keeps its highest place
+        self.priority = [k for i, k in enumerate(low_to_high) if k not in low_to_high[i + 1:]]
 
     def resolve(self):
         solids = {k: union(v) for k, v in self.parts.items()}
@@ -156,6 +164,8 @@ class Model:
         for k in reversed(self.priority):
             s = solids[k] - taken if not taken.is_empty() else solids[k]
             out[k] = s; taken = union([taken, solids[k]])
+        for k, spool in self.aliases.items():
+            out[spool] = union([out[spool], out.pop(k)])
         return out
 
 # ---------------------------------------------------------------- ring
@@ -213,82 +223,132 @@ def hex2rgb(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def mixed_filament_definitions(palette, mixes):
     """Snapmaker Orca (FullSpectrum) `mixed_filament_definitions` string: one ';'-joined row per mix, in palette order,
     which is the order the slicer numbers them (filament 5, 6, ... after the physical spools).
-    Pair row: A,B,enabled,custom,B%,0,g,w,m2,z0,xa0,xb0,d0,o0,u<id>,cm0 with A,B 1-based physical slots."""
+    Pair row: A,B,enabled,custom,B%,0,g,w,m2,z0,xa0,xb0,d0,o0,u<id>,cm0 with A,B 1-based physical slots.
+    3+ spools (Snapmaker/OrcaSlicer src/libslic3r/MixedFilament.cpp): g<ids> w<weights a/b/c> m0 (layer cycle)."""
     phys = [k for k, _ in palette if k not in mixes]
     rows = []
     for i, k in enumerate([k for k, _ in palette if k in mixes]):
+        if isinstance(mixes[k][0], tuple):   # ((a, b, c, ...), (wa, wb, wc, ...)): a layer-cycle gradient of 3+ spools
+            ids, ws = mixes[k]
+            ix = [phys.index(c) + 1 for c in ids]
+            rows.append(f'{ix[0]},{ix[1]},1,1,50,0,g{"".join(map(str, ix))},w{"/".join(map(str, ws))},m0,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
+            continue
         a, b, pct = mixes[k]
         ia, ib = phys.index(a) + 1, phys.index(b) + 1
         if ia > ib: ia, ib, pct = ib, ia, 100 - pct      # lower slot first; the percentage belongs to the second
         rows.append(f'{ia},{ib},1,1,{pct},0,g,w,m2,z0,xa0,xb0,d0,o0,u{i + 1},cm0')
     return ';'.join(rows)
 
+def separate_pinches(v, f, nudge=0.005):
+    """Manifold keeps two solids that touch along an edge or at a corner as separate vertices at the same point. Orca
+    merges vertices by position on load and then counts those edges as non-manifold (user 2026-12-19: 114 on the
+    warehouse), so move each such copy `nudge` mm towards the middle of its own faces."""
+    v = np.array(v, float)
+    _, inv, cnt = np.unique(v.round(4), axis=0, return_inverse=True, return_counts=True)
+    dup = np.flatnonzero(cnt[inv.ravel()] > 1)
+    if not len(dup): return v
+    cen = v[f].mean(1)
+    acc = np.zeros_like(v); n = np.zeros(len(v))
+    for j in range(3):
+        np.add.at(acc, f[:, j], cen); np.add.at(n, f[:, j], 1)
+    d = acc[dup] / np.maximum(n[dup], 1)[:, None] - v[dup]
+    v[dup] += nudge * d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+    return v
+
+def mix_desc(palette, mixes, k):
+    """'   MIXED: ...' for a MIXES.txt line (empty for a plain spool)."""
+    keys = [p for p, _ in palette]; mx = mixes.get(k)
+    if not mx: return ''
+    if isinstance(mx[0], tuple):
+        return '   MIXED (layer cycle): ' + ' + '.join(f'{w}% filament {keys.index(c) + 1} ({c})' for c, w in zip(*mx))
+    return f'   MIXED: filament {keys.index(mx[0]) + 1} ({mx[0]}) + filament {keys.index(mx[1]) + 1} ({mx[1]}), {mx[2]}% {mx[1]}'
+
 def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, settings=None, layer_ranges=None):
     """parts: dict key -> trimesh (mm). One object made of one part per colour; extruder = palette order.
     fixed_slots: extruder = the key's position in the full palette even when earlier keys have no geometry (needed when
     slots 5+ are Snapmaker Orca mixed filaments, whose ids sit after the physical spools).
-    mixes: key -> (physical key a, physical key b, percent of b); written into project_settings.config so Snapmaker
-    Orca creates the mixed filaments on open (requires fixed_slots, with the mixes listed after the physical spools).
-    settings: Orca/Bambu object-level overrides (e.g. layer_height, sparse_infill_density), shown under the object in
-    the slicer's object list and applied on top of whatever printer/process preset is picked.
-    layer_ranges: [(z0_mm, z1_mm, {opt: value})] height-range modifiers (Metadata/layer_config_ranges.xml), e.g. finer
-    layers over a logo only. The one object in the file is object 1."""
+    mixes: key -> (physical key a, physical key b, percent of b); Snapmaker Orca mixed filaments (requires fixed_slots,
+    with the mixes listed after the physical spools).
+    Metadata/project_settings.config is a COMPLETE Snapmaker U1 (0.4) config (tools/orca_project.py) with the spool
+    colours, the mixes and `settings` in it, so the 3mf opens as a project with everything set. (A partial config made
+    Orca fill the missing keys with defaults, wiping the printer G-code: "G92 E0 in layer_gcode", user 2026-12-18.)
+    settings: Orca process keys -> values, set both in the project's process and as per-object overrides, e.g.
+    layer_height, sparse_infill_density.
+    layer_ranges: [(z0_mm, z1_mm, {key: value})] height-range modifiers (Metadata/layer_config_ranges.xml), e.g. finer
+    layers only where mixed filaments show."""
+    return write_plate(path, [dict(name=name, parts=parts, layer_ranges=layer_ranges)], palette, fixed_slots, mixes, settings)
+
+
+def write_plate(path, objects, palette, fixed_slots=False, mixes=None, settings=None):
+    """Several ornaments on one plate sharing one spool set (tools/plate.py); see write_3mf for the other arguments.
+    objects: [dict(name, parts {key: trimesh mm}, layer_ranges=None, xy=None)]; xy = bed position of the object's
+    bounding-box centre (default: the bed centre). Returns the palette keys used."""
     mixes = mixes or {}
-    keys = [k for k, _ in palette if k in parts and len(parts[k].faces)]
     hexes = dict(palette)
-    objs = []; comp_ids = []
+    pal_keys = [k for k, _ in palette]
+    used = [k for k in pal_keys if any(k in o['parts'] and len(o['parts'][k].faces) for o in objects)]
+    xml_objs, items, cfg_objs, insts, ranges_xml = [], [], [], [], []
     oid = 1
-    xml_objs = []
-    for k in keys:
-        m = parts[k]
-        v = '\n'.join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in m.vertices)
-        t = '\n'.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
-        xml_objs.append(f'<object id="{oid}" name="{k}" type="model"><mesh><vertices>\n{v}\n</vertices><triangles>\n{t}\n</triangles></mesh></object>')
-        comp_ids.append((oid, k)); oid += 1
-    parent = oid
-    comps = ''.join(f'<component objectid="{i}"/>' for i, _ in comp_ids)
-    xml_objs.append(f'<object id="{parent}" name="{name}" type="model"><components>{comps}</components></object>')
-    # place on a 256x256 bed centre
-    allv = np.vstack([parts[k].vertices for k in keys])
-    mn, mx = allv.min(0), allv.max(0)
-    tx, ty, tz = 128 - (mn[0] + mx[0]) / 2, 128 - (mn[1] + mx[1]) / 2, -mn[2]
+    for n, o in enumerate(objects, 1):
+        parts = o['parts']
+        keys = [k for k in pal_keys if k in parts and len(parts[k].faces)]
+        comp_ids = []
+        for k in keys:
+            m = parts[k]
+            v = '\n'.join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in separate_pinches(m.vertices, np.asarray(m.faces)))
+            t = '\n'.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
+            xml_objs.append(f'<object id="{oid}" name="{k}" type="model"><mesh><vertices>\n{v}\n</vertices><triangles>\n{t}\n</triangles></mesh></object>')
+            comp_ids.append((oid, k)); oid += 1
+        parent = oid; oid += 1
+        comps = ''.join(f'<component objectid="{i}"/>' for i, _ in comp_ids)
+        xml_objs.append(f'<object id="{parent}" name="{o["name"]}" type="model"><components>{comps}</components></object>')
+        allv = np.vstack([parts[k].vertices for k in keys])
+        mn, mx = allv.min(0), allv.max(0)
+        cx, cy = o.get('xy') or (128, 128)
+        tx, ty, tz = cx - (mn[0] + mx[0]) / 2, cy - (mn[1] + mx[1]) / 2, -mn[2]
+        items.append(f'<item objectid="{parent}" transform="1 0 0 0 1 0 0 0 1 {tx:.4f} {ty:.4f} {tz:.4f}" printable="1"/>')
+        slot = {k: (pal_keys.index(k) if fixed_slots else used.index(k)) + 1 for k in keys}
+        parts_cfg = ''.join(
+            f'<part id="{i}" subtype="normal_part"><metadata key="name" value="{k} ({hexes[k]})"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="{slot[k]}"/></part>'
+            for i, k in comp_ids)
+        obj_cfg = ''.join(f'\n    <metadata key="{k}" value="{v}"/>' for k, v in (settings or {}).items())
+        cfg_objs.append(f'  <object id="{parent}">\n    <metadata key="name" value="{o["name"]}"/>\n'
+                        f'    <metadata key="extruder" value="1"/>{obj_cfg}\n    {parts_cfg}\n  </object>')
+        insts.append(f'<model_instance><metadata key="object_id" value="{parent}"/><metadata key="instance_id" value="0"/>'
+                     f'<metadata key="identify_id" value="{parent}"/></model_instance>')
+        if o.get('layer_ranges'):   # object ids here count the build's objects from 1
+            rs = ''.join(f'  <range min_z="{a:g}" max_z="{b:g}">\n   <option opt_key="extruder">0</option>\n'
+                         + ''.join(f'   <option opt_key="{k}">{v}</option>\n' for k, v in opts.items()) + '  </range>\n'
+                         for a, b, opts in o['layer_ranges'])
+            ranges_xml.append(f' <object id="{n}">\n{rs} </object>\n')
+    title = objects[0]['name'] if len(objects) == 1 else os.path.splitext(os.path.basename(path))[0]
     model = f'''<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
 <metadata name="Application">map-recall2 ornament builder</metadata>
 <metadata name="BambuStudio:3mfVersion">1</metadata>
-<metadata name="Title">{name}</metadata>
+<metadata name="Title">{title}</metadata>
 <metadata name="CreationDate">{datetime.date.today().isoformat()}</metadata>
 <resources>
 {chr(10).join(xml_objs)}
 </resources>
-<build><item objectid="{parent}" transform="1 0 0 0 1 0 0 0 1 {tx:.4f} {ty:.4f} {tz:.4f}" printable="1"/></build>
+<build>{''.join(items)}</build>
 </model>'''
-    slot = {k: ([p for p, _ in palette].index(k) if fixed_slots else keys.index(k)) + 1 for k in keys}
-    parts_cfg = ''.join(
-        f'<part id="{i}" subtype="normal_part"><metadata key="name" value="{k} ({hexes[k]})"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="{slot[k]}"/></part>'
-        for i, k in comp_ids)
-    obj_cfg = ''.join(f'<metadata key="{k}" value="{v}"/>' for k, v in (settings or {}).items())
     cfg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <config>
-  <object id="{parent}">
-    <metadata key="name" value="{name}"/>
-    <metadata key="extruder" value="1"/>
-    {obj_cfg}{parts_cfg}
-  </object>
+{chr(10).join(cfg_objs)}
   <plate><metadata key="plater_id" value="1"/><metadata key="locked" value="false"/>
-    <model_instance><metadata key="object_id" value="{parent}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="{parent}"/></model_instance>
+    {''.join(insts)}
   </plate>
 </config>'''
-    filament_colours = ';'.join('#' + hexes[k].upper() for k in keys)
-    project = None
+    filament_colours = ';'.join('#' + hexes[k].upper() for k in used)
     if mixes:
         assert fixed_slots, 'mixed filaments need fixed_slots'
-        phys = [k for k, _ in palette if k not in mixes]
-        assert [k for k, _ in palette][:len(phys)] == phys, 'physical spools must come before the mixes in the palette'
-        project = json.dumps({"from": "project", "name": name,
-                              "filament_colour": ['#' + hexes[k].upper() for k in phys],
-                              "filament_type": ["PLA"] * len(phys),
-                              "mixed_filament_definitions": mixed_filament_definitions(palette, mixes)}, indent=4)
+        phys = [k for k in pal_keys if k not in mixes]
+        assert pal_keys[:len(phys)] == phys, 'physical spools must come before the mixes in the palette'
+    else:
+        phys = pal_keys if fixed_slots else used
+    project = orca_project.project_settings(['#' + hexes[k].upper() for k in phys],
+                                            mixed_filament_definitions(palette, mixes) if mixes else '', settings)
     ct = '''<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/><Default Extension="png" ContentType="image/png"/></Types>'''
     rels = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -299,14 +359,11 @@ def write_3mf(path, name, parts, palette, fixed_slots=False, mixes=None, setting
         z.writestr('3D/3dmodel.model', model)
         z.writestr('Metadata/model_settings.config', cfg)
         z.writestr('Metadata/filament_colours.txt', filament_colours + '\n')
-        if project: z.writestr('Metadata/project_settings.config', project)
-        if layer_ranges:
-            rng = ''.join(f'\n  <range min_z="{a:.2f}" max_z="{b:.2f}">'
-                          + ''.join(f'\n   <option opt_key="{k}">{v}</option>' for k, v in opts.items()) + '\n  </range>'
-                          for a, b, opts in layer_ranges)
+        z.writestr('Metadata/project_settings.config', project)
+        if ranges_xml:
             z.writestr('Metadata/layer_config_ranges.xml',
-                       f'<?xml version="1.0" encoding="utf-8"?>\n<objects>\n <object id="1">{rng}\n </object>\n</objects>\n')
-    return keys
+                       f'<?xml version="1.0" encoding="utf-8"?>\n<objects>\n{"".join(ranges_xml)}</objects>\n')
+    return used
 
 # ---------------------------------------------------------------- checks
 
@@ -333,7 +390,8 @@ def printability_report(parts_mm: dict, min_feature=0.6, union_m=None):
         probe = U.triangles_center[idx] - np.array([0, 0, 0.05])
         solid = np.zeros(len(idx), bool)
         for pm in parts_mm.values():
-            if pm.is_watertight: solid |= pm.contains(probe)
+            if pm.is_watertight:    # in batches: trimesh's ray containment test can need GBs for one big query
+                for c0 in range(0, len(probe), 200): solid[c0:c0 + 200] |= pm.contains(probe[c0:c0 + 200])
         over[idx[solid]] = False
     zs = np.round(zc[over]).astype(int)
     rep['_exterior'] = dict(overhang_mm2=round(float(a[over].sum()), 2),
@@ -410,7 +468,8 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
     keys = write_3mf(os.path.join(out_dir, f'{model.name}-4colour.3mf'), model.name, parts, model.palette,
                      fixed_slots=getattr(model, 'fixed_slots', False), mixes=getattr(model, 'mixes', None),
                      settings=getattr(model, 'print_settings', None), layer_ranges=getattr(model, 'layer_ranges', None))
-    rep, ov = printability_report(parts, union_m=union(list(man_mm.values())))
+    # round-trip the union through a mesh: decompose() on the un-evaluated boolean tree can run out of memory (>14 GB)
+    rep, ov = printability_report(parts, union_m=to_manifold(to_trimesh(union(list(man_mm.values())))))
     if os.environ.get('ORN_THIN') == '1':
         try: rep['_thin'] = thin_report(parts)
         except Exception as e: rep['_thin'] = str(e)
@@ -441,11 +500,15 @@ def facade_outline(tm, grow=0.0):
     if not contours: return None
     return CrossSection(contours, FillRule.EvenOdd)
 
-def cavity_from_heightfield(H, x0, y0, res, wall, flat_slope=0.35):
+def cavity_from_heightfield(H, x0, y0, res, wall, flat_slope=0.35, hip_from_walls=False):
     """Hollow interior for a lit ornament (open bottom).
     Ceiling follows the roof `wall` below it (footprint eroded by `wall`). Pitched ceilings print
     unsupported; every flat plateau of the ceiling is replaced by a 45-degree hipped pyramid so
-    nothing needs bridging."""
+    nothing needs bridging.
+    hip_from_walls: instead, one 45-degree hipped ceiling rising from the walls, min(ceiling, Zw + distance to the
+    wall), Zw as high as keeps it under the roof on 95% of the footprint (the rest follows the roof). The per-plateau pyramids leave a low ring wherever a
+    flat region borders higher ceiling (e.g. round a sunken roof terrace), and that ring starts as a brick island in
+    mid-air (Orca 'floating regions', user 2026-12-18); the single hip has no low point away from the walls."""
     from scipy import ndimage
     r = max(1, int(np.ceil(wall / res)))
     yy, xx = np.mgrid[-r:r + 1, -r:r + 1]; se = (xx * xx + yy * yy) <= r * r
@@ -465,6 +528,12 @@ def cavity_from_heightfield(H, x0, y0, res, wall, flat_slope=0.35):
         f[reg] = np.minimum(f0[reg], R - (d.max() - d[reg]))
     f[~inside] = -10.0
     f[f <= 0] = -10.0
+    if hip_from_walls:
+        m = inside & (f0 > 0)
+        dw = ndimage.distance_transform_edt(inside) * res
+        Zw = np.percentile((f0 - dw)[m], 5)   # the lowest 5% of cells keep the roof-following ceiling
+        f = np.where(m, np.minimum(f0, Zw + dw), -10.0)
+        f[f <= 0] = -10.0
     return heightfield_solid(f, x0, y0, res, floor=-wall)
 
 def variant_name(base):

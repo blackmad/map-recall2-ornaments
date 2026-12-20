@@ -10,6 +10,10 @@ and open data), each with a hanging ring. Every building comes in a solid versio
 | Het Pakhuis, Haparandaweg 902–950 (with / without lettering) | `builders/pakhuis.py` |
 | Eerste Helmersstraat 148 | `builders/helmers.py` |
 | Da Costakade 13 | `builders/dacosta.py` |
+| The Warehouse Apartments, 9 N 9th St, Philadelphia (solid only) | `builders/warehouse9n9th.py` |
+| Albert Luthulistraat 28B (solid only) | `builders/luthuli.py` |
+| Borssenburgplein 127 (north end of the block) | `builders/borssenburg.py` |
+| Frederiksstraat 35 + its two neighbours on the Vondelpark (solid only) | `builders/frederiks35.py` |
 
 ## Build
 
