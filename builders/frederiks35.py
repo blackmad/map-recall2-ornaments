@@ -38,6 +38,7 @@ ZCU = 11.27                     # cornice underside
 S = float(os.environ.get('ORN_HEIGHT_MM', 80)) / ZR
 MM = 1 / S
 TIN, RECESS = 0.8 * MM, 1.0 * MM
+WT = 1.6 * MM     # big white areas (render, pilasters, cornice): 0.8 mm let the brick show through (user 2026-12-20)
 FW = 0.6 * MM                    # window bars >= 0.6 mm (blind review)
 print(f'scale 1:{1000 / S:.0f}, 1 mm = {MM:.3f} m')
 
@@ -104,7 +105,7 @@ inl.append(('tilemix', roof))       # solid tile-mix roof: no brick core, so roo
 
 # ------------------------------------------------------------------ white cornice (park front, Frederiksstraat, east return)
 def cornice(fr, u0, u1):
-    prof = [(-TIN, ZCU), (0.08, ZCU), (0.08, 11.85), (0.45, 12.22), (0.45, ZE), (-TIN, ZE)]
+    prof = [(-WT, ZCU), (0.08, ZCU), (0.08, 11.85), (0.45, 12.22), (0.45, ZE), (-WT, ZE)]
     inl.append(('white', fr.side_prism(prof, u0, u1)))
 cornice(front, -0.45, W + 0.45)
 cornice(west, -13.25, 0.45)
@@ -121,10 +122,10 @@ inl.append(('dark', front.box(-0.05, W, 0, 0.35, -TIN, 0.25 * MM)))
 inl.append(('dark', west.box(-13.25, 0.05, 0, 0.35, -TIN, 0.25 * MM)))
 
 # ------------------------------------------------------------------ park front (south): render ground floor, pilasters
-panels.append(('white', front.box(0, W, 0, 3.3, -TIN, 0.02 * MM)))
+panels.append(('white', front.box(0, W, 0, 3.3, -WT, 0.02 * MM)))
 inl.append(('white', front.side_prism([(-TIN, 2.95), (0.03, 2.95), (0.15, 3.07), (0.15, 3.3), (-TIN, 3.3)], -0.15, W + 0.15)))
 for u0, u1 in [(0, 0.7), (4.4, 5.0), (9.3, 9.9), (13.4, W)]:
-    panels.append(('white', front.box(u0, u1, 3.3, ZCU, -TIN, 0.08)))
+    panels.append(('white', front.box(u0, u1, 3.3, ZCU, -WT, 0.08)))
 DOORS_S = {1, 2}                         # nos 37/39 have their front doors on the park side, in the east column
 for i, (x0, x1, _) in enumerate(UNITS):
     xc = (x0 + x1) / 2
@@ -138,7 +139,7 @@ for i, (x0, x1, _) in enumerate(UNITS):
                 window(front, 0.0, uc - 0.52, uc + 0.52, z0, z1)
 
 # ------------------------------------------------------------------ Frederiksstraat front (west), u = -y
-panels.append(('white', west.box(-0.75, 0, 0, ZCU, -TIN, 0.08)))      # corner pilaster
+panels.append(('white', west.box(-0.75, 0, 0, ZCU, -WT, 0.08)))      # corner pilaster
 def wwin(y0, y1, z0, z1, **k): window(west, 0.0, -y1, -y0, z0, z1, **k)
 for y0, y1 in [(2.3, 3.3), (9.13, 10.16), (11.43, 12.45)]:
     for z0, z1 in FLOORS: wwin(y0, y1, z0, z1)
@@ -151,7 +152,7 @@ wwin(6.57, 8.0, 0.0, 2.45, transom=0.8, sill=False, door=True, full_mullion=True
 for x0, x1, y1 in UNITS[1:]:
     xc = (x0 + x1) / 2
     gab = [(-x1, 0), (-x0, 0), (-x0, ZE), (-xc, ZR), (-x1, ZE)]
-    panels.append(('white', back.prism(gab, y1 - TIN, y1 + 0.02 * MM)))
+    panels.append(('white', back.prism(gab, y1 - WT, y1 + 0.02 * MM)))
     for uc in (xc - 1.0, xc + 1.0):
         for z0, z1 in FLOORS: window(back, y1, -(uc + 0.48), -(uc - 0.48), z0, z1, arch=False)
     window(back, y1, -(xc + 0.4), -(xc - 0.4), 13.2, 14.6, transom=None, arch=False)      # gable window

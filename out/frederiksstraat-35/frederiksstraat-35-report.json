@@ -21,30 +21,30 @@
  "parts": {
   "white": {
    "watertight": true,
-   "volume_mm3": 11648.9,
+   "volume_mm3": 15646.1,
    "bodies": 30,
-   "overhang_mm2": 1543.1
+   "overhang_mm2": 1594.2
   },
   "dark": {
    "watertight": true,
-   "volume_mm3": 1989.7,
+   "volume_mm3": 1989.8,
    "bodies": 65,
    "overhang_mm2": 269.5
   },
   "tilemix": {
    "watertight": true,
-   "volume_mm3": 30316.5,
+   "volume_mm3": 30057.4,
    "bodies": 1,
-   "overhang_mm2": 3907.3
+   "overhang_mm2": 3863.5
   },
   "brick": {
    "watertight": true,
-   "volume_mm3": 261700.4,
-   "bodies": 2,
-   "overhang_mm2": 587.2
+   "volume_mm3": 257989.3,
+   "bodies": 1,
+   "overhang_mm2": 545.7
   },
   "_exterior": {
-   "overhang_mm2": 851.99,
+   "overhang_mm2": 856.94,
    "overhang_by_z": {
     "2": 9.01,
     "3": 17.64,
@@ -91,7 +91,7 @@
     "53": 59.15,
     "54": 26.17,
     "55": 1.59,
-    "56": 51.82,
+    "56": 56.8,
     "65": 2.06,
     "72": 19.34,
     "73": 1.3,
@@ -104,12 +104,12 @@
   }
  },
  "overlaps_mm3": {
-  "white&dark": 0.292,
-  "white&tilemix": 0.001,
-  "white&brick": 1.025,
-  "dark&tilemix": 0.002,
-  "dark&brick": 0.082,
-  "tilemix&brick": -0.0
+  "white&dark": 0.403,
+  "white&tilemix": 0.0,
+  "white&brick": 0.065,
+  "dark&tilemix": 0.005,
+  "dark&brick": 0.109,
+  "tilemix&brick": 0.0
  },
  "base_cap": null
 }
