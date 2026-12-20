@@ -7,6 +7,8 @@ arch can rise straight out of its cap.
 
 Units are millimetres; x along the boat from the stern, y across (0 = centreline), z up from the keel.
 ORN_RING=0 builds the ring-less version; ORN_GREEN=1 adds a 5th colour (dark green decks, like the toy).
+ORN_SCALE=1.5 builds the mid-size ornament (~107 mm, `vapur-mid`): halfway between the original 1x (~71 mm, too small)
+and the 2x print (~142 mm, too big). Its 3mf carries print settings for speed (see SPEED below).
 """
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -19,7 +21,15 @@ from orn import box, xz_prism, yz_prism, cs_of, union
 
 RING = os.environ.get('ORN_RING', '1') == '1'
 GREEN = os.environ.get('ORN_GREEN', '0') == '1'
-NAME = 'vapur' + ('-green' if GREEN else '') + ('' if RING else '-noring')
+SCALE = float(os.environ.get('ORN_SCALE', '2.0'))
+# LOOSE_MASTS (default for the mid size): the two thin yellow masts run through ~40 % of the layers and add a tool
+# change to nearly every one of them. Printed instead lying flat beside the hull (yellow only in the first ~3 mm,
+# where the plate is red anyway) and glued into 4 mm sockets. Balanced with the masts in place, so the arch is too.
+# ORN_MASTS=0: no masts at all (and no thread-stay holes); the stack, and so the arch, move to the new centre of mass.
+MASTS_ON = os.environ.get('ORN_MASTS', '1') == '1'
+LOOSE_MASTS = MASTS_ON and os.environ.get('ORN_LOOSE_MASTS', '1' if SCALE == 1.5 else '0') == '1'
+NAME = ('vapur' + ('-mid' if SCALE == 1.5 else '' if SCALE == 2.0 else f'-{SCALE:g}x') + ('-green' if GREEN else '')
+        + ('-nomasts' if not MASTS_ON else '-onepiece' if SCALE == 1.5 and not LOOSE_MASTS else '') + ('' if RING else '-noring'))
 PALETTE = [('white', 'F2F0EA'), ('red', 'C8102E'), ('black', '1C1C1E'), ('yellow', 'F2B705')] + ([('green', '1F4D3A')] if GREEN else [])
 DECK = 'green' if GREEN else 'black'
 m = orn.Model(NAME, PALETTE)
@@ -203,30 +213,61 @@ def emblem_cs_drawn(height):
 XC0, XC1 = 12.0, 56.0       # saloon aft end, front of its arc
 CT = 18.0                   # saloon roof
 ST = CT + 1.6               # upper deck top
+# SOFT (default for the mid size): less boxy upper works, after the real ferries (ref photo). The saloon's aft end is
+# rounded like its front and its walls lean in (tumblehome, ~4.5 deg); the red upper deck has a 45-degree chamfered
+# edge; the wheelhouse has a rounded front and a chamfered roof; the aft deckhouse is rounded and the vents are round
+# mushroom cowls. Everything leans inward or is chamfered at 45 degrees, so nothing new overhangs.
+SOFT = os.environ.get('ORN_SOFT', '1' if SCALE == 1.5 else '0') == '1'
+TUMBLE = 0.8 if SOFT else 0.0
+def loft(fp_lo, z0, fp_hi, z1):
+    """Hull of two convex footprints at z0 and z1 (a tapered prism)."""
+    return Manifold.batch_hull([fp_lo.extrude(0.01).translate([0, 0, z0]), fp_hi.extrude(0.01).translate([0, 0, z1 - 0.01])])
+def rnd(fp, r): return fp.offset(-r, orn.JoinType.Round).offset(r, orn.JoinType.Round)
 top_fp = cs_of([(x, y) for x, y, _ in ring_pts(10.5, 0.25)])   # closed ring (slice_pts lists the two sides separately)
 front_arc = CrossSection.circle(40.0, 96).translate([XC1 - 40.0, 0])
-saloon_fp = top_fp ^ front_arc ^ rect(XC0, -50, 200, 50)
-saloon = saloon_fp.extrude(CT - 8.0).translate([0, 0, 8.0])
-saloon_in = saloon_fp.offset(-INLAY, orn.JoinType.Round).extrude(CT).translate([0, 0, 7.5])
+aft_arc = CrossSection.circle(40.0, 96).translate([XC0 + 40.0, 0]) if SOFT else rect(XC0, -50, 200, 50)
+saloon_fp = top_fp ^ front_arc ^ aft_arc ^ rect(XC0, -50, 200, 50)
+deck_fp = saloon_fp.offset(-TUMBLE, orn.JoinType.Round)            # footprint at the saloon roof
+saloon = loft(saloon_fp, 8.0, deck_fp, CT)
+saloon_in = loft(saloon_fp.offset(-INLAY, orn.JoinType.Round), 7.5, deck_fp.offset(-INLAY, orn.JoinType.Round), CT + 0.5)
 m.add('white', saloon)
-sw = [rect(x, 12.0, x + 2.3, 15.2) for x in np.arange(13.8, 53.0, 3.4)]
+# SOFT: the rounded aft end wraps the first window round the corner, so the row starts one bay further forward
+sw = [rect(x, 12.0, x + 2.3, 15.2) for x in np.arange(13.8 + (3.4 if SOFT else 0), 53.0, 3.4)]
 paint('black', saloon, outside(saloon_in, xz_prism(CrossSection.batch_boolean(sw, orn.OpType.Add), -50, 50)))
 # upper deck: red like the toy, flush with the saloon walls (no lip, nothing overhangs)
-m.add('red', saloon_fp.extrude(ST - CT).translate([0, 0, CT]))
+if SOFT:   # 45-degree chamfer round its top edge
+    m.add('red', union([deck_fp.extrude(ST - CT - 0.6).translate([0, 0, CT]),
+                        loft(deck_fp, ST - 0.61, deck_fp.offset(-0.6, orn.JoinType.Round), ST)]))
+else:
+    m.add('red', saloon_fp.extrude(ST - CT).translate([0, 0, CT]))
 
 # wheelhouse: white with black windows, yellow roof
 WX0, WX1, WY = 44.0, 51.5, 7.0
-wh = box(WX0, WX1, -WY, WY, ST - 0.4, ST + 4.6)
-wh_in = box(WX0 + INLAY, WX1 - INLAY, -WY + INLAY, WY - INLAY, ST - 1, ST + 6)
+if SOFT:   # rounded front (arc across the beam), rounded aft corners, walls leaning in 0.4, chamfered roof
+    wh_fp = rnd(rect(WX0, -WY, WX1, WY) ^ CrossSection.circle(16.0, 96).translate([WX1 - 16.0, 0]), 2.6)
+    wh_top = wh_fp.offset(-0.4, orn.JoinType.Round)
+    wh = loft(wh_fp, ST - 0.4, wh_top, ST + 4.6)
+    wh_in = loft(wh_fp.offset(-INLAY, orn.JoinType.Round), ST - 1, wh_top.offset(-INLAY, orn.JoinType.Round), ST + 6)
+    roof = union([wh_top.extrude(0.5).translate([0, 0, ST + 4.6]),
+                  loft(wh_top, ST + 5.09, wh_top.offset(-0.5, orn.JoinType.Round), ST + 5.6)])
+else:
+    wh = box(WX0, WX1, -WY, WY, ST - 0.4, ST + 4.6)
+    wh_in = box(WX0 + INLAY, WX1 - INLAY, -WY + INLAY, WY - INLAY, ST - 1, ST + 6)
+    roof = box(WX0, WX1, -WY, WY, ST + 4.6, ST + 5.6)
 m.add('white', wh)
 front_w = [rect(y, ST + 1.8, y + 2.6, ST + 3.8) for y in (-6.0, -2.9, 0.3, 3.4)]
-paint('black', wh, outside(wh_in, yz_prism(CrossSection.batch_boolean(front_w, orn.OpType.Add), WX1 - 1.0, WX1 + 5.0)))
+paint('black', wh, outside(wh_in, yz_prism(CrossSection.batch_boolean(front_w, orn.OpType.Add), WX1 - 3.0, WX1 + 5.0)))
 side_w = [rect(x, ST + 1.8, x + 2.2, ST + 3.8) for x in (45.2, 48.2)]
 paint('black', wh, outside(wh_in, xz_prism(CrossSection.batch_boolean(side_w, orn.OpType.Add), -50, 50)))
-m.add('yellow', box(WX0, WX1, -WY, WY, ST + 4.6, ST + 5.6))
+m.add('yellow', roof)
 
 # aft deckhouse (yellow, as on the toy)
-m.add('yellow', box(15.0, 22.0, -4.0, 4.0, ST - 0.4, ST + 3.2))
+if SOFT:
+    dh_fp = rnd(rect(15.0, -4.0, 22.0, 4.0), 1.5)
+    m.add('yellow', union([dh_fp.extrude(3.1).translate([0, 0, ST - 0.4]),
+                           loft(dh_fp, ST + 2.69, dh_fp.offset(-0.5, orn.JoinType.Round), ST + 3.2)]))
+else:
+    m.add('yellow', box(15.0, 22.0, -4.0, 4.0, ST - 0.4, ST + 3.2))
 
 # foremast on the fore deck (yellow, like the real ferries' masts), tapered
 MX = 61.5
@@ -237,19 +278,33 @@ def mast_with_truck(x, z0, z1):
     return union([Manifold.cylinder(z1 - z0, 1.15, 0.8, 24).translate([x, 0, z0]),
                   Manifold.cylinder(0.6, 0.8, 1.4, 24).translate([x, 0, z1 - 0.2]),
                   Manifold.cylinder(0.5, 1.4, 1.4, 24).translate([x, 0, z1 + 0.4])])
-m.add('yellow', mast_with_truck(MX, mz0, 37.0))
 # aft mast on the aft deckhouse, as on the toy
 AMX = 18.5
-m.add('yellow', mast_with_truck(AMX, ST + 2.8, 35.0))
+MASTS = [(MX, mz0, 37.0, sheer(MX)), (AMX, ST + 2.8, 35.0, ST + 3.2)]   # x, foot, top, surface it stands on
+for x, z0, z1, _ in (MASTS if MASTS_ON else []):
+    m.add('yellow', mast_with_truck(x, z0, z1))
 # thread stays (real thread, not printed): bow -> foremast truck, stern -> aft-mast truck. 1 mm holes across the
 # hull just below the deck at the stem and the stern to tie them off (a mast-to-mast stay would run into the stack)
 HOLES = union([Manifold.cylinder(40, 0.5, 0.5, 20).rotate([90, 0, 0]).translate([x, 20, sheer(x) - 1.3])
                for x in (L - 4.5, 3.2)])
 _resolve_painted = m.resolve
-m.resolve = lambda: {k: v - HOLES for k, v in _resolve_painted().items()}
+if MASTS_ON: m.resolve = lambda: {k: v - HOLES for k, v in _resolve_painted().items()}
+
+# SOFT: the open aft deck gets a white bench round the stern inside the bulwark and a capstan on the centreline
+# (white is printing on these layers anyway, so no extra tool changes)
+AFT_FURN = Manifold()
+if SOFT:
+    well_fp = cs_of([(x, y) for x, y, _ in ring_pts(10.5, 1.0)]) ^ rect(-50, -50, XC0 - 0.8, 50)
+    bench = (well_fp - well_fp.offset(-1.6, orn.JoinType.Round)).extrude(6.0).translate([0, 0, 9.0]) - above(sheer, 0.9)
+    capstan = union([Manifold.cylinder(2.0, 1.0, 1.0, 32).translate([5.0, 0, 9.5]),
+                     Manifold.cylinder(0.4, 1.0, 1.35, 32).translate([5.0, 0, sheer(5.0) + 0.6]),
+                     Manifold.cylinder(0.5, 1.35, 1.35, 32).translate([5.0, 0, sheer(5.0) + 0.99])])
+    AFT_FURN = union([bench, capstan])
+    m.add('white', AFT_FURN)
 
 # deck planking in the open wells; the cutter rises a little into the empty well but stays off the saloon and mast
-deck_cut = (hull_solid(1.0) ^ between(sheer, -INLAY, 0.5)) - saloon_fp.extrude(40) - Manifold.cylinder(40, 1.2, 1.2, 24).translate([MX, 0, 0])
+deck_cut = (hull_solid(1.0) ^ between(sheer, -INLAY, 0.5)) - saloon_fp.extrude(40) - AFT_FURN
+if MASTS_ON: deck_cut = deck_cut - Manifold.cylinder(40, 1.2, 1.2, 24).translate([MX, 0, 0])
 paint(DECK, hull, deck_cut)
 
 # ---------------------------------------------------------------- stack on the centre of mass
@@ -279,16 +334,52 @@ emb = emblem_cs(9.0).translate([SX + RAKE / 2 - RAKE * (EZ - SZ0) / (SZ1 - SZ0),
 paint('red', stack, outside(stack_in, xz_prism(emb, -50, 50)))
 # vent cowls behind the stack
 for y in (-6.6, 6.6):
-    m.add('yellow', box(SX - 10.6, SX - 8.0, y - 1.3, y + 1.3, ST - 0.4, ST + 3.6))   # aft of the stack's wide foot
+    if SOFT:   # mushroom cowl: round trunk, 45-degree flare, flat cap
+        vx = SX - 9.3
+        m.add('yellow', union([Manifold.cylinder(3.0, 1.0, 1.0, 32).translate([vx, y, ST - 0.4]),
+                               Manifold.cylinder(0.5, 1.0, 1.5, 32).translate([vx, y, ST + 2.59]),
+                               Manifold.cylinder(0.5, 1.5, 1.5, 32).translate([vx, y, ST + 3.08])]))
+    else:
+        m.add('yellow', box(SX - 10.6, SX - 8.0, y - 1.3, y + 1.3, ST - 0.4, ST + 3.6))   # aft of the stack's wide foot
 
 # anchor on each bow, like the toy
 bow_anchor = anchor_cs().scale([3.4, 3.4]).translate([65.0, 6.0])   # clear of the green band and the gold strake
 paint('red', hull, outside(H_in, xz_prism(bow_anchor, -50, 50)))
 
+# ---------------------------------------------------------------- loose masts
+
+PEG = 4.0 / SCALE          # 4 mm socket
+CLR = 0.2 / SCALE          # 0.2 mm radial clearance
+FLAT = 0.6                 # lying masts are cut flat this far below their axis (thinnest radius 0.8: <= ~4 deg overhang)
+if LOOSE_MASTS:
+    def _loose(solids):
+        installed = union([mast_with_truck(x, z0, z1) for x, z0, z1, _ in MASTS])
+        sockets = union([Manifold.cylinder(PEG + 0.05 + 2.0, 1.15 + CLR, 1.15 + CLR, 32).translate([x, 0, top - PEG - 0.05])
+                         for x, _, _, top in MASTS])
+        out = {k: v - installed - sockets for k, v in solids.items()}
+        lying = []
+        for i, (x, z0, z1, top) in enumerate(MASTS):
+            mast = union([mast_with_truck(0, top, z1), Manifold.cylinder(top - (top - PEG) + 0.01, 1.15, 1.15, 32).translate([0, 0, top - PEG])])
+            mast = mast.translate([0, 0, -(top - PEG)]).rotate([0, 90, 0])            # foot at x=0, lying along +x
+            mast = mast ^ box(-100, 100, -10, 10, -FLAT, 10)
+            lying.append(mast.translate([6.0, -(B / 2 + 3.5 + 4.0 * i), FLAT]))       # beside the hull, flat on the bed
+        out['yellow'] = union([out['yellow']] + lying)
+        return out
+    m.post_ring = _loose
+
+# ---------------------------------------------------------------- print settings in the 3mf (mid size)
+# 0.2 mm layers everywhere except the stack emblem, which gets 0.12 mm (a height-range modifier): at 1.5x the emblem
+# is 3/4 the size of the 2x one that printed fine at 0.2, and 0.12 gives it more layers than that print had.
+# Sparse lightning infill at 10 % and 2 walls: the ornament is a solid body, so most of its plastic is infill.
+if SCALE == 1.5:
+    m.print_settings = {'layer_height': '0.2', 'wall_loops': '2', 'sparse_infill_density': '10%',
+                        'sparse_infill_pattern': 'lightning'}
+    m.layer_ranges = [(round((EZ - 4.8) * SCALE, 1), round((EZ + 4.8) * SCALE, 1), {'layer_height': '0.12'})]
+
 out = os.path.join(ROOT, 'out', NAME)
 # printed at 2x the modelled size; a small half-circle arch on the stack cap for a wire hook
 # (8 mm OD, 2 mm tube: a 4 x 2 mm opening, both feet sunk into the cap so there is no brittle post)
-parts, summary = orn.finish(m, 2.0, out, ring=RING, ring_key='black', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
+parts, summary = orn.finish(m, SCALE, out, ring=RING, ring_key='black', ring_od_mm=8.0, ring_tube_mm=2.0, ring_arch=True)
 import json
 print(json.dumps({k: summary[k] for k in ('size_mm', 'extruders', 'dropped_slivers', 'overlaps_mm3')}, indent=1))
 print(json.dumps(summary['parts'], indent=1)[:1500])

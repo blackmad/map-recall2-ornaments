@@ -432,6 +432,8 @@ def finish(model: Model, scale_mm_per_m: float, out_dir: str, ring=True, ring_ke
         rk = ring_key or model.priority[0]
         taken = union([v for k, v in solids.items() if k != rk])
         solids[rk] = union([solids[rk], (union([ring_m, boss]) - taken)])
+    post = getattr(model, 'post_ring', None)    # e.g. move parts off the body once the ring has been balanced on it
+    if post: solids = post(solids)
     parts = {}
     dropped = {}
     man_mm = {}
