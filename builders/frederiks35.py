@@ -17,8 +17,9 @@ Evidence (ref/0363100012165402/):
   * Rear (courtyard, no street view): Bing 3D from the north (2026-12-19): each roof ends in a pointed gable, the rear
     walls and gables are pale (rendered), two windows per floor and one in the gable; the east wall above the lower
     neighbour is plain red brick. 35's north wall is a party wall with no. 33 (same height): plain brick here.
-Palette: brick, red, black, white, all plain spools. The pantile roofs, chimneys and no. 35's party gable print in red
-(user 2026-12-20: a 9 h estimate; the brick+yellow roof mix needed 0.1 mm layers and a spool swap every layer).
+Palette: the shared set brick, Sunburst yellow, black, white + tilemix (brick + yellow 35%) for the orange pantile roofs
+(user 2026-12-20 kept the orange mix over a plain red spool). To save tool changes the roofs, chimneys and no. 35's
+party gable are solid tile mix (no brick core), so roof layers hold the mix + white only.
 """
 import sys, os, json, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -30,7 +31,8 @@ from glbbuild import Frame
 
 NAME, LETTERS, LIT = orn.variant_name('frederiksstraat-35')
 assert not LIT, 'solid version only'
-PALETTE = [('brick', '8C4A3A'), ('red', 'C8102E'), ('dark', '23292F'), ('white', 'EEEAE0')]
+PALETTE = [('brick', '8C4A3A'), ('yellow', 'F2B705'), ('dark', '23292F'), ('white', 'EEEAE0'), ('tilemix', 'B07028')]
+MIXES = {'tilemix': ('brick', 'yellow', 35)}
 ZE, ZR = 12.84, 16.1            # eave (cornice top), ridge
 ZCU = 11.27                     # cornice underside
 S = float(os.environ.get('ORN_HEIGHT_MM', 80)) / ZR
@@ -45,7 +47,7 @@ W = 14.1
 FLOORS = [(0.6, 2.45), (3.37, 5.32), (6.1, 8.1), (8.84, 10.8)]          # window sill / head, ground to 3rd floor
 
 m = orn.Model(NAME, PALETTE)
-m.set_priority(['brick', 'red', 'dark', 'white']); m.fixed_slots = True
+m.set_priority(['brick', 'tilemix', 'yellow', 'dark', 'white']); m.fixed_slots = True; m.mixes = MIXES
 m.print_settings = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                         top_shell_layers='4', bottom_shell_layers='3')
 front, west, back, east = Frame([0, -1, 0]), Frame([-1, 0, 0]), Frame([0, 1, 0]), Frame([1, 0, 0])
@@ -98,7 +100,7 @@ for x0, x1, y1 in UNITS:
     roofs.append(hull)
     gables.append([(x0, ZE), (x1, ZE), (xc, ZR)])
 roof = orn.union(roofs)
-inl.append(('red', roof))           # solid red roof: no brick core, so roof layers hold red + white only
+inl.append(('tilemix', roof))       # solid tile-mix roof: no brick core, so roof layers hold the mix + white only
 
 # ------------------------------------------------------------------ white cornice (park front, Frederiksstraat, east return)
 def cornice(fr, u0, u1):
@@ -155,7 +157,7 @@ for x0, x1, y1 in UNITS[1:]:
     window(back, y1, -(xc + 0.4), -(xc - 0.4), 13.2, 14.6, transom=None, arch=False)      # gable window
 # no. 35's north gable is the party wall with no. 33: plain brick up to the ridge
 x0, x1, y1 = UNITS[0]
-inl.append(('red', back.prism([(-x1, ZE - 0.02), (-x0, ZE - 0.02), (-(x0 + x1) / 2, ZR)], y1 - 0.25, y1)))
+inl.append(('tilemix', back.prism([(-x1, ZE - 0.02), (-x0, ZE - 0.02), (-(x0 + x1) / 2, ZR)], y1 - 0.25, y1)))
 
 # ------------------------------------------------------------------ dormers: one on each house's front hip, one west on 35
 def dormer(fr, s_face, uc, depth=1.8):
@@ -177,24 +179,26 @@ grooves += [west.box(-0.76, 0.2, z, z + GR, 0.08 - GR, 0.3) for z in np.arange(0
 pcuts.extend(grooves); cuts.extend(grooves)   # cut the brick behind the render too, so the groove floor stays white
 # brick chimney stacks on the two party walls near the front (aerial)
 for xp in (4.7, 9.6):
-    inl.append(('red', orn.box(xp - 0.35, xp + 0.35, 2.6, 3.4, ZE, ZR + 0.4)))
+    inl.append(('tilemix', orn.box(xp - 0.35, xp + 0.35, 2.6, 3.4, ZE, ZR + 0.4)))
     inl.append(('white', orn.box(xp - 0.42, xp + 0.42, 2.53, 3.47, ZR + 0.25, ZR + 0.4)))
 
 # ------------------------------------------------------------------ assemble
 cut = orn.union(cuts)
 m.add('brick', body - cut)
 for col, s in inl:
-    m.add(col, s - cut if col == 'red' else s)
+    m.add(col, s - cut if col == 'tilemix' else s)
+# 0.1 mm layers where the tile mix shows (it bands at 0.2 mm): from the cornice top up
+m.layer_ranges = [(round(ZE * S - 0.3, 1), 200, {'layer_height': '0.1'})]
 pcut = orn.union(pcuts)
 for col, s in panels: m.add(col, s - pcut)
 HXY = (7.15, 6.5)                       # middle house's ridge, loop along the ridge
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='red', ring_xy=HXY, ring_arch=True,
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='tilemix', ring_xy=HXY, ring_arch=True,
                             ring_od_mm=12.0, ring_tube_mm=2.2, ring_plane='yz')
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 lines = [f'{NAME}: Snapmaker Orca filament slots', '']
 for i, (k, h) in enumerate(PALETTE, 1):
-    lines.append(f'  {i}  {k:9s} #{h}' + '')
+    lines.append(f'  {i}  {k:9s} #{h}' + orn.mix_desc(PALETTE, MIXES, k))
 lines += ['', 'Open the 3mf in Snapmaker Orca. It carries the complete Snapmaker U1 (0.4) project: spool colours,',
-          'plain 0.2 mm layers throughout, 2 walls, 5% lightning infill. No mixed filaments.',
-          'Load brown/brick, red, black, white into toolheads 1-4.']
+          'the orange tile mix, 0.2 mm layers with 0.1 mm from the cornice top up (where the mix shows), 2 walls,',
+          '5% lightning infill. Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.']
 open(os.path.join(ROOT, 'out', NAME, 'MIXES.txt'), 'w').write('\n'.join(lines) + '\n')

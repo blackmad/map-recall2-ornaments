@@ -2,7 +2,7 @@
  "dropped_slivers": {
   "white": 0,
   "dark": 0,
-  "red": 0,
+  "tilemix": 0,
   "brick": 0
  },
  "name": "frederiksstraat-35",
@@ -14,9 +14,9 @@
  "scale": "1:201",
  "extruders": {
   "brick": "8C4A3A",
-  "red": "C8102E",
   "dark": "23292F",
-  "white": "EEEAE0"
+  "white": "EEEAE0",
+  "tilemix": "B07028"
  },
  "parts": {
   "white": {
@@ -31,7 +31,7 @@
    "bodies": 65,
    "overhang_mm2": 269.5
   },
-  "red": {
+  "tilemix": {
    "watertight": true,
    "volume_mm3": 30316.5,
    "bodies": 1,
@@ -105,11 +105,11 @@
  },
  "overlaps_mm3": {
   "white&dark": 0.292,
-  "white&red": 0.001,
+  "white&tilemix": 0.001,
   "white&brick": 1.025,
-  "dark&red": 0.002,
+  "dark&tilemix": 0.002,
   "dark&brick": 0.082,
-  "red&brick": -0.0
+  "tilemix&brick": -0.0
  },
  "base_cap": null
 }

@@ -641,9 +641,9 @@
   "scale": "1:201",
   "colours": {
    "brick": "8C4A3A",
-   "red": "C8102E",
    "dark": "23292F",
-   "white": "EEEAE0"
+   "white": "EEEAE0",
+   "tilemix": "B07028"
   },
   "overhang": 852
  },
