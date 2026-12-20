@@ -171,12 +171,15 @@ def dormer(fr, s_face, uc, depth=1.8):
 for x0, x1, _ in UNITS: dormer(front, 0.0, (x0 + x1) / 2)
 dormer(west, 0.0, -6.25)
 
-# rusticated render: horizontal grooves (0.4 mm, layer-aligned) in the park ground floor and the pilasters
+# rusticated render: horizontal grooves (0.4 mm, layer-aligned) in the park ground floor and the pilasters.
+# V-section: flat bottom, 45-degree top, so the white above each groove never bridges (no sag).
 GR = 0.4 * MM
-grooves = [front.box(-0.2, W + 0.2, z, z + GR, -GR, 0.2) for z in np.arange(0.45, 2.9, 0.45)]
-grooves += [front.box(u0 - 0.01, u1 + 0.01, z, z + GR, 0.08 - GR, 0.3) for u0, u1 in [(0, 0.7), (4.4, 5.0), (9.3, 9.9), (13.4, W)]
+def groove(fr, u0, u1, z, sf):
+    return fr.side_prism([(sf + 0.3, z), (sf - GR, z), (sf, z + GR), (sf + 0.3, z + GR)], u0, u1)
+grooves = [groove(front, -0.2, W + 0.2, z, 0.0) for z in np.arange(0.45, 2.9, 0.45)]
+grooves += [groove(front, u0 - 0.01, u1 + 0.01, z, 0.08) for u0, u1 in [(0, 0.7), (4.4, 5.0), (9.3, 9.9), (13.4, W)]
             for z in np.arange(3.75, ZCU - 0.2, 0.45)]
-grooves += [west.box(-0.76, 0.2, z, z + GR, 0.08 - GR, 0.3) for z in np.arange(0.45, ZCU - 0.2, 0.45)]
+grooves += [groove(west, -0.76, 0.2, z, 0.08) for z in np.arange(0.45, ZCU - 0.2, 0.45)]
 pcuts.extend(grooves); cuts.extend(grooves)   # cut the brick behind the render too, so the groove floor stays white
 # brick chimney stacks on the two party walls near the front (aerial)
 for xp in (4.7, 9.6):
