@@ -636,16 +636,16 @@
   "size": [
    74.5,
    68.1,
-   85.5
+   85.3
   ],
   "scale": "1:201",
   "colours": {
    "brick": "8C4A3A",
+   "red": "C8102E",
    "dark": "23292F",
-   "white": "EEEAE0",
-   "tilemix": "B07028"
+   "white": "EEEAE0"
   },
-  "overhang": 2993
+  "overhang": 852
  },
  "vapur-mid-onepiece": {
   "size": [

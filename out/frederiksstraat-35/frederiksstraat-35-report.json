@@ -2,49 +2,49 @@
  "dropped_slivers": {
   "white": 0,
   "dark": 0,
-  "tilemix": 0,
+  "red": 0,
   "brick": 0
  },
  "name": "frederiksstraat-35",
  "size_mm": [
   74.5,
   68.1,
-  85.5
+  85.3
  ],
  "scale": "1:201",
  "extruders": {
   "brick": "8C4A3A",
+  "red": "C8102E",
   "dark": "23292F",
-  "white": "EEEAE0",
-  "tilemix": "B07028"
+  "white": "EEEAE0"
  },
  "parts": {
   "white": {
    "watertight": true,
-   "volume_mm3": 11654.8,
+   "volume_mm3": 11648.9,
    "bodies": 30,
    "overhang_mm2": 1543.1
   },
   "dark": {
    "watertight": true,
-   "volume_mm3": 1989.6,
+   "volume_mm3": 1989.7,
    "bodies": 65,
    "overhang_mm2": 269.5
   },
-  "tilemix": {
+  "red": {
    "watertight": true,
-   "volume_mm3": 5568.1,
-   "bodies": 3,
-   "overhang_mm2": 434.3
+   "volume_mm3": 30316.5,
+   "bodies": 1,
+   "overhang_mm2": 3907.3
   },
   "brick": {
    "watertight": true,
-   "volume_mm3": 283493.2,
-   "bodies": 6,
-   "overhang_mm2": 3851.7
+   "volume_mm3": 261700.4,
+   "bodies": 2,
+   "overhang_mm2": 587.2
   },
   "_exterior": {
-   "overhang_mm2": 2993.44,
+   "overhang_mm2": 851.99,
    "overhang_by_z": {
     "2": 9.01,
     "3": 17.64,
@@ -78,9 +78,9 @@
     "37": 5.17,
     "38": 1.49,
     "39": 7.9,
-    "40": 72.82,
+    "40": 72.84,
     "41": 6.57,
-    "43": 20.4,
+    "43": 20.42,
     "44": 5.14,
     "45": 1.49,
     "46": 5.17,
@@ -88,14 +88,11 @@
     "48": 5.17,
     "50": 30.93,
     "52": 1.49,
-    "53": 59.24,
-    "54": 26.09,
+    "53": 59.15,
+    "54": 26.17,
     "55": 1.59,
     "56": 51.82,
-    "64": 1469.37,
     "65": 2.06,
-    "66": 526.34,
-    "69": 145.78,
     "72": 19.34,
     "73": 1.3,
     "74": 49.78,
@@ -107,12 +104,12 @@
   }
  },
  "overlaps_mm3": {
-  "white&dark": 0.04,
-  "white&tilemix": 0.0,
-  "white&brick": 257.342,
-  "dark&tilemix": 0.0,
-  "dark&brick": 0.085,
-  "tilemix&brick": 0.0
+  "white&dark": 0.292,
+  "white&red": 0.001,
+  "white&brick": 1.025,
+  "dark&red": 0.002,
+  "dark&brick": 0.082,
+  "red&brick": -0.0
  },
  "base_cap": null
 }
