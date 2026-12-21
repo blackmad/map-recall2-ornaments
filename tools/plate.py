@@ -33,9 +33,15 @@ PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th'
           # only in the tan mix for these two) and the ornaments' tanmix parts print from it
           'tan-two-house': dict(names=['borssenburgplein-127', 'albert-luthulistraat-28b'],
                                 palette=[('brick', '8C4A3A'), ('tan', 'C2AE84'), ('dark', '23292F'), ('white', 'EEEAE0'),
-                                         ('roofmix', '747676'), ('plinthmix', '573934')],
-                                mixes={'roofmix': ('white', 'dark', 60), 'plinthmix': ('brick', 'dark', 50)},
-                                rename={'tanmix': 'tan'})}
+                                         ('roofmix', '747676')],
+                                mixes={'roofmix': ('white', 'dark', 60)},
+                                rename={'tanmix': 'tan', 'plinthmix': 'brick'}),       # plinth in brick (user)
+          # the same two with no mixes at all, so the plate can go to 0.2 mm layers (user 2026-12-21: 22 h was too
+          # long): grey roofs print black, the dark brown plinth prints brick
+          'tan-two-house-fast': dict(names=['borssenburgplein-127', 'albert-luthulistraat-28b'],
+                                     palette=[('brick', '8C4A3A'), ('tan', 'C2AE84'), ('dark', '23292F'),
+                                              ('white', 'EEEAE0')],
+                                     mixes={}, rename={'tanmix': 'tan', 'roofmix': 'dark', 'plinthmix': 'brick'})}
 BED, MARGIN, GAP = 270.0, 12.0, 14.0
 TOWER = (0, 190, 75, 270)          # x0, y0, x1, y1 kept free for the prime tower (wipe_tower_x/y 15, 220)
 
@@ -52,7 +58,10 @@ def load(name, palette=PALETTE, rename={}):
         assert key in dict(palette), f'{name}: colour {key} is not in the plate set {[k for k, _ in palette]}'
         v = np.array(re.findall(r'x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"', vs), float)
         f = np.array(re.findall(r'v1="(\d+)" v2="(\d+)" v3="(\d+)"', ts), int)
-        parts[key] = trimesh.Trimesh(v, f, process=False)
+        m = trimesh.Trimesh(v, f, process=False)
+        if key in parts:        # a rename folded two colours into one spool: one solid, no internal faces
+            m = orn.to_trimesh(orn.union([orn.to_manifold(parts[key]), orn.to_manifold(m)]))
+        parts[key] = m
     assert parts, f'no meshes in out/{name}: run its builder first'
     return parts
 
@@ -92,7 +101,8 @@ def build(plate, names, palette=PALETTE, mixes=MIXES, rename={}):
     for o in objs:
         v = np.vstack([p.vertices for p in o['parts'].values()])
         sizes.append(tuple(v.max(0)[:2] - v.min(0)[:2]))
-    fine = merge([r for n in names for r in layer_ranges(n)])
+    # the ornaments' own 0.1 mm ranges are all there for their mixes: with no mix on the plate, 0.2 mm throughout
+    fine = merge([r for n in names for r in layer_ranges(n)]) if any(k in mixes for o in objs for k in o['parts']) else []
     for o, xy in zip(objs, layout(sizes)): o['xy'] = xy
     # height-range modifiers, even identical ones, still tripped Orca's prime-tower check ("only supported if all
     # objects have the same variable layer height", user 2026-12-19): one plain layer height for the whole plate
@@ -104,9 +114,9 @@ def build(plate, names, palette=PALETTE, mixes=MIXES, rename={}):
     for i, (k, h) in enumerate(palette, 1):
             lines.append(f'  {i}  {k:8s} #{h}' + orn.mix_desc(palette, mixes, k))
     spools = ', '.join(dict(brick='brown/brick', yellow='Sunburst yellow', dark='black').get(k, k) for k, _ in palette[:4])
-    lines += ['', 'Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours and the mixes, 2 walls,',
-              f'5% lightning infill, {settings["layer_height"]} mm layers on every object (the prime tower needs one layer stack;',
-              'the mixes need 0.1 mm).',
+    lines += ['', 'Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours' + (' and the mixes' if mixes else '') + ', 2 walls,',
+              f'5% lightning infill, {settings["layer_height"]} mm layers on every object' + (' (the prime tower needs one layer stack;'
+              if fine else ' (no mixes, so nothing needs 0.1 mm).')] + (['the mixes need 0.1 mm).'] if fine else []) + [
               f'Load {spools} into toolheads 1-4.',
               '', 'Placement (bed centre of each footprint, mm):']
     lines += [f'  {o["name"]:26s} {o["xy"][0]:6.1f} {o["xy"][1]:6.1f}   {w:.0f} x {dd:.0f}' for o, (w, dd) in zip(objs, sizes)]
