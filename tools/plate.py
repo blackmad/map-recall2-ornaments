@@ -1,6 +1,6 @@
 """Several ornaments on one Snapmaker U1 plate, all from the same four spools.
 
-    python3 tools/plate.py                 # -> out/plates/<plate>.3mf for every plate in PLATES
+    python3 tools/plate.py [plate ...]     # -> out/plates/<plate>.3mf for every (or each named) plate in PLATES
 
 Reads the per-colour STLs a builder wrote to out/<name>/ (so build those first), lays the ornaments out on the
 270 x 270 mm bed clear of the prime tower (back-left corner), and writes one 3mf through orn.write_plate: the
@@ -28,7 +28,9 @@ MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'
          'plinthmix': ('brick', 'dark', 50)}
 SETTINGS = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                 top_shell_layers='4', bottom_shell_layers='3')
-PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th', 'albert-luthulistraat-28b']}
+PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th', 'albert-luthulistraat-28b'],
+          # just the two that use the tan mix (user 2026-12-21)
+          'tan-two-house': ['borssenburgplein-127', 'albert-luthulistraat-28b']}
 BED, MARGIN, GAP = 270.0, 12.0, 14.0
 TOWER = (0, 190, 75, 270)          # x0, y0, x1, y1 kept free for the prime tower (wipe_tower_x/y 15, 220)
 
@@ -107,4 +109,6 @@ def build(plate, names):
 
 
 if __name__ == '__main__':
-    for plate, names in PLATES.items(): build(plate, names)
+    for plate, names in PLATES.items():
+        if len(sys.argv) > 1 and plate not in sys.argv[1:]: continue
+        build(plate, names)
