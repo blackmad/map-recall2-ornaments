@@ -36,6 +36,13 @@ PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th'
                                          ('roofmix', '747676')],
                                 mixes={'roofmix': ('white', 'dark', 60)},
                                 rename={'tanmix': 'tan', 'plinthmix': 'brick'}),       # plinth in brick (user)
+          # the same two (grey roofs, brick plinth) as two separate prints, each 0.2 mm with 0.1 mm only over its grey
+          # roof bands (user 2026-12-21: "we can just print two plates")
+          'tan-two-house-separate': dict(names=['borssenburgplein-127', 'albert-luthulistraat-28b'], single=True,
+                                         palette=[('brick', '8C4A3A'), ('tan', 'C2AE84'), ('dark', '23292F'),
+                                                  ('white', 'EEEAE0'), ('roofmix', '747676')],
+                                         mixes={'roofmix': ('white', 'dark', 60)},
+                                         rename={'tanmix': 'tan', 'plinthmix': 'brick'}),
           # the same two with no mixes at all, so the plate can go to 0.2 mm layers (user 2026-12-21: 22 h was too
           # long): grey roofs print black, the dark brown plinth prints brick
           'tan-two-house-fast': dict(names=['borssenburgplein-127', 'albert-luthulistraat-28b'],
@@ -95,7 +102,45 @@ def layout(sizes):
     return out
 
 
-def build(plate, names, palette=PALETTE, mixes=MIXES, rename={}):
+def mix_ranges(parts, mixes, pad=0.3, gap=2.0):
+    """z bands (mm, from the object's base) where any mixed colour shows: each connected piece of a mix part, grown by
+    `pad`, bands closer than `gap` joined; 0.1 mm layers go only there."""
+    z0 = min(p.vertices[:, 2].min() for p in parts.values())
+    bands = [(c.bounds[0, 2] - z0 - pad, c.bounds[1, 2] - z0 + pad)
+             for k, p in parts.items() if k in mixes for c in p.split(only_watertight=False)]
+    out = []
+    for a, b in sorted(bands):
+        if out and a <= out[-1][1] + gap: out[-1] = (out[-1][0], max(out[-1][1], b))
+        else: out.append((max(a, 0.0), b))
+    return [(round(a, 2), round(b, 2)) for a, b in out]
+
+
+def build_single(plate, names, palette=PALETTE, mixes=MIXES, rename={}):
+    """One 3mf per ornament (its own print, so the prime tower allows height ranges): 0.2 mm layers with 0.1 mm only
+    over the bands where a mix shows (user 2026-12-21: two prints beat one 22 h plate)."""
+    d = os.path.join(ROOT, 'out', 'plates', plate); os.makedirs(d, exist_ok=True)
+    lines = [f'{plate}: {", ".join(names)}, one print each', '', 'Snapmaker Orca filament slots:']
+    for i, (k, h) in enumerate(palette, 1): lines.append(f'  {i}  {k:8s} #{h}' + orn.mix_desc(palette, mixes, k))
+    spools = ', '.join(dict(brick='brown/brick', yellow='Sunburst yellow', dark='black').get(k, k) for k, _ in palette[:4])
+    lines += ['', 'Open each 3mf in Snapmaker Orca: complete U1 project with the spool colours and the mixes, 2 walls,',
+              '5% lightning infill, 0.2 mm layers with height-range modifiers to 0.1 mm where the mixes show:']
+    for n in names:
+        parts = load(n, palette, rename)
+        rng = mix_ranges(parts, mixes)
+        path = os.path.join(d, f'{n}.3mf')
+        orn.write_3mf(path, n, parts, palette, fixed_slots=True, mixes=mixes, settings=SETTINGS,
+                      layer_ranges=[(a, b, {'layer_height': '0.1'}) for a, b in rng])
+        top = max(p.vertices[:, 2].max() for p in parts.values()) - min(p.vertices[:, 2].min() for p in parts.values())
+        fine = sum(min(b, top) - a for a, b in rng)
+        lines.append(f'  {n:26s} {top:5.1f} mm tall, 0.1 mm over ' + ', '.join(f'{a:.1f}-{b:.1f}' for a, b in rng)
+                     + f' mm (~{fine / 0.1 + (top - fine) / 0.2:.0f} layers)')
+        print(path, rng)
+    lines += [f'Load {spools} into toolheads 1-4.']
+    open(os.path.join(d, 'README.txt'), 'w').write('\n'.join(lines) + '\n')
+
+
+def build(plate, names, palette=PALETTE, mixes=MIXES, rename={}, single=False):
+    if single: return build_single(plate, names, palette, mixes, rename)
     objs = [dict(name=n, parts=load(n, palette, rename)) for n in names]
     sizes = []
     for o in objs:
