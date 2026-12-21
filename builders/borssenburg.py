@@ -207,7 +207,7 @@ for col, s_ in inl: m.add(col, s_ ^ env)
 for p in proud: m.add('white', p ^ env)
 z_mm = lambda z: round(z * S, 1)
 m.layer_ranges = [(0.2, 200, {'layer_height': '0.1'})]   # the pale brick is the tan mix, so 0.1 mm all the way up
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=(13.0, 50.0), ring_arch=True,
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=(14.8, 51.5), ring_arch=True,
                             ring_od_mm=12.0, ring_tube_mm=2.2)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 keys = [k for k, _ in PALETTE]
