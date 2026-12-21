@@ -29,13 +29,18 @@ MIXES = {'roofmix': ('white', 'dark', 60), 'tanmix': (('yellow', 'dark', 'white'
 SETTINGS = dict(layer_height='0.2', wall_loops='2', sparse_infill_density='5%', sparse_infill_pattern='lightning',
                 top_shell_layers='4', bottom_shell_layers='3')
 PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th', 'albert-luthulistraat-28b'],
-          # just the two that use the tan mix (user 2026-12-21)
-          'tan-two-house': ['borssenburgplein-127', 'albert-luthulistraat-28b']}
+          # just the two tan houses (user 2026-12-21); David bought a real tan spool, so it takes slot 2 (yellow is
+          # only in the tan mix for these two) and the ornaments' tanmix parts print from it
+          'tan-two-house': dict(names=['borssenburgplein-127', 'albert-luthulistraat-28b'],
+                                palette=[('brick', '8C4A3A'), ('tan', 'C2AE84'), ('dark', '23292F'), ('white', 'EEEAE0'),
+                                         ('roofmix', '747676'), ('plinthmix', '573934')],
+                                mixes={'roofmix': ('white', 'dark', 60), 'plinthmix': ('brick', 'dark', 50)},
+                                rename={'tanmix': 'tan'})}
 BED, MARGIN, GAP = 270.0, 12.0, 14.0
 TOWER = (0, 190, 75, 270)          # x0, y0, x1, y1 kept free for the prime tower (wipe_tower_x/y 15, 220)
 
 
-def load(name):
+def load(name, palette=PALETTE, rename={}):
     """Per-colour meshes from the ornament's own 3mf: indexed as Manifold wrote them. (An STL carries no indices, and
     re-merging its vertices by position fuses solids that only touch at an edge into non-manifold edges.)"""
     import re
@@ -43,7 +48,8 @@ def load(name):
     parts = {}
     for key, vs, ts in re.findall(r'<object id="\d+" name="([^"]+)" type="model"><mesh><vertices>(.*?)</vertices>'
                                   r'<triangles>(.*?)</triangles>', x, re.S):
-        assert key in dict(PALETTE), f'{name}: colour {key} is not in the shared set {[k for k, _ in PALETTE]}'
+        key = rename.get(key, key)
+        assert key in dict(palette), f'{name}: colour {key} is not in the plate set {[k for k, _ in palette]}'
         v = np.array(re.findall(r'x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"', vs), float)
         f = np.array(re.findall(r'v1="(\d+)" v2="(\d+)" v3="(\d+)"', ts), int)
         parts[key] = trimesh.Trimesh(v, f, process=False)
@@ -80,8 +86,8 @@ def layout(sizes):
     return out
 
 
-def build(plate, names):
-    objs = [dict(name=n, parts=load(n)) for n in names]
+def build(plate, names, palette=PALETTE, mixes=MIXES, rename={}):
+    objs = [dict(name=n, parts=load(n, palette, rename)) for n in names]
     sizes = []
     for o in objs:
         v = np.vstack([p.vertices for p in o['parts'].values()])
@@ -93,15 +99,15 @@ def build(plate, names):
     settings = dict(SETTINGS, layer_height='0.1' if fine else SETTINGS['layer_height'])
     d = os.path.join(ROOT, 'out', 'plates'); os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f'{plate}.3mf')
-    used = orn.write_plate(path, objs, PALETTE, fixed_slots=True, mixes=MIXES, settings=settings)
+    used = orn.write_plate(path, objs, palette, fixed_slots=True, mixes=mixes, settings=settings)
     lines = [f'{plate}: {", ".join(names)}', '', 'Snapmaker Orca filament slots:']
-    keys = [k for k, _ in PALETTE]
-    for i, (k, h) in enumerate(PALETTE, 1):
-            lines.append(f'  {i}  {k:8s} #{h}' + orn.mix_desc(PALETTE, MIXES, k))
-    lines += ['', 'Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours and both mixes, 2 walls,',
+    for i, (k, h) in enumerate(palette, 1):
+            lines.append(f'  {i}  {k:8s} #{h}' + orn.mix_desc(palette, mixes, k))
+    spools = ', '.join(dict(brick='brown/brick', yellow='Sunburst yellow', dark='black').get(k, k) for k, _ in palette[:4])
+    lines += ['', 'Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours and the mixes, 2 walls,',
               f'5% lightning infill, {settings["layer_height"]} mm layers on every object (the prime tower needs one layer stack;',
               'the mixes need 0.1 mm).',
-              'Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.',
+              f'Load {spools} into toolheads 1-4.',
               '', 'Placement (bed centre of each footprint, mm):']
     lines += [f'  {o["name"]:26s} {o["xy"][0]:6.1f} {o["xy"][1]:6.1f}   {w:.0f} x {dd:.0f}' for o, (w, dd) in zip(objs, sizes)]
     open(os.path.join(d, f'{plate}.txt'), 'w').write('\n'.join(lines) + '\n')
@@ -111,4 +117,4 @@ def build(plate, names):
 if __name__ == '__main__':
     for plate, names in PLATES.items():
         if len(sys.argv) > 1 and plate not in sys.argv[1:]: continue
-        build(plate, names)
+        build(plate, **names) if isinstance(names, dict) else build(plate, names)
