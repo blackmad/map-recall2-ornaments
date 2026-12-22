@@ -47,6 +47,7 @@ FP = [tuple(QCUT)] + [tuple(V[i]) for i in range(10, 58)]
 ROOFS = json.load(open(os.path.join(ROOT, 'ref', '0363100012135055', 'roofs.json')))   # 3DBAG LoD2.2, z above ground
 ZM = 14.87
 S = float(os.environ.get('ORN_SCALE', 3.0))                  # mm per m
+if S != 3.0: NAME += f'-{round(S / 3.0 * 100)}'              # e.g. ORN_SCALE=2.55 -> borssenburgplein-127-85 (user 2026-12-22)
 MM = 1 / S
 TIN, RECESS = 0.8 * MM, 0.4 * MM
 FW = max(0.09, 0.5 * MM)

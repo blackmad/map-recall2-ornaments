@@ -1,0 +1,106 @@
+{
+ "dropped_slivers": {
+  "roofmix": 0,
+  "white": 0,
+  "dark": 95,
+  "plinthmix": 1,
+  "tanmix": 10
+ },
+ "name": "borssenburgplein-127-85",
+ "size_mm": [
+  63.2,
+  82.6,
+  43.9
+ ],
+ "scale": "1:392",
+ "extruders": {
+  "dark": "23292F",
+  "white": "EEEAE0",
+  "roofmix": "747676",
+  "tanmix": "C7AD85",
+  "plinthmix": "573934"
+ },
+ "parts": {
+  "roofmix": {
+   "watertight": true,
+   "volume_mm3": 2797.1,
+   "bodies": 5,
+   "overhang_mm2": 3051.8
+  },
+  "white": {
+   "watertight": true,
+   "volume_mm3": 2521.4,
+   "bodies": 58,
+   "overhang_mm2": 1312.9
+  },
+  "dark": {
+   "watertight": true,
+   "volume_mm3": 1246.9,
+   "bodies": 240,
+   "overhang_mm2": 568.6
+  },
+  "plinthmix": {
+   "watertight": true,
+   "volume_mm3": 35695.1,
+   "bodies": 1,
+   "overhang_mm2": 117.6
+  },
+  "tanmix": {
+   "watertight": true,
+   "volume_mm3": 69959.7,
+   "bodies": 1,
+   "overhang_mm2": 3256.7
+  },
+  "_exterior": {
+   "overhang_mm2": 399.76,
+   "overhang_by_z": {
+    "2": 11.27,
+    "3": 4.2,
+    "5": 8.12,
+    "6": 28.38,
+    "7": 0.02,
+    "8": 16.63,
+    "10": 6.77,
+    "11": 5.15,
+    "12": 1.2,
+    "13": 41.39,
+    "14": 46.45,
+    "16": 17.44,
+    "17": 4.68,
+    "18": 6.96,
+    "20": 0.28,
+    "21": 21.91,
+    "22": 16.72,
+    "23": 17.44,
+    "25": 4.68,
+    "26": 6.96,
+    "27": 0.28,
+    "28": 18.62,
+    "29": 24.33,
+    "30": 0.5,
+    "31": 17.44,
+    "32": 4.68,
+    "33": 5.32,
+    "35": 0.28,
+    "36": 22.03,
+    "37": 31.9,
+    "41": 3.65,
+    "42": 4.02
+   },
+   "bodies": 1
+  }
+ },
+ "overlaps_mm3": {
+  "roofmix&white": 0.0,
+  "roofmix&dark": 0.0,
+  "roofmix&plinthmix": 0.0,
+  "roofmix&tanmix": -0.0,
+  "white&dark": 3.281,
+  "white&plinthmix": 2.435,
+  "white&tanmix": 0.001,
+  "dark&plinthmix": 3.062,
+  "dark&tanmix": 0.0,
+  "plinthmix&tanmix": 0.0
+ },
+ "base_cap": null
+}

@@ -43,6 +43,13 @@ PLATES = {'brick-yellow-black-white': ['borssenburgplein-127', 'warehouse-9n9th'
                                                   ('white', 'EEEAE0'), ('roofmix', '747676')],
                                          mixes={'roofmix': ('white', 'dark', 60)},
                                          rename={'tanmix': 'tan', 'plinthmix': 'brick'}),
+          # Borssenburg at 85% (long side 83 mm, user 2026-12-22): built by ORN_SCALE=2.55 builders/borssenburg.py, so
+          # the 0.1 mm roof bands are taken at the smaller size (scaling in Orca would leave them at the old heights)
+          'tan-borssenburg-85': dict(names=['borssenburgplein-127-85'], single=True,
+                                     palette=[('brick', '8C4A3A'), ('tan', 'C2AE84'), ('dark', '23292F'),
+                                              ('white', 'EEEAE0'), ('roofmix', '747676')],
+                                     mixes={'roofmix': ('white', 'dark', 60)},
+                                     rename={'tanmix': 'tan', 'plinthmix': 'brick'}),
           # the same two with no mixes at all, so the plate can go to 0.2 mm layers (user 2026-12-21: 22 h was too
           # long): grey roofs print black, the dark brown plinth prints brick
           'tan-two-house-fast': dict(names=['borssenburgplein-127', 'albert-luthulistraat-28b'],
