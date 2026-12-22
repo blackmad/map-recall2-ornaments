@@ -17,4 +17,4 @@ Load brown/brick, Sunburst yellow, black, white into toolheads 1-4.
 Placement (bed centre of each footprint, mm):
   borssenburgplein-127         49.2   60.6   74 x 97
   warehouse-9n9th             143.3   46.2   86 x 68
-  albert-luthulistraat-28b     48.9  151.5   74 x 57
+  albert-luthulistraat-28b     42.0  146.3   60 x 46

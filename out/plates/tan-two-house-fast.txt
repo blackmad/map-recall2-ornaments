@@ -12,4 +12,4 @@ Load brown/brick, tan, black, white into toolheads 1-4.
 
 Placement (bed centre of each footprint, mm):
   borssenburgplein-127         49.2   60.6   74 x 97
-  albert-luthulistraat-28b    137.2   40.4   74 x 57
+  albert-luthulistraat-28b    130.3   35.1   60 x 46
