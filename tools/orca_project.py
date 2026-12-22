@@ -79,7 +79,11 @@ def project_settings(colours, mixed_defs='', process=None):
         if p['flush_volumes_vector'] is None: del p['flush_volumes_vector']
     # David prints on a BIQU Glacier plate, set up as Orca's Cool Plate: 40 C at most (user 2026-12-22; the U1 PLA
     # preset's 60 C is too hot for it)
-    for k in ('cool_plate_temp', 'cool_plate_temp_initial_layer'): p[k] = ['40'] * n
+    # Orca can still slice with the printer's default bed type (Textured PEI Plate in David's screenshot, 2026-12-22),
+    # so every plate type is capped at 40 C, first layer included
+    for k in [k for k in p if k.endswith(('_plate_temp', '_plate_temp_initial_layer'))]:
+        p[k] = [str(min(40, int(float(t)))) for t in p[k]][:n] if isinstance(p[k], list) else str(min(40, int(float(p[k]))))
+        if isinstance(p[k], list) and len(p[k]) < n: p[k] = (p[k] * n)[:n]
     p['curr_bed_type'] = 'Cool Plate'
     p['filament_colour'] = list(colours)
     if 'filament_multi_colors' in p: p['filament_multi_colors'] = list(colours)
