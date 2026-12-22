@@ -85,6 +85,10 @@ def project_settings(colours, mixed_defs='', process=None):
         p[k] = [str(min(40, int(float(t)))) for t in p[k]][:n] if isinstance(p[k], list) else str(min(40, int(float(p[k]))))
         if isinstance(p[k], list) and len(p[k]) < n: p[k] = (p[k] * n)[:n]
     p['curr_bed_type'] = 'Cool Plate'
+    # "external fan at 20%" (user 2026-12-22): the U1 profile has auxiliary_fan on, so Orca drives that fan with
+    # M106 P2 at additional_cooling_fan_speed (preset 70); the exhaust fan (P3) only runs with air filtration, which
+    # the profile leaves off, so it is not the fan he hears
+    p['additional_cooling_fan_speed'] = ['20'] * n
     p['filament_colour'] = list(colours)
     if 'filament_multi_colors' in p: p['filament_multi_colors'] = list(colours)
     p['mixed_filament_definitions'] = mixed_defs
