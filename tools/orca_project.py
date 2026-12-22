@@ -77,6 +77,10 @@ def project_settings(colours, mixed_defs='', process=None):
         p['flush_volumes_matrix'] = [base['flush_volumes_matrix'][1] if i != j else '0' for i in range(n) for j in range(n)]
         p['flush_volumes_vector'] = (base['flush_volumes_vector'] * n)[:2 * n] if 'flush_volumes_vector' in base else None
         if p['flush_volumes_vector'] is None: del p['flush_volumes_vector']
+    # David prints on a BIQU Glacier plate, set up as Orca's Cool Plate: 40 C at most (user 2026-12-22; the U1 PLA
+    # preset's 60 C is too hot for it)
+    for k in ('cool_plate_temp', 'cool_plate_temp_initial_layer'): p[k] = ['40'] * n
+    p['curr_bed_type'] = 'Cool Plate'
     p['filament_colour'] = list(colours)
     if 'filament_multi_colors' in p: p['filament_multi_colors'] = list(colours)
     p['mixed_filament_definitions'] = mixed_defs
