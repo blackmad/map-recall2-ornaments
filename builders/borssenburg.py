@@ -92,12 +92,13 @@ def window(f, d0, d1, z0, z1, mull=(), trans=(), sill=True, col='dark', depth=RE
     if sill: proud.append(fr.box(u0 - 0.04, u1 + 0.04, z0 - 0.1, z0, sw - 0.05, sw + 0.25 * MM))
 
 def loggia(f, d0, d1, z0, z1, deep=1.0):
-    """recessed balcony: opening cut `deep` into the wall, glazed back wall, glass balustrade with a white top rail"""
+    """recessed balcony: opening cut `deep` into the wall, glazed back wall"""
     u0, u1 = f.u(d0, d1); fr, sw = f.fr, f.sw
     cuts.append(fr.box(u0, u1, z0, z1, sw - deep, sw + 3))
     window(Face(f.P0 - deep * np.array([f.fr.n[0], f.fr.n[1]]), f.P0 - deep * np.array([f.fr.n[0], f.fr.n[1]]) + f.t),
            d0 + 0.25, d1 - 0.25, z0, z1 - 0.1, mull=(0.5,), trans=(0.75,), sill=False)
-    inl.append(('white', fr.box(u0, u1, z0 + 0.95, z0 + 0.95 + 0.5 * MM, sw - 0.15 - TIN, sw - 0.15)))
+    # (no white balustrade rail: a 0.5 mm bar bridging the opening with nothing under it printed as loose white
+    # bits in the loggias, David's 85% print 2026-12-22; the real balustrade is glass)
 
 # ------------------------------------------------------------------ massing
 def ext(poly, z):
