@@ -12,7 +12,7 @@ Evidence (ref/0363100012135055/), local metres from RD (122270, 484560), heights
 North front (u from the end of the round corner, eastwards): dark brick for two storeys west of the entrance and
 round the corner, for one storey east of it, pale yellow brick above; window rows at h 0.8-2.45, 3.4-5.4, 6.3-8.3,
 9.2-11.3, 12.1-14.2; a stack of recessed loggias (u 2.1-4.3) with glass balustrades; the entrance in a tall dark
-niche (u 8.5-10.3) with the house-number plate to its left; a five-pane ground-floor window to the right.
+niche (u 8.5-10.3); a five-pane ground-floor window to the right.
 Side street: blank round corner drum, a full-height glazed bay folding in a V (concrete ledge at 5.5 m), a second
 drum, a pair of front doors under a concrete canopy with a slot between the drums above, then (cut) the lower drum
 and glazed bay. Not modelled: downpipes, street lamp, soldier courses. Courtyard (garden photos of no. 117, Bing obliques, PDOK aerial): the street
@@ -129,7 +129,9 @@ regions_all = regions + extra
 NF = Face(V[17], V[13])                               # north front, d = photo u
 nN = np.array([NF.fr.n[0], NF.fr.n[1]]); P = V[17] + 10.3 * NF.t
 west = SP([P + 10 * nN, P - 40 * nN, P - 40 * nN - 40 * NF.t, P + 10 * nN - 40 * NF.t])
-dark = orn.union([ext(blk, 2.6), ext(blk.intersection(west), 5.4)] + [ext(g, 5.4) for g in extra_dark]) ^ full
+# footprints grown 0.1 m: the 3DBAG roof regions are clipped to blk, and where their clipped curve differs by a hair
+# from blk the wall showed hairline tan streaks through the brick plinth (2026-12-22); ^ full keeps the outline
+dark = orn.union([ext(blk.buffer(0.1, join_style=2), 2.6), ext(blk.intersection(west).buffer(0.1, join_style=2), 5.4)] + [ext(g, 5.4) for g in extra_dark]) ^ full
 skin = 0.9 * MM
 for g, z in regions_all: inl.append(('roofmix', ext(g, skin).translate([0, 0, z - skin])))
 
@@ -144,13 +146,13 @@ for z0, z1 in ROWS[1:]:
     loggia(NF, 2.1, 4.3, z0, z1 + 0.15)
 window(NF, 2.1, 4.3, 0.8, 2.45, mull=(0.33, 0.67), depth=0.9 * RECESS + 0.3)       # ground-floor loggia glazing
 window(NF, 11.24, 16.16, 0.8, 2.45, mull=(0.2, 0.4, 0.6, 0.8))                    # five-pane ground-floor window
-# entrance: tall dark niche, door with glazing above it, white number plate on the left
+# entrance: tall dark niche, door with glazing above it
 # deep porch (1 m) so it reads as the way in; door + glazing above in a chunky white frame at its back
 cuts.append(NF.box(8.5, 10.3, 0.0, 5.4, -1.0, 3))
 NB = Face(V[17] - 1.0 * nN, V[17] - 1.0 * nN + NF.t, out=nN)
 window(NB, 8.6, 9.6, 0.0, 4.9, trans=(0.45,), sill=False, fw=GFW, depth=2 * RECESS)
 proud.append(NF.box(8.5, 10.3, 0.0, 0.15, -1.05, 0.2))                                # white entrance step/threshold
-proud.append(NF.box(7.7, 8.35, 1.55, 1.9, -0.05, 0.15 * MM))
+# (house-number plate dropped 2026-12-22: a 2 x 1 mm white speck, the kind of tiny detail David finds messy)
 
 # ------------------------------------------------------------------ side street (Borssenburgstraat side)
 # Every 7 BAG vertices repeat one 8.3 m unit (aerial photo + panoramas): b, b+1, b+2 = a glazed bay folded in a W

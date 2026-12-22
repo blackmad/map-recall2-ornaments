@@ -4,7 +4,7 @@
   "white": 0,
   "dark": 72,
   "plinthmix": 4,
-  "tanmix": 14
+  "tanmix": 12
  },
  "name": "borssenburgplein-127",
  "size_mm": [
@@ -29,9 +29,9 @@
   },
   "white": {
    "watertight": true,
-   "volume_mm3": 3261.7,
-   "bodies": 59,
-   "overhang_mm2": 1603.5
+   "volume_mm3": 3261.1,
+   "bodies": 58,
+   "overhang_mm2": 1603.0
   },
   "dark": {
    "watertight": true,
@@ -41,23 +41,22 @@
   },
   "plinthmix": {
    "watertight": true,
-   "volume_mm3": 58489.8,
+   "volume_mm3": 58577.8,
    "bodies": 1,
-   "overhang_mm2": 143.6
+   "overhang_mm2": 144.2
   },
   "tanmix": {
    "watertight": true,
-   "volume_mm3": 115353.8,
-   "bodies": 2,
-   "overhang_mm2": 4476.8
+   "volume_mm3": 115230.0,
+   "bodies": 1,
+   "overhang_mm2": 4476.0
   },
   "_exterior": {
-   "overhang_mm2": 483.31,
+   "overhang_mm2": 492.89,
    "overhang_by_z": {
     "2": 13.32,
     "3": 1.44,
     "4": 3.78,
-    "5": 0.34,
     "6": 10.85,
     "7": 30.0,
     "8": 1.52,
@@ -67,7 +66,7 @@
     "13": 6.22,
     "14": 0.85,
     "15": 3.68,
-    "16": 82.79,
+    "16": 92.71,
     "17": 19.72,
     "19": 20.59,
     "20": 5.85,
@@ -107,7 +106,7 @@
   "white&tanmix": 0.001,
   "dark&plinthmix": 0.0,
   "dark&tanmix": 0.0,
-  "plinthmix&tanmix": 36.669
+  "plinthmix&tanmix": 0.0
  },
  "base_cap": null
 }
