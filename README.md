@@ -23,7 +23,7 @@ ORN_LIT=0 ./venv/bin/python builders/dacosta.py        # -> out/da-costakade-13/
 ORN_LIT=1 ./venv/bin/python builders/dacosta.py        # -> out/da-costakade-13-lit/ (+ base/)
 ORN_KIT=1 ./venv/bin/python builders/dacosta.py        # -> out/da-costakade-13-kit/ flat-pack kit (tools/kit.py)
 ORN_LETTERS=0 ORN_LIT=0 ./venv/bin/python builders/pakhuis.py
-./venv/bin/python tools/demo_export.py                 # refresh demo/models + demo/meta.json
+./venv/bin/python tools/demo_export.py                 # refresh demo/models (.json viewer + .glb download) + meta.json
 python3 -m http.server -d demo 8765                    # viewer
 ```
 
