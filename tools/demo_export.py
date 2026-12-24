@@ -28,7 +28,18 @@ for d in sorted(glob.glob(f'{ROOT}/out/*/')):
         for k, h, m in pieces:
             parts.append(dict(k=k, hex=h, p=base64.b64encode(m.vertices.astype('<f4').tobytes()).decode(),
                               i=base64.b64encode(m.faces.astype('<u4').tobytes()).decode()))
+    if not parts: continue                                   # e.g. the flat-pack kit (plates only)
     json.dump(dict(parts=parts), open(f'{D}/models/{n}.json', 'w'))
+    # downloadable GLB (glTF is y-up: rotate the z-up model), one coloured node per part
+    import numpy as np
+    sc = trimesh.Scene()
+    for q in parts:
+        v = np.frombuffer(base64.b64decode(q['p']), '<f4').reshape(-1, 3); f = np.frombuffer(base64.b64decode(q['i']), '<u4').reshape(-1, 3)
+        pm = trimesh.Trimesh(v @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], 'f4').T, f, process=False)
+        rgb = [int(q['hex'][j:j + 2], 16) for j in (0, 2, 4)]
+        pm.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=q['k'], baseColorFactor=rgb + [255], roughnessFactor=0.8, metallicFactor=0.0))
+        sc.add_geometry(pm, node_name=f"{q['k']}__{q['hex']}", geom_name=f"{q['k']}__{q['hex']}")
+    sc.export(f'{D}/models/{n}.glb')
     rep = json.load(open(f'{d}/{n}-report.json'))
     scale = 'toy (not to scale)' if rep['scale'] in ('1:1000', '1:667', '1:500') else rep['scale']   # mm-unit toy builders (gonca at 1x, vapur at 1.5x / 2x)
     meta[n] = dict(size=rep['size_mm'], scale=scale, colours=rep['extruders'], overhang=round(rep['parts']['_exterior']['overhang_mm2']))

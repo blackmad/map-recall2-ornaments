@@ -2,7 +2,7 @@ name: Publish demo to gh-pages
 on:
   push:
     branches: [main]
-    paths: ['demo/**', '.github/workflows/pages.yml']
+    paths: ['demo/**', 'builders/**', 'tools/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Push demo/ to the gh-pages branch
         run: |
+          mkdir -p demo/src && cp -r builders tools demo/src/   # builder scripts + tools/render.py (Blender) on the site
           cd demo
           touch .nojekyll
           git init -q -b gh-pages
