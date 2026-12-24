@@ -1,0 +1,15 @@
+tan-two-house-fast: borssenburgplein-127, albert-luthulistraat-28b
+
+Snapmaker Orca filament slots:
+  1  brick    #8C4A3A
+  2  tan      #C2AE84
+  3  dark     #23292F
+  4  white    #EEEAE0
+
+Open the 3mf in Snapmaker Orca: complete U1 project with the spool colours, 2 walls,
+5% lightning infill, 0.2 mm layers on every object (no mixes, so nothing needs 0.1 mm).
+Load brown/brick, tan, black, white into toolheads 1-4.
+
+Placement (bed centre of each footprint, mm):
+  borssenburgplein-127         49.2   60.6   74 x 97
+  albert-luthulistraat-28b    130.3   35.1   60 x 46

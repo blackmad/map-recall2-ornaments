@@ -77,6 +77,18 @@ def project_settings(colours, mixed_defs='', process=None):
         p['flush_volumes_matrix'] = [base['flush_volumes_matrix'][1] if i != j else '0' for i in range(n) for j in range(n)]
         p['flush_volumes_vector'] = (base['flush_volumes_vector'] * n)[:2 * n] if 'flush_volumes_vector' in base else None
         if p['flush_volumes_vector'] is None: del p['flush_volumes_vector']
+    # David prints on a BIQU Glacier plate, set up as Orca's Cool Plate: 40 C at most (user 2026-12-22; the U1 PLA
+    # preset's 60 C is too hot for it)
+    # Orca can still slice with the printer's default bed type (Textured PEI Plate in David's screenshot, 2026-12-22),
+    # so every plate type is capped at 40 C, first layer included
+    for k in [k for k in p if k.endswith(('_plate_temp', '_plate_temp_initial_layer'))]:
+        p[k] = [str(min(40, int(float(t)))) for t in p[k]][:n] if isinstance(p[k], list) else str(min(40, int(float(p[k]))))
+        if isinstance(p[k], list) and len(p[k]) < n: p[k] = (p[k] * n)[:n]
+    p['curr_bed_type'] = 'Cool Plate'
+    # "external fan at 20%" (user 2026-12-22): the U1 profile has auxiliary_fan on, so Orca drives that fan with
+    # M106 P2 at additional_cooling_fan_speed (preset 70); the exhaust fan (P3) only runs with air filtration, which
+    # the profile leaves off, so it is not the fan he hears
+    p['additional_cooling_fan_speed'] = ['20'] * n
     p['filament_colour'] = list(colours)
     if 'filament_multi_colors' in p: p['filament_multi_colors'] = list(colours)
     p['mixed_filament_definitions'] = mixed_defs

@@ -45,7 +45,7 @@ FOOT = [(x * KX, y) for x, y in [(0, 0), (12.632, 0), (12.632, 9.018), (10.422, 
 W, AXIS = 13.52, 6.3        # AXIS in the measurement frame below (photo u - 0.075); DX shifts it onto the model
 DX = 0.495
 ZC, ZTOP, SET = 12.95, 14.66, 0.95     # cornice ledge, top-storey roof, top-storey setback
-S = float(os.environ.get('ORN_HEIGHT_MM', 80)) / ZTOP
+S = float(os.environ.get('ORN_HEIGHT_MM', 65)) / ZTOP   # 80 printed too big for a tree (user 2026-12-22)
 MM = 1 / S
 TIN, RECESS = 0.8 * MM, 1.0 * MM      # 1 mm deep window recesses read as dark shadow
 FW = max(0.09, 0.5 * MM)
@@ -167,8 +167,10 @@ for x0, x1, xend in WINGS:
         D = YB - YW - 0.05                                                                                   # 45-degree brick brackets:
         br = [(YW - 0.02, f - 0.15), (YW + D, f - 0.15), (YW - 0.02, f - 0.15 - D - 0.02)]                   # both ends + middle
         xm = (x0 + x1) / 2
-        for b0, b1 in [(x0, x0 + 0.18), (xm - 0.09, xm + 0.09), (x1 - 0.18, x1)]:
-            body = body + orn.yz_prism(br, b0, b1)
+        # one 45-degree brick corbel under the whole slab (was three 1 mm brackets): in David's test print
+        # (2026-12-22) the white slabs, touching the wall by only 0.1 mm and bridging between brackets, came away
+        # from the wall; now each slab is printed on brick that is part of the wall, across its full width
+        body = body + orn.yz_prism(br, x0, x1)
         rl = [orn.box(x0, x1, YB - RT, YB, f, f + KICK), orn.box(x0, x1, YB - RT, YB, f + 1.0 - TOPR, f + 1.0)]
         n_p = max(2, int(round((x1 - x0) / 0.4)) + 1)
         for i in range(n_p):
@@ -217,7 +219,7 @@ m.layer_ranges = [(round((ZC - 0.9 * MM) * S - 0.2, 1), round(ZC * S + 0.2, 1), 
                  [(round(z0 * S - 0.2, 1), round(z1 * S + 0.2, 1), {'layer_height': '0.1'}) for z0, z1 in sorted(BLOCKS)]
 m.layer_ranges.append((round(4.50 * S - 0.2, 1), round(11.62 * S + 0.2, 1), {'layer_height': '0.1'}))   # the tan stair column
 m.layer_ranges.sort()
-HXY = ((W / 2), (SET + 9.5) / 2)
+HXY = ((W / 2), (SET + 9.5) / 2 - 0.36)    # over the centre of mass with the full-width balcony corbels (2026-12-22)
 parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=HXY, ring_arch=True,
                             ring_od_mm=12.0, ring_tube_mm=2.2)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])

@@ -12,11 +12,11 @@ Evidence (ref/0363100012135055/), local metres from RD (122270, 484560), heights
 North front (u from the end of the round corner, eastwards): dark brick for two storeys west of the entrance and
 round the corner, for one storey east of it, pale yellow brick above; window rows at h 0.8-2.45, 3.4-5.4, 6.3-8.3,
 9.2-11.3, 12.1-14.2; a stack of recessed loggias (u 2.1-4.3) with glass balustrades; the entrance in a tall dark
-niche (u 8.5-10.3) with the house-number plate to its left; a five-pane ground-floor window to the right.
+niche (u 8.5-10.3); a five-pane ground-floor window to the right.
 Side street: blank round corner drum, a full-height glazed bay folding in a V (concrete ledge at 5.5 m), a second
 drum, a pair of front doors under a concrete canopy with a slot between the drums above, then (cut) the lower drum
-and glazed bay. Not modelled: downpipes, street lamp, soldier courses. Courtyard (garden photos of no. 117, Bing obliques, PDOK aerial): wall-hung
-balconies with white railings on the street arm's courtyard wall, on posts so they print without sagging. Cut face and east end (against the old 1930s block): blank.
+and glazed bay. Not modelled: downpipes, street lamp, soldier courses. Courtyard (garden photos of no. 117, Bing obliques, PDOK aerial): the street
+arm's wall-hung balconies are left off (David 2026-12-21). Cut face and east end (against the old 1930s block): blank.
 Rework 2026-12-18 after a blind review: model extended south to three street-side units (cut behind the third
 drum pair); per unit (aerial photo + panoramas) a floor-to-roof glazed bay folded in a W, two pale-brick drums
 meeting at a slot, and a dark two-storey door bay with a concrete canopy in front of the slot. Reviewed blind against
@@ -47,6 +47,7 @@ FP = [tuple(QCUT)] + [tuple(V[i]) for i in range(10, 58)]
 ROOFS = json.load(open(os.path.join(ROOT, 'ref', '0363100012135055', 'roofs.json')))   # 3DBAG LoD2.2, z above ground
 ZM = 14.87
 S = float(os.environ.get('ORN_SCALE', 3.0))                  # mm per m
+if S != 3.0: NAME += f'-{round(S / 3.0 * 100)}'              # e.g. ORN_SCALE=2.55 -> borssenburgplein-127-85 (user 2026-12-22)
 MM = 1 / S
 TIN, RECESS = 0.8 * MM, 0.4 * MM
 FW = max(0.09, 0.5 * MM)
@@ -91,12 +92,13 @@ def window(f, d0, d1, z0, z1, mull=(), trans=(), sill=True, col='dark', depth=RE
     if sill: proud.append(fr.box(u0 - 0.04, u1 + 0.04, z0 - 0.1, z0, sw - 0.05, sw + 0.25 * MM))
 
 def loggia(f, d0, d1, z0, z1, deep=1.0):
-    """recessed balcony: opening cut `deep` into the wall, glazed back wall, glass balustrade with a white top rail"""
+    """recessed balcony: opening cut `deep` into the wall, glazed back wall"""
     u0, u1 = f.u(d0, d1); fr, sw = f.fr, f.sw
     cuts.append(fr.box(u0, u1, z0, z1, sw - deep, sw + 3))
     window(Face(f.P0 - deep * np.array([f.fr.n[0], f.fr.n[1]]), f.P0 - deep * np.array([f.fr.n[0], f.fr.n[1]]) + f.t),
            d0 + 0.25, d1 - 0.25, z0, z1 - 0.1, mull=(0.5,), trans=(0.75,), sill=False)
-    inl.append(('white', fr.box(u0, u1, z0 + 0.95, z0 + 0.95 + 0.5 * MM, sw - 0.15 - TIN, sw - 0.15)))
+    # (no white balustrade rail: a 0.5 mm bar bridging the opening with nothing under it printed as loose white
+    # bits in the loggias, David's 85% print 2026-12-22; the real balustrade is glass)
 
 # ------------------------------------------------------------------ massing
 def ext(poly, z):
@@ -129,7 +131,9 @@ regions_all = regions + extra
 NF = Face(V[17], V[13])                               # north front, d = photo u
 nN = np.array([NF.fr.n[0], NF.fr.n[1]]); P = V[17] + 10.3 * NF.t
 west = SP([P + 10 * nN, P - 40 * nN, P - 40 * nN - 40 * NF.t, P + 10 * nN - 40 * NF.t])
-dark = orn.union([ext(blk, 2.6), ext(blk.intersection(west), 5.4)] + [ext(g, 5.4) for g in extra_dark]) ^ full
+# footprints grown 0.1 m: the 3DBAG roof regions are clipped to blk, and where their clipped curve differs by a hair
+# from blk the wall showed hairline tan streaks through the brick plinth (2026-12-22); ^ full keeps the outline
+dark = orn.union([ext(blk.buffer(0.1, join_style=2), 2.6), ext(blk.intersection(west).buffer(0.1, join_style=2), 5.4)] + [ext(g, 5.4) for g in extra_dark]) ^ full
 skin = 0.9 * MM
 for g, z in regions_all: inl.append(('roofmix', ext(g, skin).translate([0, 0, z - skin])))
 
@@ -144,13 +148,13 @@ for z0, z1 in ROWS[1:]:
     loggia(NF, 2.1, 4.3, z0, z1 + 0.15)
 window(NF, 2.1, 4.3, 0.8, 2.45, mull=(0.33, 0.67), depth=0.9 * RECESS + 0.3)       # ground-floor loggia glazing
 window(NF, 11.24, 16.16, 0.8, 2.45, mull=(0.2, 0.4, 0.6, 0.8))                    # five-pane ground-floor window
-# entrance: tall dark niche, door with glazing above it, white number plate on the left
+# entrance: tall dark niche, door with glazing above it
 # deep porch (1 m) so it reads as the way in; door + glazing above in a chunky white frame at its back
 cuts.append(NF.box(8.5, 10.3, 0.0, 5.4, -1.0, 3))
 NB = Face(V[17] - 1.0 * nN, V[17] - 1.0 * nN + NF.t, out=nN)
 window(NB, 8.6, 9.6, 0.0, 4.9, trans=(0.45,), sill=False, fw=GFW, depth=2 * RECESS)
 proud.append(NF.box(8.5, 10.3, 0.0, 0.15, -1.05, 0.2))                                # white entrance step/threshold
-proud.append(NF.box(7.7, 8.35, 1.55, 1.9, -0.05, 0.15 * MM))
+# (house-number plate dropped 2026-12-22: a 2 x 1 mm white speck, the kind of tiny detail David finds messy)
 
 # ------------------------------------------------------------------ side street (Borssenburgstraat side)
 # Every 7 BAG vertices repeat one 8.3 m unit (aerial photo + panoramas): b, b+1, b+2 = a glazed bay folded in a W
@@ -186,23 +190,8 @@ CW = Face(QCUT, V[10])
 for k in range(5): window(CW, 0.9 + 3.1 * k, 3.1 + 3.1 * k, 0.05, 2.5, mull=(0.5,), sill=False)   # garden sliding doors
 for z0, z1 in ROWS[1:]:
     for k in range(5): window(CW, 1.0 + 3.1 * k, 3.0 + 3.1 * k, z0, z1, mull=(0.5,), trans=(0.25,))
-# Courtyard side of the street arm: David's garden photos from no. 117 and the Bing/aerial obliques show a balcony per
-# floor along the whole wall, slabs fixed to the wall, ~1.8 m deep, with white railings. Modelled as continuous
-# slabs tied into the wall with a solid outer balustrade, on square posts at the outer edge at every pier
-# (piers between the sliding doors) so no slab spans more than ~3.1 m (no sag), posts standing on the build plate.
-gall = []
-BD, BT = 1.8, 0.25                                          # balcony depth off the wall, slab thickness (m)
-PW = 0.45                                                   # post width (1.35 mm)
-b0, b1 = 0.0, CW.L - 0.4
-posts = [b0 + PW / 2, 3.55, 6.65, 9.75, 12.85, b1 - PW / 2]
-posts = [p_ for p_ in posts if b0 + PW / 2 <= p_ <= b1 - PW / 2]
-for zs in (3.2, 6.1, 9.0, 11.9):
-    gall.append(CW.box(b0, b1, zs - BT, zs, -0.1, BD))                                     # slab, keyed into the wall
-    gall.append(CW.box(b0, b1, zs, zs + 1.15, BD - 0.8 * MM, BD))                           # outer balustrade
-    for e in (b0, b1 - 0.8 * MM):                                                          # end returns to the wall
-        gall.append(CW.box(e, e + 0.8 * MM, zs, zs + 1.15, -0.1, BD))
-for d in posts:
-    gall.append(CW.box(d - PW / 2, d + PW / 2, 0.0, 11.9, BD - PW, BD))
+# Courtyard balconies along the street arm (David's garden photos) dropped: David 2026-12-21 didn't think the
+# ornament needs them, and their slabs and posts were the fiddliest part of the print.
 
 # ------------------------------------------------------------------ assemble
 # Courtyard walls (David's photos from the garden of no. 117): pale render above two storeys of yellow brick, sliding doors to the gardens, not the
@@ -220,10 +209,9 @@ for col, v in skins: m.add(col, (v ^ full) - cut)
 env = orn.union([ext(g.buffer(0.4, join_style=2), z) for g, z in regions_all])
 for col, s_ in inl: m.add(col, s_ ^ env)
 for p in proud: m.add('white', p ^ env)
-for g_ in gall: m.add('white', g_)
 z_mm = lambda z: round(z * S, 1)
 m.layer_ranges = [(0.2, 200, {'layer_height': '0.1'})]   # the pale brick is the tan mix, so 0.1 mm all the way up
-parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=(13.0, 50.0), ring_arch=True,
+parts, summary = orn.finish(m, S, os.path.join(ROOT, 'out', NAME), ring_key='roofmix', ring_xy=(14.8, 51.5), ring_arch=True,
                             ring_od_mm=12.0, ring_tube_mm=2.2)
 print(json.dumps({k: summary[k] for k in ['size_mm', 'scale', 'dropped_slivers']}), json.dumps(summary['parts'].get('_exterior'))[:300])
 keys = [k for k, _ in PALETTE]
