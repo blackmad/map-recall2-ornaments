@@ -587,11 +587,11 @@
  },
  "albert-luthulistraat-28b": {
   "size": [
-   73.8,
-   56.7,
-   86.0
+   59.9,
+   46.1,
+   71.0
   ],
-  "scale": "1:183",
+  "scale": "1:226",
   "colours": {
    "brick": "8C4A3A",
    "dark": "23292F",
@@ -599,7 +599,7 @@
    "roofmix": "747676",
    "tanmix": "C7AD85"
   },
-  "overhang": 914
+  "overhang": 482
  },
  "borssenburgplein-127": {
   "size": [
@@ -615,7 +615,7 @@
    "tanmix": "C7AD85",
    "plinthmix": "573934"
   },
-  "overhang": 1449
+  "overhang": 472
  },
  "warehouse-9n9th": {
   "size": [
@@ -676,5 +676,21 @@
    "yellow": "F2B705"
   },
   "overhang": 34
+ },
+ "borssenburgplein-127-85": {
+  "size": [
+   63.2,
+   82.6,
+   43.9
+  ],
+  "scale": "1:392",
+  "colours": {
+   "dark": "23292F",
+   "white": "EEEAE0",
+   "roofmix": "747676",
+   "tanmix": "C7AD85",
+   "plinthmix": "573934"
+  },
+  "overhang": 382
  }
 }
