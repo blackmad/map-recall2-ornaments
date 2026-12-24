@@ -320,13 +320,13 @@
   "scale": "1:198",
   "colours": {
    "brick": "8C4A3A",
+   "green": "2D9E59",
    "dark": "23292F",
    "white": "EEEAE0",
-   "greenmix": "286344",
    "stonemix": "A7A6A2",
    "roofmix": "747676"
   },
-  "overhang": 1664
+  "overhang": 1916
  },
  "da-costakade-13": {
   "size": [
@@ -337,13 +337,13 @@
   "scale": "1:198",
   "colours": {
    "brick": "8C4A3A",
+   "green": "2D9E59",
    "dark": "23292F",
    "white": "EEEAE0",
-   "greenmix": "286344",
    "stonemix": "A7A6A2",
    "roofmix": "747676"
   },
-  "overhang": 1122
+  "overhang": 1129
  },
  "eerste-helmersstraat-148-lit": {
   "size": [
@@ -594,10 +594,10 @@
   "scale": "1:183",
   "colours": {
    "brick": "8C4A3A",
-   "buff": "C2AE84",
    "dark": "23292F",
    "white": "EEEAE0",
-   "roofmix": "747676"
+   "roofmix": "747676",
+   "tanmix": "C7AD85"
   },
   "overhang": 914
  },
